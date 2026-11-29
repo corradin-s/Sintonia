@@ -23,7 +23,7 @@ const romeDay = (t) => Object.fromEntries(new Intl.DateTimeFormat("en-US", { tim
 const midnight = (t, plus) => { const p = romeDay(t); return zoned(new Date(Date.UTC(+p.year, +p.month - 1, +p.day + plus)).toISOString().slice(0, 10) + " 00:00:00", ROME); };
 const now = Date.now(), dow = DOW[romeDay(now).weekday];
 const from = dow === 6 ? midnight(now, 1) : now, to = midnight(now, dow === 6 ? 8 : 7 - dow);
-const BLOCKS = /^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|noches?) (ma[ñn]ana|midday|mediod[ií]a|tarde|noche|relativas?)\b|(\b\S ){4,}|_[A-Za-z]/i;
+const BLOCKS = /^reemisi[oó]n\b|\bweekly picks\b|^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|noches?) (ma[ñn]ana|midday|mediod[ií]a|tarde|noche|relativas?)\b|(\b\S ){4,}|_[A-Za-z]/i;
 const SKIP = /\((r|repeat|restream|replay)\)|\brepeats?\b|re-?run|restream|replay|archiv|rotation|playlist|best of|off ?air|default|overnight|auto ?dj|staff picks|non-?stop|^music$|834\W*music|^\w+day\s*-\s*show\s*\d+$/i;
 // one-offs worth a look, listed again at the top
 const SPECIAL = /special|\bb2b\b|tribute|launch|takeover|in conversation|anniversar|birthday|premiere|showcase|listening party|live (at|from|in)\b/i;
