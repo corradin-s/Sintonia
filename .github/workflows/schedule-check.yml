@@ -1,0 +1,29 @@
+# By hand: what the weekly schedule reads from each station, and (with "regen") this week's list written again in place.
+name: Schedule check
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "diag = only report; regen = write this week's open list again"
+        default: diag
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: weekly-schedule
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/weekly-schedule.mjs
+        env:
+          DIAG: ${{ inputs.mode == 'diag' && '1' || '' }}
+          REGEN: ${{ inputs.mode == 'regen' && '1' || '' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}

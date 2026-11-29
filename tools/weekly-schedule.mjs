@@ -4,16 +4,17 @@
 import fs from "fs";
 
 const ROME = "Europe/Rome";
-const html = fs.readFileSync("index.html", "utf8");
+const html = fs.readFileSync("index.html", "utf8") + (fs.existsSync("prova/index.html") ? fs.readFileSync("prova/index.html", "utf8") : "");
 const ST = {};
 for (const m of html.matchAll(/<li class="tile" data-id="([^"]+)"[^>]*data-tz="([^"]+)"[\s\S]*?<span class="name">([^<]+)<\/span>/g)) {
-  ST[m[1]] = { id: m[1], tz: m[2], name: m[3].replace(/&amp;/g, "&") };
+  if (!ST[m[1]]) ST[m[1]] = { id: m[1], tz: m[2], name: m[3].replace(/&amp;/g, "&") };
 }
 
 const NTS = { nts1: 1, nts2: 2 };
-const AIRTIME = { kiosk: "kioskradiobxl", raheem: "radioraheem", cashmere: "cashmereradio", batuta: "radioims", stegi: "movementathens", setagaya: "fmsetagaya834", pass: "pass", retreat: "retreatradio" };
-const RADIOCO = { refuge: "s3699c5e49", super45: "s421105570", newtown: "s0d090ee43" };
-const RADIOCULT = { wwfm: "worldwide-fm", noods: "noods-radio", bcr: "bcr", hanoi: "ha-noi-community-radio", rotation: "rotation-radio-befbc736", sonic: "sonicradio", rbl: "rblmedia-a4a44e62" };
+const AIRTIME = { kiosk: "kioskradiobxl", raheem: "radioraheem", cashmere: "cashmereradio", batuta: "radioims", stegi: "movementathens", ehfm: "ehfm", pass: "pass", retreat: "retreatradio" };
+const RADIOCO = { refuge: "s3699c5e49", super45: "s421105570", newtown: "s0d090ee43", tirkultura: "s216811754", relativa: "sd6131729c" };
+const RADIOCULT = { wwfm: "worldwide-fm", noods: "noods-radio", bcr: "bcr", hanoi: "ha-noi-community-radio", rotation: "rotation-radio-befbc736", sonic: "sonicradio", rbl: "rblmedia-a4a44e62", rough: "rough-radio-9a2b1da0", verslibre: "vers-libre", parea: "parea-radio-b7474105" };
+const DIAG = !!process.env.DIAG, REGEN = !!process.env.REGEN; // DIAG: only say, station by station, what was read and what was left out
 
 // the week, Monday to Sunday in Italian time: on Sunday it's the coming week, on other days what is left of this one
 const DOW = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
@@ -41,12 +42,18 @@ function zoned(local, tz) {
   return guess - (asIf - guess);
 }
 
-const shows = [], missing = [];
+const shows = [], missing = [], stat = {};
 const add = (id, title, start, end, why) => {
   title = clean(title);
+  const S = stat[id] || (stat[id] = { raw: 0, week: 0, skip: 0, len: 0, own: 0, kept: 0, eg: [] });
+  S.raw++; if (S.eg.length < 6) S.eg.push(title + " [" + Math.round((end - start) / 60000) + "′]");
   if (!ST[id] || !title || !(start >= from && start < to) || !(end > start)) return;
+  S.week++;
   const mins = (end - start) / 60000;
-  if (SKIP.test(title) || mins < 25 || mins > 6 * 60 || title.toLowerCase() === ST[id].name.toLowerCase()) return;
+  if (SKIP.test(title)) { S.skip++; return; }
+  if (mins < 25 || mins > 6 * 60) { S.len++; return; }
+  if (title.toLowerCase() === ST[id].name.toLowerCase()) { S.own++; return; }
+  S.kept++;
   shows.push({ id, title, start, end, why: firstSentence(why) });
 };
 
@@ -92,13 +99,33 @@ const hm = (t) => new Intl.DateTimeFormat("it-IT", { timeZone: ROME, hour: "2-di
 const short = (t) => new Intl.DateTimeFormat("it-IT", { timeZone: ROME, day: "numeric", month: "short" }).format(t);
 const dayShort = (t) => new Intl.DateTimeFormat("it-IT", { timeZone: ROME, weekday: "short", day: "numeric" }).format(t);
 const specials = list.filter((s) => SPECIAL.test(s.title));
+const readable = new Set([...Object.keys(NTS), ...Object.keys(AIRTIME), ...Object.keys(RADIOCO), ...Object.keys(RADIOCULT)]);
+const unread = Object.values(ST).filter((s) => !readable.has(s.id)).map((s) => s.name);
+if (DIAG) {
+  const after = {}; for (const s of list) after[s.id] = (after[s.id] || 0) + 1;
+  for (const st of Object.values(ST)) {
+    const S = stat[st.id];
+    console.log(`${st.name.padEnd(28)} ${readable.has(st.id) ? "" : "(no source) "}` + (S ? `read ${S.raw}, this week ${S.week}, left out: reruns/playlists ${S.skip}, length ${S.len}, station's name ${S.own}; kept ${S.kept}, in the list ${after[st.id] || 0}  e.g. ${S.eg.join(" | ")}` : (missing.includes(st.name) ? "could not be read" : "nothing")));
+  }
+  // a few sources not yet used, to see whether they answer
+  for (const u of ["https://api.radioking.io/widget/radio/mutant-radio/schedule", "https://api.radioking.io/widget/radio/mutant-radio/planning", "https://www.radioking.com/widgets/api/v1/radio/mutant-radio/schedule", "https://rmrlive.com/wp-json/", "https://rmrlive.com/wp-json/wp/v2/types"]) {
+    try { const r = await fetch(u); const t = await r.text(); console.log("PROBE", r.status, u, t.slice(0, 300).replace(/\s+/g, " ")); } catch (e) { console.log("PROBE fail", u, e.message); }
+  }
+  for (const [id, sub] of Object.entries(AIRTIME)) if (!(stat[id] && stat[id].kept)) {
+    try { const j = await getJSON(`https://${sub}.airtime.pro/api/week-info`); console.log("AIRTIME", id, Object.keys(j).join(","), JSON.stringify(Object.values(j).find((v) => Array.isArray(v) && v.length) || []).slice(0, 400)); } catch (e) { console.log("AIRTIME", id, "fail", e.message); }
+  }
+  for (const [id, sid] of Object.entries(RADIOCO)) if (!(stat[id] && stat[id].kept)) {
+    try { const j = await getJSON(`https://public.radio.co/stations/${sid}/embed/schedule`); console.log("RADIOCO", id, JSON.stringify(j).slice(0, 500)); } catch (e) { console.log("RADIOCO", id, "fail", e.message); }
+  }
+  process.exit(0);
+}
 function compose(shown) {
   let b = `Ecco i programmi della settimana sulle radio di Sintonia, **in ora italiana**.\n\n` +
     `**Per scegliere This week rispondi qui con tre numeri**, per esempio \`12, 57, 140\`: entro qualche minuto li trovi nell'app.\n\n` +
     `Se in settimana c'è un festival o un evento nelle città delle radio, più tardi arriva qui sotto una proposta per This week: rispondi \`evento ok\` per pubblicarla.\n\n` +
     `Sono esclusi repliche, archivi, playlist automatiche e le trasmissioni fisse di ogni giorno.` +
     (missing.length ? ` Questa volta non è stato possibile leggere: ${[...new Set(missing)].join(", ")}.` : "") +
-    ` Non pubblicano un palinsesto leggibile: Rinse FM, Radio alHara, Deep Space Radio, Lithium, Satellite Radio, Radio Nopal, The Lake Radio, IDA Radio.\n`;
+    (unread.length ? ` Non pubblicano un palinsesto leggibile: ${unread.join(", ")}.` : "") + `\n`;
   const sp = specials.filter((s) => shown.includes(s));
   if (sp.length) b += `\n### Da notare\n` + sp.map((s) => `- **${s.n}** — ${dayShort(s.start)}, ${hm(s.start)}, ${ST[s.id].name}: ${s.title}`).join("\n") + "\n";
   let cur = "";
@@ -127,7 +154,9 @@ const gh = async (path, opts = {}) => {
 };
 // once a week: if this week's list is already open (a run started by hand, or a late scheduled one), nothing more
 const open = await gh("/issues?state=open&per_page=100");
-if (open.some((i) => !i.pull_request && i.title === title)) { console.log("already there: " + title); process.exit(0); }
+const same = open.find((i) => !i.pull_request && i.title === title);
+if (same && REGEN) { await gh("/issues/" + same.number, { method: "PATCH", body: JSON.stringify({ body }) }); console.log("written again: #" + same.number); process.exit(0); }
+if (same) { console.log("already there: " + title); process.exit(0); }
 // last week's list is closed, so the inbox keeps only the current one
 for (const i of open) {
   if (!i.pull_request && /^Palinsesti /.test(i.title)) await gh("/issues/" + i.number, { method: "PATCH", body: JSON.stringify({ state: "closed" }) });
