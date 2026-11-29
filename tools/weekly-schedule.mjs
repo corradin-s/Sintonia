@@ -12,7 +12,8 @@ for (const m of html.matchAll(/<li class="tile" data-id="([^"]+)"[^>]*data-tz="(
 
 const NTS = { nts1: 1, nts2: 2 };
 const AIRTIME = { kiosk: "kioskradiobxl", raheem: "radioraheem", cashmere: "cashmereradio", batuta: "radioims", stegi: "movementathens", ehfm: "ehfm", pass: "pass", retreat: "retreatradio" };
-const RADIOCO = { refuge: "s3699c5e49", super45: "s421105570", newtown: "s0d090ee43", tirkultura: "s216811754", relativa: "sd6131729c" };
+// (Refuge and Newtown keep only generic slots on radio.co, "Monday - Show 1" and "Default": their real schedules are elsewhere)
+const RADIOCO = { super45: "s421105570", tirkultura: "s216811754", relativa: "sd6131729c" };
 const RADIOCULT = { wwfm: "worldwide-fm", noods: "noods-radio", bcr: "bcr", hanoi: "ha-noi-community-radio", rotation: "rotation-radio-befbc736", sonic: "sonicradio", rbl: "rblmedia-a4a44e62", rough: "rough-radio-9a2b1da0", verslibre: "vers-libre", parea: "parea-radio-b7474105" };
 const DIAG = !!process.env.DIAG, REGEN = !!process.env.REGEN; // DIAG: only say, station by station, what was read and what was left out
 
@@ -22,6 +23,7 @@ const romeDay = (t) => Object.fromEntries(new Intl.DateTimeFormat("en-US", { tim
 const midnight = (t, plus) => { const p = romeDay(t); return zoned(new Date(Date.UTC(+p.year, +p.month - 1, +p.day + plus)).toISOString().slice(0, 10) + " 00:00:00", ROME); };
 const now = Date.now(), dow = DOW[romeDay(now).weekday];
 const from = dow === 6 ? midnight(now, 1) : now, to = midnight(now, dow === 6 ? 8 : 7 - dow);
+const BLOCKS = /^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|noches?) (ma[ñn]ana|midday|mediod[ií]a|tarde|noche|relativas?)\b|(\b\S ){4,}|_[A-Za-z]/i;
 const SKIP = /\((r|repeat|restream|replay)\)|\brepeats?\b|re-?run|restream|replay|archiv|rotation|playlist|best of|off ?air|default|overnight|auto ?dj|staff picks|non-?stop|^music$|834\W*music|^\w+day\s*-\s*show\s*\d+$/i;
 // one-offs worth a look, listed again at the top
 const SPECIAL = /special|\bb2b\b|tribute|launch|takeover|in conversation|anniversar|birthday|premiere|showcase|listening party|live (at|from|in)\b/i;
@@ -50,7 +52,7 @@ const add = (id, title, start, end, why) => {
   if (!ST[id] || !title || !(start >= from && start < to) || !(end > start)) return;
   S.week++;
   const mins = (end - start) / 60000;
-  if (SKIP.test(title)) { S.skip++; return; }
+  if (SKIP.test(title) || BLOCKS.test(title)) { S.skip++; return; }
   if (mins < 25 || mins > 6 * 60) { S.len++; return; }
   if (title.toLowerCase() === ST[id].name.toLowerCase()) { S.own++; return; }
   S.kept++;
@@ -107,6 +109,7 @@ if (DIAG) {
     const S = stat[st.id];
     console.log(`${st.name.padEnd(28)} ${readable.has(st.id) ? "" : "(no source) "}` + (S ? `read ${S.raw}, this week ${S.week}, left out: reruns/playlists ${S.skip}, length ${S.len}, station's name ${S.own}; kept ${S.kept}, in the list ${after[st.id] || 0}  e.g. ${S.eg.join(" | ")}` : (missing.includes(st.name) ? "could not be read" : "nothing")));
   }
+  for (const id of ["tirkultura", "relativa", "kiosk", "ehfm", "rough", "parea", "raheem", "super45"]) console.log("LIST", id, list.filter((x) => x.id === id).map((x) => x.title).join(" | "));
   // a few sources not yet used, to see whether they answer
   for (const u of ["https://api.radioking.io/widget/radio/mutant-radio/schedule", "https://api.radioking.io/widget/radio/mutant-radio/planning", "https://www.radioking.com/widgets/api/v1/radio/mutant-radio/schedule", "https://rmrlive.com/wp-json/", "https://rmrlive.com/wp-json/wp/v2/types"]) {
     try { const r = await fetch(u); const t = await r.text(); console.log("PROBE", r.status, u, t.slice(0, 300).replace(/\s+/g, " ")); } catch (e) { console.log("PROBE fail", u, e.message); }
