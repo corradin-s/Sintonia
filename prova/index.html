@@ -499,6 +499,7 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 [data-id="hanoi"]    { --c:#000C05; --t:#FFFA5B; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:90%; --oy:80%; --gap:12px; --dot:#FFFA5B; }
 [data-id="lithium"]  { --c:#FFFFFF; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:85%; --oy:-15%; --gap:12px; --dot:#FF0000; }
 [data-id="mutant"]   { --c:#FFE136; --t:#0F0F10; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:25%; --oy:115%; --gap:13px; --dot:#FFE136; }
+[data-id="rmr"]      { --c:#D61F69; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:75%; --oy:-10%; --gap:12px; --dot:#FFFFFF; }
 [data-id="parea"]    { --c:#5B62FB; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:20%; --oy:110%; --gap:12px; --dot:#FFFFFF; }
 [data-id="satellite"]{ --c:#FE0000; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:92%; --oy:88%; --gap:14px; --dot:#FE0000; }
 [data-id="pass"]     { --c:#990000; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:85%; --oy:-10%; --gap:12px; --dot:#E04646; }
@@ -794,6 +795,19 @@ body[data-state="loading"] .fp-big { animation: pulse 1.1s ease-in-out infinite;
 /* (freshpop.py) the stations that joined since the app was last opened */
 .fr-k { margin: 2px 0 -8px; padding-right: 46px; font-family: var(--f-mono); font-size: 10px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .fr-list { display: grid; gap: 10px; padding-bottom: 6px; }
+/* (freshcard.py) a descriptive card for each new station, in its colour; side by side when there are more */
+.fr-card { gap: 10px; padding: 18px 18px 16px; min-height: 300px; align-content: start; }
+.fr-card .sh-name { font-size: 50px; }
+.fr-card .sh-desc { font-size: 15px; line-height: 1.45; }
+.fr-plays { margin: 0; font-size: 13px; line-height: 1.4; opacity: .86; max-width: 46ch; }
+.fr-plays b { font-family: var(--f-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin-right: 6px; }
+.fr-card .sh-acts { margin-top: auto; padding-top: 6px; }
+.fr-list.multi { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -18px; padding: 0 18px 6px; scroll-padding: 0 18px; }
+.fr-list.multi::-webkit-scrollbar { display: none; }
+.fr-list.multi > .fr-card { flex: 0 0 86%; scroll-snap-align: start; }
+.fr-dots { display: flex; justify-content: center; gap: 6px; padding: 4px 0 2px; }
+.fr-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: .22; transition: opacity .2s; }
+.fr-dots i.on { opacity: .85; }
 .sh-opts { display: grid; gap: 8px; }
 .sh-opt {
   appearance: none; -webkit-appearance: none; display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; cursor: pointer;
@@ -1516,6 +1530,13 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Mutant Radio</span><span class="meta"><span>P1 · Tbilisi</span><span class="clock"></span></span></span>
       </button>
       <button class="sched" type="button" data-site="https://www.mutantradio.net/">Info</button>
+    </li>
+    <li class="tile" data-id="rmr" data-added="2026-11-30" data-country="Italy" data-code="BLQ" data-lat="44.509" data-lon="11.345" data-region="Europe" data-city="Bologna" data-tz="Europe/Rome" data-src="https://stg3.rmrlive.com/radio.mp3">
+      <button class="tune" type="button" aria-label="Listen to RMR Radio">
+        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
+        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">RMR Radio</span><span class="meta"><span>P1 · Bologna</span><span class="clock"></span></span></span>
+      </button>
+      <button class="sched" type="button" data-site="https://rmrlive.com/">Info</button>
     </li>
     <li class="tile" data-id="parea" data-added="2026-11-30" data-country="Greece" data-code="ATH" data-lat="37.98" data-lon="23.73" data-region="Europe" data-city="Athens" data-tz="Europe/Athens" data-src="https://parea-radio-b7474105.radiocult.fm/stream">
       <button class="tune" type="button" aria-label="Listen to Parea Radio">
@@ -3672,7 +3693,8 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     deepspace: { desc: "Founded by Juan Atkins, one of the inventors of techno, with hosts such as DJ Minx and Stacey “Hotwaxx” Hale.", since: "2014", plays: "Detroit techno, house, electro and the soul and funk behind them", lang: "English", by: "Deep Space Radio, Detroit", support: "https://www.patreon.com/deepspaceradio" },
     newtown: { desc: "Independent internet radio from Bushwick, Brooklyn: mostly live two-hour shows by local DJs, musicians and artists.", since: "2009", plays: "Open format: indie, rap, electronic, live sessions", lang: "English", by: "Newtown Radio, Brooklyn" },
     hanoi: { desc: "Community radio from Hanoi, giving space to the city’s DJs, musicians and creative scene.", plays: "Electronic, experimental, Vietnamese sounds", lang: "Vietnamese, English", by: "Hà Nội Community Radio" },
-    parea: { desc: "An independent, community-oriented radio and studio in Athens, run as a non-profit by a parea: a circle of friends gathered around sound. Residents record their shows and spend time in the studio, which anyone can book to practise.", plays: "Techno, UK garage, jungle, house, ambient, hip-hop and experimental, plus talk", lang: "Greek, English", by: "A parea of friends, Athens", support: "https://www.buymeacoffee.com/parearadio" },
+    parea: { desc: "An independent, community-oriented radio and studio in Athens, rooted in the idea of parea: a circle of friends gathered around sound. A shared space for listening, exchange and documentation, built on presence rather than performance.", plays: "Techno, UK garage, jungle, house, ambient, hip-hop and experimental, plus talk", lang: "Greek, English", by: "A parea of friends, Athens", support: "https://www.buymeacoffee.com/parearadio" },
+    rmr: { desc: "Radio Magnetic Resonance: Bologna’s independent web radio, broadcasting from a painting studio in Bolognina. It moves between frequencies rather than genres, follows the rhythm of the day, and works with artists, not only selectors.", since: "2026", plays: "Ambient, dub, jazz, electronica, downtempo, house, drum and bass and jungle", lang: "Italian, English", by: "Donato, Carlo and Alessandro, as an association, Bologna" },
     mutant: { desc: "Community radio from Tbilisi, on air since 2019 from a fully equipped studio caravan inside a former power station by the river, which is also a bar and a venue for events, exhibitions and workshops. More than 90 residents and 50 guests a week, with a small studio in Berlin since 2025.", since: "2019", plays: "Experimental, electronic and techno, dub, new wave and post-punk, folk: mixes, live sets and talks", lang: "Georgian, English", by: "Tata Janashia and Nina Botchorishvili" },
     lithium: { desc: "A radio and café/bar in Paris’s 20th arrondissement, broadcasting DJ sets and shows from its own room.", plays: "Electronic, club, bass and more", lang: "French, English", by: "Lithium, Paris" },
     pass: { desc: "The radio of Chimurenga, the pan-African magazine from Cape Town: live every night from 9 to midnight Cape Town time, with musicians, DJs, poets and artists in residence, and the Chimurenga archive the rest of the day.", plays: "Music from across Africa and its diaspora, live performances, readings, sound art and interviews", lang: "English and more", by: "Chimurenga, curated by Ntone Edjabe and Neo Muyanga" },
@@ -4366,13 +4388,19 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const ids = String(list || "").split(",").filter((id) => byId[id]);
     if (!ids.length) { closeSheet(); return; }
     const cards = ids.map((id) => {
-      const st = byId[id], playing = current === id && (state === "live" || state === "loading");
-      return headHtml(st, st.city + ", " + st.country, "",
+      const st = byId[id], I = INFO[id] || {}, playing = current === id && (state === "live" || state === "loading");
+      const extra = (I.desc ? `<p class="sh-desc">${esc(I.desc)}</p>` : "") + (I.plays ? `<p class="fr-plays"><b>Plays</b>${esc(I.plays)}</p>` : ""); // (freshcard.py)
+      return headHtml(st, st.city + ", " + st.country, extra,
         `<button class="sh-btn" type="button" data-act="play" data-id="${id}">${playing ? "Stop" : "Listen"}</button>` +
-        `<button class="sh-btn ghost" type="button" data-act="info" data-id="${id}">Info</button>`).replace(' id="sheet-title"', "");
+        `<button class="sh-btn ghost" type="button" data-act="info" data-id="${id}">More</button>`).replace(' id="sheet-title"', "").replace('class="sh-head"', 'class="sh-head fr-card"');
     }).join("");
+    const many = ids.length > 1;
     sheetBody.innerHTML = '<div class="sheet-in sheet-pad"><h2 class="fr-k" id="sheet-title">New on Sintonìa</h2>' +
-      `<div class="fr-list">${cards}</div></div>`;
+      `<div class="fr-list${many ? " multi" : ""}">${cards}</div>` + (many ? `<div class="fr-dots" aria-hidden="true">${ids.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : "") + "</div>";
+    if (many) { // the dot of the card in view
+      const row = sheetBody.querySelector(".fr-list"), dots = sheetBody.querySelectorAll(".fr-dots i");
+      row.addEventListener("scroll", () => { const k = Math.round(row.scrollLeft / (row.firstElementChild.offsetWidth + 10)); dots.forEach((d, i) => d.classList.toggle("on", i === k)); }, { passive: true });
+    }
   }
 
   function renderInfo(id) {
@@ -6141,7 +6169,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!fp.hidden) renderFP(); });
   lookTick(); lookOnPlayer();
 
-  var ALT = { parea: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
+  var ALT = { rmr: 2, parea: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
   tiles.forEach((el) => { const n = ALT[el.dataset.id]; if (n) el.dataset.alt = n; });
   /* ---------- the turning "a" ----------
      Once when the app opens, and each time a different station comes on. */
