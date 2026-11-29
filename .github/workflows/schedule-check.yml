@@ -6,6 +6,9 @@ on:
       mode:
         description: "diag = only report; regen = write this week's open list again"
         default: diag
+      desc:
+        description: "diag only: print the full description of the shows whose title matches this pattern"
+        default: ""
 permissions:
   contents: read
   issues: write
@@ -25,5 +28,6 @@ jobs:
         env:
           DIAG: ${{ inputs.mode == 'diag' && '1' || '' }}
           REGEN: ${{ inputs.mode == 'regen' && '1' || '' }}
+          DESC: ${{ inputs.desc }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}

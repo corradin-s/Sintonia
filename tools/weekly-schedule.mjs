@@ -56,7 +56,7 @@ const add = (id, title, start, end, why) => {
   if (mins < 25 || mins > 6 * 60) { S.len++; return; }
   if (title.toLowerCase() === ST[id].name.toLowerCase()) { S.own++; return; }
   S.kept++;
-  shows.push({ id, title, start, end, why: firstSentence(why) });
+  shows.push({ id, title, start, end, why: firstSentence(why), raw: why });
 };
 
 const jobs = [];
@@ -109,6 +109,8 @@ if (DIAG) {
     const S = stat[st.id];
     console.log(`${st.name.padEnd(28)} ${readable.has(st.id) ? "" : "(no source) "}` + (S ? `read ${S.raw}, this week ${S.week}, left out: reruns/playlists ${S.skip}, length ${S.len}, station's name ${S.own}; kept ${S.kept}, in the list ${after[st.id] || 0}  e.g. ${S.eg.join(" | ")}` : (missing.includes(st.name) ? "could not be read" : "nothing")));
   }
+  // DESC: the whole description of the shows whose title matches, to write about them
+  if (process.env.DESC) for (const x of list.filter((x) => new RegExp(process.env.DESC, "i").test(x.title))) console.log("DESC", x.id, "|", x.title, "|", new Date(x.start).toISOString(), "|", JSON.stringify(x.raw || "").slice(0, 3000));
   for (const id of ["tirkultura", "relativa", "kiosk", "ehfm", "rough", "parea", "raheem", "super45"]) console.log("LIST", id, list.filter((x) => x.id === id).map((x) => x.title).join(" | "));
   // a few sources not yet used, to see whether they answer
   for (const u of ["https://api.radioking.io/widget/radio/mutant-radio/schedule", "https://api.radioking.io/widget/radio/mutant-radio/planning", "https://www.radioking.com/widgets/api/v1/radio/mutant-radio/schedule", "https://rmrlive.com/wp-json/", "https://rmrlive.com/wp-json/wp/v2/types"]) {
