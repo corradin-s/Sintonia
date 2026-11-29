@@ -2,32 +2,20 @@
  "note": "Events shown in This week while they last. Times in UTC; the app shows them in the listener's own time.",
  "events": [
   {
-   "title": "Unsound London, London",
-   "dates": "25 Nov – 28 Nov",
-   "url": "https://www.unsound.pl/",
-   "until": "2026-11-29T21:00:00Z",
-   "note": "An amorphous, global-minded music and sound platform with related visual art, in Kraków, New York, Toronto, London, Adelaide and other places.",
-   "stations": [
-    "nts1",
-    "nts2",
-    "rinse",
-    "wwfm"
-   ],
+   "title": "Wonderfruit, Pattaya",
+   "dates": "3 Dec – 7 Dec",
+   "url": "https://wonderfruit.co/",
+   "until": "2026-12-07T04:00:00Z",
+   "note": "Five days of music in The Fields at Siam Country Club, outside Pattaya. Tangerine Dream, Nubya Garcia, Phum Viphurit, Marcel Dettmann, Jane Fitz and DJ Python are on the lineup.",
+   "stations": [],
    "live": [],
    "shows": [
     {
      "id": "nts1",
-     "title": "Space Afrika",
-     "start": "2026-11-24T22:00:00Z",
-     "end": "2026-11-25T00:00:00Z",
-     "why": "Space Afrika's own show on NTS; on Saturday they play EartH Theatre with soprano Nardus Williams."
-    },
-    {
-     "id": "nts2",
-     "title": "Fixed Abode w/ Rainy Miller",
-     "start": "2026-11-29T20:00:00Z",
-     "end": "2026-11-29T21:00:00Z",
-     "why": "Rainy Miller's own show on NTS; on Wednesday he opens the festival at Milton Court with 2K88 and Bianca Scout."
+     "title": "PARADISE BANGKOK",
+     "start": "2026-12-06T13:00:00Z",
+     "end": "2026-12-06T14:00:00Z",
+     "why": "The Paradise Bangkok label's show on NTS; the Paradise Bangkok Molam International Band plays the festival."
     }
    ]
   }
