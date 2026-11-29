@@ -44,7 +44,7 @@ function zoned(local, tz) {
   return guess - (asIf - guess);
 }
 
-const shows = [], missing = [], stat = {};
+const shows = [], missing = [], stat = {}, RAW = [];
 const add = (id, title, start, end, why) => {
   title = clean(title);
   const S = stat[id] || (stat[id] = { raw: 0, week: 0, skip: 0, len: 0, own: 0, kept: 0, eg: [] });
@@ -80,6 +80,7 @@ for (const [id, sid] of Object.entries(RADIOCULT)) jobs.push(getJSON(`https://ap
   for (const e of Array.isArray(list) ? list : []) {
     if (e.media && e.media.type === "playlist") continue;
     add(id, e.title, Date.parse(e.startDateUtc || e.start), Date.parse(e.endDateUtc || e.end), e.description);
+    if (process.env.DESC && new RegExp(process.env.DESC, "i").test(e.title || "")) RAW.push({ id, sid, e }); // (DESC) the whole entry, and its artists below
   }
 }).catch(() => missing.push(ST[id] ? ST[id].name : id)));
 await Promise.all(jobs);
@@ -110,6 +111,12 @@ if (DIAG) {
     console.log(`${st.name.padEnd(28)} ${readable.has(st.id) ? "" : "(no source) "}` + (S ? `read ${S.raw}, this week ${S.week}, left out: reruns/playlists ${S.skip}, length ${S.len}, station's name ${S.own}; kept ${S.kept}, in the list ${after[st.id] || 0}  e.g. ${S.eg.join(" | ")}` : (missing.includes(st.name) ? "could not be read" : "nothing")));
   }
   // DESC: the whole description of the shows whose title matches, to write about them
+  for (const { id, sid, e } of RAW) {
+    console.log("RAW", id, JSON.stringify(e).slice(0, 2500));
+    for (const a of e.artistIds || (e.artists || []).map((x) => x.id || x) || []) {
+      try { const j = await getJSON(`https://api.radiocult.fm/api/station/${sid}/artists/${a}`); console.log("ARTIST", id, JSON.stringify(j).slice(0, 2500)); } catch (er) { console.log("ARTIST", id, a, "fail", er.message); }
+    }
+  }
   if (process.env.DESC) for (const x of list.filter((x) => new RegExp(process.env.DESC, "i").test(x.title))) console.log("DESC", x.id, "|", x.title, "|", new Date(x.start).toISOString(), "|", JSON.stringify(x.raw || "").slice(0, 3000));
   for (const id of ["tirkultura", "relativa", "kiosk", "ehfm", "rough", "parea", "raheem", "super45"]) console.log("LIST", id, list.filter((x) => x.id === id).map((x) => x.title).join(" | "));
   // a few sources not yet used, to see whether they answer
