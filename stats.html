@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; }
 .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .mark { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 15px; letter-spacing: -.01em; text-decoration: none; }
 .mark small { font-family: var(--f-body); font-weight: 500; font-stretch: 100%; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-left: 8px; }
-.range { display: flex; gap: 2px; }
+.range { display: flex; gap: 2px; flex-wrap: wrap; }
 .range button { appearance: none; border: 0; background: none; padding: 6px 10px; border-radius: 999px; cursor: pointer;
   font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .range button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
@@ -145,6 +145,7 @@ button { font: inherit; color: inherit; }
   <div class="top">
     <a class="mark" href="./">Sintonìa<small>statistiche</small></a>
     <div class="range" role="group" aria-label="Periodo">
+      <button type="button" data-d="0" aria-pressed="false">Oggi</button>
       <button type="button" data-d="7" aria-pressed="false">7 giorni</button>
       <button type="button" data-d="30" aria-pressed="true">30 giorni</button>
       <button type="button" data-d="90" aria-pressed="false">90 giorni</button>
@@ -290,10 +291,10 @@ button { font: inherit; color: inherit; }
   function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
   function delta(node, now, before) { // against the same number of days just before
     if (!before && !now) { node.textContent = ""; return; }
-    if (!before) { node.className = "delta up"; node.textContent = "prima: 0"; return; }
+    if (!before) { node.className = "delta up"; node.textContent = (days ? "prima" : "ieri a quest'ora") + ": 0"; return; }
     var d = Math.round((now - before) / before * 100);
     node.className = "delta " + (d > 2 ? "up" : d < -2 ? "down" : "flat");
-    node.textContent = (d > 0 ? "▲ +" : d < 0 ? "▼ " : "= ") + d + "% sui " + days + " giorni prima";
+    node.textContent = (d > 0 ? "▲ +" : d < 0 ? "▼ " : "= ") + d + "% " + (days ? "sui " + days + " giorni prima" : "su ieri a quest'ora"); // (oggi.py)
   }
 
   function fakeData(n) { // ?demo: invented numbers, to see the page before real ones arrive
@@ -322,7 +323,7 @@ button { font: inherit; color: inherit; }
 
   function load() {
     $("upd").textContent = "carico…";
-    if (demo) { $("lock").hidden = true; draw(fakeData(days)); $("upd").textContent = "dati inventati (demo)"; return; }
+    if (demo) { $("lock").hidden = true; draw(fakeData(Math.max(days, 1))); $("upd").textContent = "dati inventati (demo)"; return; }
     if (!pass) { showLock(""); return; }
     $("lock").hidden = true;
     fetch(SB.url + "/rest/v1/rpc/hits_stats", { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: JSON.stringify({ days: days, pass: pass, with_test: TEST }) })
@@ -348,18 +349,21 @@ button { font: inherit; color: inherit; }
     (j.listen_daily || []).forEach(function (d) { lByDay[String(d.day).slice(0, 10)] = d; });
     // every day of the range, also the ones with nobody
     var list = [], now = Date.now();
-    for (var i = days - 1; i >= 0; i--) { var k = dayKey(new Date(now - i * 864e5)); var d = byDay[k] || { opens: 0, newcomers: 0, in_app: 0 }, l = lByDay[k] || { sec: 0 }; list.push({ k: k, o: +d.opens || 0, n: +d.newcomers || 0, a: +d.in_app || 0, s: +l.sec || 0 }); }
+    for (var i = Math.max(days, 1) - 1; i >= 0; i--) { var k = dayKey(new Date(now - i * 864e5)); var d = byDay[k] || { opens: 0, newcomers: 0, in_app: 0 }, l = lByDay[k] || { sec: 0 }; list.push({ k: k, o: +d.opens || 0, n: +d.newcomers || 0, a: +d.in_app || 0, s: +l.sec || 0 }); }
     var tot = list.reduce(function (a, d) { return a + d.o; }, 0), totN = list.reduce(function (a, d) { return a + d.n; }, 0), totA = list.reduce(function (a, d) { return a + d.a; }, 0), totS = list.reduce(function (a, d) { return a + d.s; }, 0);
     var P = j.prev || null;
     $("msg").hidden = true; $("out").hidden = false;
     if (!j.total && !demo) { $("msg").hidden = false; $("msg").innerHTML = "Ancora nessuna apertura contata.<small>Il conteggio è attivo: i numeri compaiono appena qualcuno apre Sintonìa.</small>"; }
-    var label = "negli ultimi " + days + " giorni";
+    var label = days ? "negli ultimi " + days + " giorni" : "oggi";
     document.querySelectorAll(".pl").forEach(function (x) { x.textContent = label; });
     $("today").textContent = fmt(list[list.length - 1].o);
     $("newc").textContent = fmt(totN);
     $("hrs").textContent = hasListen ? fmt1(totS / 3600) : "–";
     if (P) { delta($("newc-d"), totN, +P.newcomers); if (hasListen) delta($("hrs-d"), totS, +P.sec); else $("hrs-d").textContent = ""; }
-    $("avg-l").innerHTML = "<b>" + fmt(tot / days) + "</b> persone al giorno in media" + (P && P.opens ? " (prima " + fmt(P.opens / days) + ")" : "") + " · <b>" + (tot ? pc(tot - totN, tot) : 0) + "%</b> di chi apre Sintonìa c'era già stato";
+    $("avg-l").innerHTML = (days ? "<b>" + fmt(tot / days) + "</b> persone al giorno in media" + (P && P.opens ? " (prima " + fmt(P.opens / days) + ")" : "")
+      : "Ieri a quest'ora erano <b>" + fmt(P ? +P.opens || 0 : 0) + "</b> persone") + " · <b>" + (tot ? pc(tot - totN, tot) : 0) + "%</b> di chi apre Sintonìa c'era già stato";
+    // (oggi.py) a single day has no day-by-day or weekday chart
+    $("days").closest("section").hidden = !days; $("wd-svg").closest("section").hidden = !days;
     $("sum").textContent = fmt(tot) + " in tutto";
     $("app").textContent = tot ? pc(totA, tot) + "%" : "–";
     $("since").textContent = j.since ? "Contiamo dal " + new Date(j.since).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }) + " · " + fmt(j.people || 0) + " persone nuove in tutto" : "";
@@ -391,7 +395,7 @@ button { font: inherit; color: inherit; }
     var A = j.activation || {}, R = {}, MIN = 5;
     (j.retention || []).forEach(function (r) { R[r.k] = r; });
     var steps = [
-      { id: "new", nm: "Arrivano", em: "persone nuove " + (days === 7 ? "in 7 giorni" : "nel periodo") + ", da quando contiamo anche gli ascolti", v: +A.newcomers || 0, count: true },
+      { id: "new", nm: "Arrivano", em: "persone nuove " + (days === 7 ? "in 7 giorni" : days ? "nel periodo" : "oggi") + ", da quando contiamo anche gli ascolti", v: +A.newcomers || 0, count: true },
       { id: "act", nm: "Premono play e sentono una radio", em: "almeno una volta", v: pc(+A.first_plays || 0, +A.newcomers || 0), base: +A.newcomers || 0 },
       { id: "d1", nm: "Tornano il giorno dopo", em: "chi è arrivato ieri o prima", v: R[1] ? pc(+R[1].back, +R[1].people) : null, base: R[1] ? +R[1].people : 0 },
       { id: "d7", nm: "Tornano dopo una settimana", em: "esattamente 7 giorni dopo", v: R[7] ? pc(+R[7].back, +R[7].people) : null, base: R[7] ? +R[7].people : 0 },
