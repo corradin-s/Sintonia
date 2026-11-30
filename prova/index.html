@@ -5529,6 +5529,13 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
      a stream that ends, fails or stops moving is opened again by itself, at once, then after 2, 4 and 8 seconds,
      then every 15 seconds, for up to 10 minutes. A station that never started gets two tries, then says so. */
   var wanted = false, retrying = false, hadPlayed = false, retryPending = false, retryN = 0, retryTimer = 0, giveUpAt = 0, lastT = -1, lastMove = 0;
+  /* (ident.py) the first station of the day opens with Sintonìa's sound, in this same player */
+  const IDENT = "sintonia-ident.mp3", IDENT_KEY = "sintonia:ident";
+  var identing = false, identTimer = 0;
+  const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  const identForce = /[?&]ident\b/.test(location.search);
+  function identDue() { if (identForce) return true; try { return localStorage.getItem(IDENT_KEY) !== dayKey(); } catch (e) { return false; } }
+  if (identDue()) { try { fetch(IDENT).catch(() => {}); } catch (e) {} } // ready in the cache before the first tap
   /* (connect.py) A fresh connection on every new try: the address gets a throwaway mark, so nothing on the way (the
      browser, a proxy, the station's server) hands back the dead connection. With no network at all the tries aren't
      spent: the bar says so, and the radio starts again when the network is back (or after a look every 5 seconds). */
@@ -5690,6 +5697,12 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     triedHls = false;
     audio.disableRemotePlayback = false;
     setState("loading");
+    identing = false; clearTimeout(identTimer);
+    if (identDue()) { identPlay(id); return; } // (ident.py)
+    tune(id);
+  }
+  function tune(id) { // the station itself
+    const st = byId[id];
     if (isHls(st.src) && !appleHls && canMse()) {
       audio.pause(); audio.removeAttribute("src");
       playWithHlsJs(id);
@@ -5699,9 +5712,23 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const p = audio.play(), s0 = audio.getAttribute("src"); // (altsrc.py)
     if (p && typeof p.catch === "function") p.catch((err) => playFailed(id, err, s0));
   }
+  function identPlay(id) { // (ident.py) Sintonìa's sound, then the station
+    try { localStorage.setItem(IDENT_KEY, dayKey()); } catch (e) {}
+    identing = true; selfAt = Date.now(); audio.loop = false;
+    audio.src = IDENT;
+    const p = audio.play();
+    if (p && p.catch) p.catch((err) => { if (err && err.name === "NotAllowedError") { identing = false; playFailed(id, err); return; } identDone(id); });
+    identTimer = setTimeout(() => identDone(id), 6500); // never longer than this
+  }
+  function identDone(id) {
+    if (!identing) return;
+    identing = false; clearTimeout(identTimer);
+    if (current === (id || current) && wanted) { selfAt = Date.now(); tune(current); }
+  }
 
   function stop() {
     dlog("stop");
+    identing = false; clearTimeout(identTimer); // (ident.py)
     // a live stream is unloaded on stop, so pressing play again returns to the live edge
     wanted = false; retrying = false; waitingNet = false; clearTimeout(retryTimer); retryPending = false;
     bridgeOff();
@@ -5795,27 +5822,28 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     else start(current);
   });
 
-  audio.addEventListener("playing", () => { if (bridging) return; if (current && byId[current]) byId[current].srcTried = 0; hadPlayed = true; retrying = false; waitingNet = false; retryN = 0; giveUpAt = 0; lastMove = Date.now(); setState("live"); });
-  audio.addEventListener("waiting", () => { if (!bridging && state === "live") setState("loading"); });
-  audio.addEventListener("playing", () => { if (!bridging) flowing = true; });
+  audio.addEventListener("playing", () => { if (bridging || identing) return; if (current && byId[current]) byId[current].srcTried = 0; hadPlayed = true; retrying = false; waitingNet = false; retryN = 0; giveUpAt = 0; lastMove = Date.now(); setState("live"); });
+  audio.addEventListener("waiting", () => { if (!bridging && !identing && state === "live") setState("loading"); });
+  audio.addEventListener("playing", () => { if (!bridging && !identing) flowing = true; });
   audio.addEventListener("waiting", () => { // (bridge2.py) screen locked and the sound ran dry: the silence at once, before the iPhone puts the app to sleep
-    if (!flowing || bridging || !document.hidden || !wanted || !hadPlayed || retryPending) return;
+    if (!flowing || bridging || identing || !document.hidden || !wanted || !hadPlayed || retryPending) return;
     dlog("locked and the sound ran dry"); flowing = false; lastMove = Date.now(); scheduleRetry();
   });
   audio.addEventListener("pause", () => {
     // the system paused us (a call, another app): reflect it in the bar, and don't fight it.
     // (A live stream that "ends" also fires pause first: that's a lost connection, handled by "ended" below.)
     if (audio.ended) return;
+    if (identing) { if (Date.now() - selfAt > 1500) { identing = false; clearTimeout(identTimer); wanted = false; setState("paused"); } return; } // (ident.py) paused from the lock screen or a call during the sound
     if (Date.now() - selfAt < 1500) return; // the app changing what the player plays, not the system
     if (bridging) { wanted = false; retrying = false; waitingNet = false; clearTimeout(retryTimer); retryPending = false; bridgeOff(); setState("paused"); return; }
     if (state === "live" && audio.getAttribute("src") && wanted && hadPlayed && audio.readyState < 3) { dlog("paused with an empty buffer: a lost connection"); flowing = false; lastMove = Date.now(); scheduleRetry(); return; } // the sound ran dry: a lost connection, not a pause
     if (state === "live" && audio.getAttribute("src")) { wanted = false; retrying = false; clearTimeout(retryTimer); retryPending = false; setState("paused"); }
   });
   // a live stream that ends has lost its connection: open it again
-  audio.addEventListener("ended", () => { if (wanted) scheduleRetry(); });
+  audio.addEventListener("ended", () => { if (identing) { identDone(); return; } if (wanted) scheduleRetry(); }); // (ident.py) the sound is over: the station
   // a stream that stops moving for 12 seconds is stuck: open it again (the clock is checked every 3 seconds)
   setInterval(() => {
-    if (!wanted || retryPending) return;
+    if (!wanted || retryPending || identing) return;
     if (!audio.getAttribute("src") && !hls) return;
     const t = audio.currentTime;
     if (t !== lastT && !audio.paused) { lastT = t; lastMove = Date.now(); return; }
@@ -5825,6 +5853,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   window.addEventListener("online", () => { if (wanted && state !== "live") { clearTimeout(retryTimer); retryPending = false; reconnect(); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && wanted && state !== "live") { clearTimeout(retryTimer); retryPending = false; reconnect(); } });
   audio.addEventListener("error", () => {
+    if (identing) { identDone(); return; } // (ident.py) the sound didn't load: straight to the station
     if (!audio.getAttribute("src")) return;
     const st = current && byId[current];
     // the browser's own HLS player gave up: try once more with hls.js
