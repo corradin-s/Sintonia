@@ -805,9 +805,15 @@ body[data-state="loading"] .fp-big { animation: pulse 1.1s ease-in-out infinite;
 .fr-list.multi { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -18px; padding: 0 18px 6px; scroll-padding: 0 18px; }
 .fr-list.multi::-webkit-scrollbar { display: none; }
 .fr-list.multi > .fr-card { flex: 0 0 86%; scroll-snap-align: start; }
-.fr-dots { display: flex; justify-content: center; gap: 6px; padding: 4px 0 2px; }
-.fr-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: .22; transition: opacity .2s; }
-.fr-dots i.on { opacity: .85; }
+.fr-nav { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 0 2px; } /* (freshnav.py) */
+.fr-arr { appearance: none; border: 0; background: none; color: var(--ink); width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; display: grid; place-items: center; cursor: pointer; opacity: .75; transition: opacity .2s; }
+.fr-arr:hover { opacity: 1; }
+.fr-arr:disabled { opacity: .18; cursor: default; }
+.fr-arr svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fr-dots { display: flex; justify-content: center; gap: 0; }
+.fr-dot { appearance: none; border: 0; background: none; padding: 0; width: 18px; height: 24px; display: grid; place-items: center; cursor: pointer; }
+.fr-dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: .22; transition: opacity .2s; }
+.fr-dot.on::after { opacity: .85; }
 .sh-opts { display: grid; gap: 8px; }
 .sh-opt {
   appearance: none; -webkit-appearance: none; display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; cursor: pointer;
@@ -4396,10 +4402,20 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     }).join("");
     const many = ids.length > 1;
     sheetBody.innerHTML = '<div class="sheet-in sheet-pad"><h2 class="fr-k" id="sheet-title">New on Sintonìa</h2>' +
-      `<div class="fr-list${many ? " multi" : ""}">${cards}</div>` + (many ? `<div class="fr-dots" aria-hidden="true">${ids.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : "") + "</div>";
+      `<div class="fr-list${many ? " multi" : ""}">${cards}</div>` + (many ? `<div class="fr-nav"><button class="fr-arr" type="button" data-fr="-1" aria-label="Previous station" disabled><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5"/></svg></button>` +
+        `<div class="fr-dots">${ids.map((id, i) => `<button class="fr-dot${i ? "" : " on"}" type="button" data-fr-to="${i}" aria-label="${esc(byId[id].name)}"></button>`).join("")}</div>` +
+        `<button class="fr-arr" type="button" data-fr="1" aria-label="Next station"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5"/></svg></button></div>` : "") + "</div>";
     if (many) { // the dot of the card in view
-      const row = sheetBody.querySelector(".fr-list"), dots = sheetBody.querySelectorAll(".fr-dots i");
-      row.addEventListener("scroll", () => { const k = Math.round(row.scrollLeft / (row.firstElementChild.offsetWidth + 10)); dots.forEach((d, i) => d.classList.toggle("on", i === k)); }, { passive: true });
+      const row = sheetBody.querySelector(".fr-list"), dots = sheetBody.querySelectorAll(".fr-dot"), arr = sheetBody.querySelectorAll(".fr-arr");
+      const step = () => row.firstElementChild.offsetWidth + 10, at = () => Math.round(row.scrollLeft / step());
+      const mark = () => { const k = at(), w = row.clientWidth, end = w > 0 && row.scrollWidth > w + 4 ? row.scrollLeft >= row.scrollWidth - w - 4 : k >= ids.length - 1; dots.forEach((d, i) => d.classList.toggle("on", i === k)); arr[0].disabled = k <= 0 && row.scrollLeft < 4; arr[1].disabled = end; };
+      const go = (k) => row.scrollTo({ left: Math.max(0, Math.min(ids.length - 1, k)) * step(), behavior: "smooth" });
+      row.addEventListener("scroll", mark, { passive: true });
+      sheetBody.querySelector(".fr-nav").addEventListener("click", (e) => { // (freshnav.py) back, forward, or straight to a card
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.fr) go(at() + +b.dataset.fr); else go(+b.dataset.frTo);
+      });
+      mark(); requestAnimationFrame(mark); setTimeout(mark, 400); // once the sheet is laid out
     }
   }
 
