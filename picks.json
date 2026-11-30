@@ -1,24 +1,18 @@
 {
- "week": "2026-11-29",
+ "week": "2026-11-30",
  "note": "Three shows picked by hand each week. Times in UTC; the app shows them in the listener's own time.",
  "picks": [
   {
-   "id": "parea",
-   "title": "End Credits w/ TheMiss",
-   "start": "2026-11-30T18:00:00.000Z",
-   "end": "2026-11-30T20:00:00.000Z"
-  },
-  {
-   "id": "rough",
-   "title": "Ambivalent invites - Cold Spring",
+   "id": "noods",
+   "title": "Club Mediterraneo w/ Andrea Montalto",
    "start": "2026-12-02T17:00:00.000Z",
-   "end": "2026-12-02T18:00:00.000Z"
+   "end": "2026-12-02T19:00:00.000Z"
   },
   {
-   "id": "sonic",
-   "title": "Sound Without Borders",
-   "start": "2026-12-06T13:45:00.000Z",
-   "end": "2026-12-06T15:45:00.000Z"
+   "id": "wwfm",
+   "title": "Gilles Peterson",
+   "start": "2026-12-03T08:00:00.000Z",
+   "end": "2026-12-03T12:00:00.000Z"
   }
  ]
 }
