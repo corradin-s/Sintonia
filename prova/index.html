@@ -5653,6 +5653,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     toStation();
   }
   function toStation() {
+    if (fx && current && NOCORS.includes(current)) { tune(current); return; } // (volnorm.py)
     dlog("back to the station " + current);
     const st = byId[current];
     selfAt = Date.now(); flowing = false;
@@ -5708,11 +5709,67 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     audio.disableRemotePlayback = false;
     setState("loading");
     identing = false; clearTimeout(identTimer);
+    fxReady(id); // (volnorm.py)
     if (identDue()) { identPlay(id); return; } // (ident.py)
     tune(id);
   }
+  /* (volnorm.py) an even volume: the browser's mixer with a slow gain and a limiter */
+  const NOCORS = ["nts1", "nts2", "rinse"]; // their streams can't be read by the mixer
+  const VOL0 = { verslibre: 10, satellite: 9, lithium: 7, newtown: 8, batuta: 7, mutant: 4, ehfm: 4, retreat: 3, alhara: 3, raheem: 4, pass: 4, refuge: 4 }; // starting gains, dB (measured 30 Nov 2026)
+  const VOL_TARGET = -13, VOL_MIN = -6, VOL_MAX = 12; // about where most stations already are
+  let fx = null, fxDb = 0, fxHist = [], fxT0 = 0, plain = null;
+  function fxReady(id) { // the mixer, made within a tap the first time a station that it can read plays
+    if (NOCORS.includes(id)) return !!fx;
+    try {
+      if (!fx) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+        try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+        audio.crossOrigin = "anonymous";
+        const ctx = new AC(), src = ctx.createMediaElementSource(audio), gain = ctx.createGain(), meter = ctx.createAnalyser(), lim = ctx.createDynamicsCompressor();
+        meter.fftSize = 2048; lim.threshold.value = -1.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12;
+        src.connect(gain); gain.connect(meter); gain.connect(lim); lim.connect(ctx.destination);
+        fx = { ctx, gain, meter, buf: new Float32Array(2048) };
+        setInterval(fxTick, 250);
+        document.addEventListener("visibilitychange", () => { if (fx.ctx.state !== "running") fx.ctx.resume().catch(() => {}); });
+      }
+      if (fx.ctx.state !== "running") fx.ctx.resume().catch(() => {});
+      fxDb = Math.max(VOL_MIN, Math.min(VOL_MAX, VOL0[id] || 0)); fxHist = []; fxT0 = Date.now();
+      fx.gain.gain.setTargetAtTime(Math.pow(10, fxDb / 20), fx.ctx.currentTime, .05);
+      audio.dataset.gain = fxDb.toFixed(1);
+    } catch (e) { return !!fx; }
+    return true;
+  }
+  function fxTick() { // a quarter of a second: how loud the last three seconds were, and a small step toward the target
+    if (!fx || state !== "live" || identing || bridging || (plain && !plain.paused) || Date.now() - fxT0 < 1500) return;
+    fx.meter.getFloatTimeDomainData(fx.buf); let e = 0; for (let i = 0; i < fx.buf.length; i++) e += fx.buf[i] * fx.buf[i];
+    fxHist.push(e / fx.buf.length); if (fxHist.length > 12) fxHist.shift();
+    const ms = fxHist.reduce((a, b) => a + b, 0) / fxHist.length, now = 10 * Math.log10(ms + 1e-12);
+    if (now < -55 || fxHist.length < 4) return; // silence, or too soon to tell: leave it
+    const want = Math.max(VOL_MIN, Math.min(VOL_MAX, fxDb + (VOL_TARGET - now)));
+    const step = want > fxDb ? Math.min(.5, want - fxDb) : Math.max(-1, want - fxDb);
+    if (Math.abs(step) < .1) return;
+    fxDb += step; fx.gain.gain.setTargetAtTime(Math.pow(10, fxDb / 20), fx.ctx.currentTime, .2);
+    audio.dataset.gain = fxDb.toFixed(1);
+  }
+  function plainEl() { // the plain player, for the three stations the mixer can't read
+    if (plain) return plain;
+    plain = new Audio(); plain.preload = "none"; plain.setAttribute("playsinline", "");
+    plain.addEventListener("playing", () => { if (current && NOCORS.includes(current) && wanted) { hadPlayed = true; setState("live"); } });
+    plain.addEventListener("waiting", () => { if (state === "live" && current && NOCORS.includes(current)) setState("loading"); });
+    plain.addEventListener("error", () => { if (current && NOCORS.includes(current) && plain.getAttribute("src")) { wanted = false; setState("error"); } });
+    plain.addEventListener("pause", () => { if (current && NOCORS.includes(current) && wanted && plain.getAttribute("src") && !plain.ended && state === "live") { wanted = false; setState("paused"); } });
+    return plain;
+  }
+  function plainStop() { if (plain && plain.getAttribute("src")) { plain.pause(); plain.removeAttribute("src"); plain.load(); } }
   function tune(id) { // the station itself
     const st = byId[id];
+    plainStop();
+    if (fx && NOCORS.includes(id)) { // the mixer is on and can't read this one: the plain player
+      audio.pause(); audio.removeAttribute("src");
+      const pl = plainEl(); pl.src = st.src;
+      const pp = pl.play(); if (pp && pp.catch) pp.catch((err) => { if (current === id && !(err && err.name === "AbortError")) { wanted = false; setState(err && err.name === "NotAllowedError" ? "paused" : "error"); } });
+      return;
+    }
     if (isHls(st.src) && !appleHls && canMse()) {
       audio.pause(); audio.removeAttribute("src");
       playWithHlsJs(id);
@@ -5739,6 +5796,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function stop() {
     dlog("stop");
     identing = false; clearTimeout(identTimer); // (ident.py)
+    plainStop(); // (volnorm.py)
     // a live stream is unloaded on stop, so pressing play again returns to the live edge
     wanted = false; retrying = false; waitingNet = false; clearTimeout(retryTimer); retryPending = false;
     bridgeOff();
