@@ -6,6 +6,10 @@ on:
       mode:
         description: "diag = only report; regen = write this week's open list again"
         default: diag
+      live:
+        description: "diag only: list the RadioCult shows of the week with their kind (live, mix)"
+        type: boolean
+        default: false
       desc:
         description: "diag only: print the full description of the shows whose title matches this pattern"
         default: ""
@@ -29,5 +33,6 @@ jobs:
           DIAG: ${{ inputs.mode == 'diag' && '1' || '' }}
           REGEN: ${{ inputs.mode == 'regen' && '1' || '' }}
           DESC: ${{ inputs.desc }}
+          LIVE: ${{ inputs.live && '1' || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
