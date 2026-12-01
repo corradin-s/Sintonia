@@ -5465,7 +5465,7 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
      then every 15 seconds, for up to 10 minutes. A station that never started gets two tries, then says so. */
   var wanted = false, retrying = false, hadPlayed = false, retryPending = false, retryN = 0, retryTimer = 0, giveUpAt = 0, lastT = -1, lastMove = 0;
   /* (ident.py) the first station of the day opens with Sintonìa's sound, in this same player */
-  const IDENT = "sintonia-ident.mp3", USE_KEY = "sintonia:lastuse", IDENT_GAP = 60 * 60000;
+  const IDENT = "sintonia-ident.mp3", USE_KEY = "sintonia:lastuse", IDENT_GAP = 25 * 60000; // (Sofia, 1 December: 25 minutes away, not an hour)
   var identing = false, identTimer = 0;
   const identForce = /[?&]ident\b/.test(location.search);
   // (ident2.py) the sound greets you when you come back after an hour away: opening the app, or bringing it back to the front
