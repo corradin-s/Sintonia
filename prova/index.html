@@ -5738,7 +5738,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     identing = false; clearTimeout(identTimer);
     fxReady(id); // (volnorm.py)
     const quiet = identQuiet; identQuiet = false;
-    if (!quiet && identDue()) { identPlay(id); return; } // (ident.py)
+    if (!quiet && identDue()) { plainStop(); identPlay(id); return; } // (ident.py) (ident4.py) the station before stops first, never under the sound
     tune(id);
   }
   /* (volnorm.py) an even volume: the browser's mixer with a slow gain and a limiter */
@@ -5811,6 +5811,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     identArmed = false; markUse();
     identAt = Date.now(); try { localStorage.setItem(IDENT_KEY, String(identAt)); } catch (e) {} // (ident3.py)
     identing = true; selfAt = Date.now(); audio.loop = false;
+    if (fx) { try { fx.gain.gain.cancelScheduledValues(fx.ctx.currentTime); fx.gain.gain.setValueAtTime(1, fx.ctx.currentTime); } catch (e) {} } // (ident4.py)
     audio.src = IDENT;
     const p = audio.play();
     if (p && p.catch) p.catch((err) => { if (err && err.name === "NotAllowedError") { identing = false; playFailed(id, err); return; } identDone(id); });
@@ -5819,6 +5820,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function identDone(id) {
     if (!identing) return;
     identing = false; clearTimeout(identTimer);
+    if (fx) { try { fx.gain.gain.setTargetAtTime(Math.pow(10, fxDb / 20), fx.ctx.currentTime, .05); } catch (e) {} } // (ident4.py)
     if (current === (id || current) && wanted) { selfAt = Date.now(); tune(current); }
   }
 
