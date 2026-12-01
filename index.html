@@ -450,6 +450,20 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
   overflow-wrap: anywhere;
 }
 .now-s { font-size: 11.5px; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* (gridlook.py) live stands out; what plays when nothing is on; a tidier foot line; five a row on wide screens */
+.now-k { opacity: .66; }
+.now-k.live { display: inline-flex; justify-self: start; width: max-content; max-width: 100%; background: var(--t); color: var(--c); padding: 3px 8px 3px 7px; border-radius: 999px; font-weight: 700; letter-spacing: .1em; }
+.now-k.live .rr { border-color: currentColor; }
+.now.plays .now-t { font-weight: 500; font-size: 12px; line-height: 1.3; opacity: .82; -webkit-line-clamp: 3; }
+.tile .meta { font-size: 10.5px; opacity: .88; row-gap: 6px; }
+.tile .meta .wk-br { margin-top: -6px; }
+.tile .pin svg { width: 19px; height: 19px; }
+@media (max-width: 599px) { .tile .meta .clock { flex-basis: 100%; } } /* on a phone the clock always under the place, so every tile lines up */
+.tile .pin { opacity: .8; }
+@media (min-width: 1200px) {
+  .wrap { max-width: 1180px; }
+  .crate { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 
 .name {
   display: block; min-width: 0;
@@ -3287,8 +3301,16 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
       const info = live[st.id];
       const box = st.el.querySelector(".now");
       const nx = !info || !info.onAir ? nextLive(st.id) : null; // (liveplan.py)
+      box.classList.remove("plays"); // (gridlook.py)
       if (!info || (info.auto && nx)) { // nothing on, or only the automatic playlist: when the next live show is
-        if (!nx) { box.hidden = true; return; }
+        if (!nx) { // (gridlook.py) nothing on and no live show to announce: what the station plays
+          let pl = ""; try { pl = (INFO[st.id] || {}).plays || ""; } catch (e) {}
+          if (!pl) { box.hidden = true; return; }
+          const k1 = box.querySelector(".now-k"); k1.textContent = "Plays"; k1.classList.remove("live");
+          box.querySelector(".now-t").textContent = pl; box.classList.add("plays");
+          const s1 = box.querySelector(".now-s"); s1.textContent = ""; s1.hidden = true;
+          box.hidden = false; return;
+        }
         const k0 = box.querySelector(".now-k");
         k0.textContent = "Next live"; k0.classList.remove("live");
         if (nx.t) { const hs = document.createElement("span"); hs.className = "now-h"; hs.textContent = whenLive(nx.a); k0.appendChild(hs); }
@@ -3366,8 +3388,9 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
     fillMinis($("newin"), fresh.map((st) => st.id), false); // all of them are new: no tag needed
     stations.forEach((st) => {
       const meta = st.el.querySelector(".meta"), tag = meta.querySelector(".newtag:not(.wk)");
-      if (isNew(st) && !tag) { const t = document.createElement("span"); t.className = "newtag"; t.textContent = "New"; meta.prepend(t); }
-      else if (!isNew(st) && tag) tag.remove();
+      if (isNew(st) && !tag) { const t = document.createElement("span"); t.className = "newtag"; t.textContent = "New"; meta.prepend(t);
+        if (!meta.querySelector(".wk-br")) { const br = document.createElement("i"); br.className = "wk-br nb"; br.setAttribute("aria-hidden", "true"); t.after(br); } } // (gridlook.py)
+      else if (!isNew(st) && tag) { tag.remove(); const nb = meta.querySelector(".wk-br.nb"); if (nb) nb.remove(); }
     });
   }
   function renderFavs() {
