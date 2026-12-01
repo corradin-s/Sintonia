@@ -3120,6 +3120,23 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     return { title, sub: artist, song: artist ? { artist, title } : null, start: np.played_at * 1000, end: NaN, rerun: false };
   }
 
+  function fromRmr(j) { // (rmrinfo.py) RMR: a DJ live in the studio, or the programme on now (a set, or a curated hour) and its track
+    if (!j || !j.now_playing) return null;
+    const np = j.now_playing, song = np.song || {}, now = Date.now();
+    let slot = null; try { slot = (SCHED.rmr || []).find((x) => x.a <= now && x.b > now) || null; } catch (e) {}
+    if (j.live && j.live.is_live) {
+      const dj = clean(j.live.streamer_name), named = dj && !/^(live|rmr|rmr ?radio|studio|dj)$/i.test(dj);
+      return { title: named ? dj : (slot && !slot.live && slot.t) || "Live from the studio", sub: "", song: null,
+        start: j.live.broadcast_start ? j.live.broadcast_start * 1000 : (slot ? slot.a : NaN), end: slot && slot.live ? slot.b : NaN, rerun: false, onAir: true };
+    }
+    const prog = clean(np.playlist), artist = clean(song.artist), title = clean(song.title);
+    let track = artist && title ? artist + " – " + title : clean(song.text);
+    if (/\.(mp3|wav|m4a|aac|flac|ogg|aiff?)$/i.test(track) || (prog && track.toLowerCase() === prog.toLowerCase())) track = ""; // a file name, or the set's own name again
+    if (!prog && !track) return null;
+    return { title: prog || track, sub: prog ? track : "", song: artist && title ? { artist, title } : null,
+      start: slot ? slot.a : NaN, end: slot ? slot.b : NaN, rerun: false, onAir: false };
+  }
+
   function fromShoutcast(j) { // a SHOUTcast server's own "Artist - Title"
     const raw = clean(j && j.songtitle);
     if (!raw) return null;
@@ -3187,6 +3204,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     { url: "https://api.radiocult.fm/api/station/rblmedia-a4a44e62/schedule/live", parse: (j) => ({ rbl: fromRadioCult(j) }) },
     { url: "https://api.radiocult.fm/api/station/rough-radio-9a2b1da0/schedule/live", parse: (j) => ({ rough: fromRadioCult(j) }) },
     { url: "https://a9.asurahosting.com/api/nowplaying/satellite_radio", parse: (j) => ({ satellite: fromAzuraTracks(j, "satellite radio") }) },
+    { url: "https://stg3.rmrlive.com/api/radio/nowplaying/rmr-radio", parse: (j) => ({ rmr: fromRmr(j) }) }, // (rmrinfo.py)
     { url: "https://public.radio.co/stations/sd6131729c/status", parse: (j) => ({ relativa: fromRelativa(j) }) },
     { url: "https://api.radiocult.fm/api/station/vers-libre/schedule/live", parse: (j) => ({ verslibre: fromRadioCult(j) }) },
     { url: "https://public.radio.co/stations/s216811754/status", parse: (j) => ({ tirkultura: fromRadioCo(j, "track") }) },
@@ -3260,6 +3278,30 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const t2 = wall - tzAhead(t, tz);
     return t2 === t ? t : t2;
   }
+  function rmrPlan(j) { // (rmrinfo.py) RMR's week on its own site: a row an hour, Monday to Sunday; "Live" marks the studio's live hours
+    const html = (Array.isArray(j) && j[0] && j[0].content && j[0].content.rendered) || "";
+    const tb = html ? new DOMParser().parseFromString(html, "text/html").querySelector("table") : null; // read as text only, nothing of it runs
+    if (!tb) return [];
+    const p2 = (v) => String(v).padStart(2, "0"), grid = [];
+    [...tb.rows].forEach((r) => {
+      const c = [...r.cells].map((x) => clean(x.textContent)), m = c[0] && c[0].match(/^(\d{1,2})[.:](\d\d)\s*-\s*(\d{1,2})[.:](\d\d)/);
+      if (!m || c.length < 8) return;
+      for (let i = 1; i <= 7; i++) grid.push({ day: i % 7, from: p2(m[1]) + ":" + m[2], to: p2(m[3] === "24" ? 0 : m[3]) + ":" + m[4], t: c[i] });
+    });
+    const now = Date.now(), tz = "Europe/Rome", here = new Date(now + tzAhead(now, tz)), out = [];
+    for (let k = -1; k < 8; k++) {
+      const day = new Date(Date.UTC(here.getUTCFullYear(), here.getUTCMonth(), here.getUTCDate() + k));
+      const y = day.getUTCFullYear(), mo = day.getUTCMonth(), d = day.getUTCDate();
+      grid.filter((g) => g.day === day.getUTCDay()).forEach((g) => {
+        if (!g.t || /^off ?air$/i.test(g.t)) return;
+        const live = /^live$/i.test(g.t), a = atZone(y, mo, d, g.from, tz), b = g.to > g.from ? atZone(y, mo, d, g.to, tz) : atZone(y, mo, d + 1, g.to, tz);
+        const last = out[out.length - 1];
+        if (live && last && last.live && last.b === a) { last.b = b; return; } // live hours one after another: one block
+        out.push({ t: live ? "Live from the studio" : g.t, a, b, live });
+      });
+    }
+    return out.filter((x) => x.b > now).sort((p, q) => p.a - q.a);
+  }
   function hoursAhead(h) { // the set hours of the next eight days, as moments
     const now = Date.now(), here = new Date(now + tzAhead(now, h.tz)), out = [];
     for (let k = -1; k < 8; k++) {
@@ -3309,6 +3351,11 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
         return { t, a: at(x.starts || x.start_timestamp), b: at(x.ends || x.end_timestamp), live: !x.auto_dj && !NOT_LIVE.test(t) && !same(t, own) };
       }).filter((x) => isFinite(x.a) && isFinite(x.b)).sort((p, q) => p.a - q.a);
     }));
+    get("rmr", "https://rmrlive.com/wp-json/wp/v2/pages?slug=scheduling&_fields=content", (j) => { // (rmrinfo.py)
+      const L = rmrPlan(j), c = live.rmr, n = Date.now(), x = L.find((y) => y.a <= n && y.b > n);
+      if (c && !c.fromPlan && x && (!c.onAir || x.live)) { if (!isFinite(c.start)) c.start = x.a; if (!isFinite(c.end)) c.end = x.b; } // the hour, as soon as the week is in
+      return L;
+    });
     Object.keys(HOURS).forEach((id) => { SCHED[id] = hoursAhead(HOURS[id]); });
     if (!jobs.length) return;
     planBusy = true;
