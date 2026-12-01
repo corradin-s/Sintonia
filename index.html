@@ -4450,7 +4450,7 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
         }, 2500);
       }
       if (!was && airplayAvail && routeStopAt && Date.now() - routeStopAt < 30000 && current && state === "paused") {
-        routeStopAt = 0; start(current);
+        routeStopAt = 0; identQuiet = true; start(current); // (ident3.py) carrying on, not tuning in: no sound
       }
       if (fpOpen) renderFP();
     });
@@ -5489,11 +5489,15 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
   var wanted = false, retrying = false, hadPlayed = false, retryPending = false, retryN = 0, retryTimer = 0, giveUpAt = 0, lastT = -1, lastMove = 0;
   /* (ident.py) the first station of the day opens with Sintonìa's sound, in this same player */
   const IDENT = "sintonia-ident.mp3", USE_KEY = "sintonia:lastuse", IDENT_GAP = 25 * 60000; // (Sofia, 1 December: 25 minutes away, not an hour)
-  var identing = false, identTimer = 0;
+  var identing = false, identTimer = 0, identQuiet = false;
   const identForce = /[?&]ident\b/.test(location.search);
   // (ident2.py) the sound greets you when you come back after an hour away: opening the app, or bringing it back to the front
   const lastUse = () => { try { return +localStorage.getItem(USE_KEY) || 0; } catch (e) { return 0; } };
   const markUse = () => { try { localStorage.setItem(USE_KEY, String(Date.now())); } catch (e) {} };
+  // (ident3.py) and again on any station you start or switch to, once 25 minutes have passed since the last time it played
+  const IDENT_KEY = "sintonia:lastident";
+  const lastIdent = () => { try { return +localStorage.getItem(IDENT_KEY) || 0; } catch (e) { return 0; } };
+  var identAt = lastIdent();
   var identArmed = Date.now() - lastUse() > IDENT_GAP;
   markUse();
   document.addEventListener("visibilitychange", () => {
@@ -5502,7 +5506,7 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
     markUse();
   });
   setInterval(() => { if (!document.hidden || wanted) markUse(); }, 60000); // the app open, or a station playing behind a locked screen
-  function identDue() { return identForce || identArmed; }
+  function identDue() { return identForce || identArmed || Date.now() - Math.max(identAt, lastIdent()) > IDENT_GAP; }
   if (identDue()) { try { fetch(IDENT).catch(() => {}); } catch (e) {} } // ready in the cache before the first tap
   /* (connect.py) A fresh connection on every new try: the address gets a throwaway mark, so nothing on the way (the
      browser, a proxy, the station's server) hands back the dead connection. With no network at all the tries aren't
@@ -5660,7 +5664,8 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
     setState("loading");
     identing = false; clearTimeout(identTimer);
     fxReady(id); // (volnorm.py)
-    if (identDue()) { identPlay(id); return; } // (ident.py)
+    const quiet = identQuiet; identQuiet = false;
+    if (!quiet && identDue()) { identPlay(id); return; } // (ident.py)
     tune(id);
   }
   /* (volnorm.py) an even volume: the browser's mixer with a slow gain and a limiter */
@@ -5731,6 +5736,7 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
   }
   function identPlay(id) { // (ident.py) Sintonìa's sound, then the station
     identArmed = false; markUse();
+    identAt = Date.now(); try { localStorage.setItem(IDENT_KEY, String(identAt)); } catch (e) {} // (ident3.py)
     identing = true; selfAt = Date.now(); audio.loop = false;
     audio.src = IDENT;
     const p = audio.play();
