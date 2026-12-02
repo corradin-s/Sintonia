@@ -5897,29 +5897,29 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   var mini = null;
   const MINI_CSS = `html, body { margin: 0; height: 100%; }
 body { background: var(--c, #0C0D11); color: var(--t, #F3EFE6); font-family: "Instrument Sans", system-ui, sans-serif; overflow: hidden; transition: background-color .35s, color .35s; -webkit-font-smoothing: antialiased; }
-.m { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; padding: 14px 16px 10px; }
+.m { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 8px 14px 6px; }
 .k { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
 .k span { overflow: hidden; text-overflow: ellipsis; opacity: .85; }
 .k i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .45; }
 body.on .k i { background: #FF4D3F; opacity: 1; }
-h1 { margin: auto 0 0; font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 62.5%; text-transform: uppercase; line-height: .86; white-space: nowrap; overflow: hidden; padding-top: .06em; }
+h1 { margin: 0; font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 62.5%; text-transform: uppercase; line-height: .86; white-space: nowrap; overflow: hidden; padding-top: .06em; }
 h1.two { white-space: normal; }
 h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
 .s { margin: 6px 0 0; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .88; }
-.c { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.c { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
 .c button { appearance: none; border: 0; background: none; color: inherit; cursor: pointer; font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 17px; text-transform: uppercase; letter-spacing: .02em; padding: 6px 2px; }
 .c button:disabled { opacity: .35; cursor: default; }
 .c button:focus { outline: none; } .c button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
 .c .pp { width: 42px; height: 42px; border-radius: 50%; background: var(--t, #F3EFE6); color: var(--c, #0C0D11); display: grid; place-items: center; padding: 0; }
 .pp svg { width: 14px; height: 14px; fill: currentColor; }
 .pp .i-stop, body.on .pp .i-play { display: none; } body.on .pp .i-stop { display: block; }`;
-  const MINI_HTML = `<main class="m"><p class="k"><i></i><span id="m-k"></span></p><h1 id="m-name"></h1><p class="s" id="m-show" hidden></p>
+  const MINI_HTML = `<main class="m"><h1 id="m-name"></h1>
 <div class="c"><button type="button" id="m-prev" aria-label="Previous station">← Prev</button><button type="button" class="pp" id="m-pp" aria-label="Play"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg></button><button type="button" id="m-next" aria-label="Next station">Next →</button></div></main>`;
   if ("documentPictureInPicture" in window && matchMedia("(pointer: fine)").matches) $("mini-btn").hidden = false;
   $("mini-btn").addEventListener("click", async () => {
     if (mini) { try { mini.focus(); } catch (e) {} return; }
     let w = null;
-    try { w = await documentPictureInPicture.requestWindow({ width: 340, height: 220 }); } catch (e) { return; }
+    try { w = await documentPictureInPicture.requestWindow({ width: 300, height: 128 }); } catch (e) { return; }
     const d = w.document;
     const sty = d.createElement("style"); sty.textContent = MINI_CSS; d.head.appendChild(sty);
     d.title = "Sintonìa";
@@ -5947,12 +5947,10 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
     const st = current ? byId[current] : null, on = pp.getAttribute("aria-label") === "Pause";
     b.style.setProperty("--c", st ? st.c : "#0C0D11"); b.style.setProperty("--t", st ? st.t : "#F3EFE6");
     b.classList.toggle("on", on);
-    d.getElementById("m-k").textContent = npStatus.textContent;
     nm.textContent = st ? st.name : "Sintonìa"; nm.classList.toggle("brand", !st);
-    const sh = d.getElementById("m-show"); sh.hidden = npShow.hidden; sh.textContent = npShow.hidden ? "" : npShow.textContent;
     const mp = d.getElementById("m-pp"); mp.disabled = pp.disabled; mp.setAttribute("aria-label", on ? "Stop" : "Play");
     d.getElementById("m-prev").disabled = d.getElementById("m-next").disabled = !st;
-    let px = Math.max(24, Math.min(84, Math.round(mini.innerHeight * .3))); // the name as large as fits, never cut
+    let px = Math.max(20, Math.min(96, Math.round((mini.innerHeight - 64) * .9))); // the name as large as fits, never cut
     nm.classList.remove("two"); nm.style.fontSize = px + "px";
     while (nm.scrollWidth > nm.clientWidth + 1 && px > 18) { px -= 2; nm.style.fontSize = px + "px"; }
     if (nm.scrollWidth > nm.clientWidth + 1) nm.classList.add("two");
