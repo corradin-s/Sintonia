@@ -2,22 +2,92 @@
  "note": "Events shown in This week while they last. Times in UTC; the app shows them in the listener's own time.",
  "events": [
   {
-   "title": "Wonderfruit, Pattaya",
-   "dates": "3 Dec – 7 Dec",
-   "url": "https://wonderfruit.co/",
-   "until": "2026-12-07T04:00:00Z",
-   "note": "Five days of music in The Fields at Siam Country Club, outside Pattaya. Tangerine Dream, Nubya Garcia, Phum Viphurit, Marcel Dettmann, Jane Fitz and DJ Python are on the lineup.",
+   "title": "Beirut & Beyond, Beirut",
+   "dates": "3 Dec – 6 Dec",
+   "url": "https://beirutandbeyond.net/",
+   "until": "2026-12-06T22:00:00Z",
+   "note": "Four nights of new music from Lebanon and the region at Metro Al Madina, B018 and Beirut Hall, with sessions and talks for the music scene by day. Radio alHara broadcasts it live.",
    "stations": [],
-   "live": [],
-   "shows": [
+   "live": [
     {
-     "id": "nts1",
-     "title": "PARADISE BANGKOK",
-     "start": "2026-12-06T13:00:00Z",
-     "end": "2026-12-06T14:00:00Z",
-     "why": "The Paradise Bangkok label's show on NTS; the Paradise Bangkok Molam International Band plays the festival."
+     "id": "alhara",
+     "title": "Noise Diva",
+     "start": "2026-12-03T18:15:00Z",
+     "end": "2026-12-03T18:55:00Z",
+     "why": "Live set, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Nadah El Shazly & 3Phaz",
+     "start": "2026-12-03T20:25:00Z",
+     "end": "2026-12-03T21:25:00Z",
+     "why": "Live from Metro Al Madina, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Dhamma",
+     "start": "2026-12-04T14:30:00Z",
+     "end": "2026-12-04T15:15:00Z",
+     "why": "Spotlight session, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Alt-Orient",
+     "start": "2026-12-04T16:30:00Z",
+     "end": "2026-12-04T17:15:00Z",
+     "why": "Spotlight session, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Yunis",
+     "start": "2026-12-04T20:00:00Z",
+     "end": "2026-12-04T20:50:00Z",
+     "why": "Live set from B018, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Dallo",
+     "start": "2026-12-04T21:00:00Z",
+     "end": "2026-12-04T21:50:00Z",
+     "why": "Live from B018, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Roujajoux",
+     "start": "2026-12-04T23:00:00Z",
+     "end": "2026-12-05T00:00:00Z",
+     "why": "DJ set, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "YasMeen Selectress",
+     "start": "2026-12-05T00:00:00Z",
+     "end": "2026-12-05T01:00:00Z",
+     "why": "DJ set, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Harfan Harfan",
+     "start": "2026-12-05T14:30:00Z",
+     "end": "2026-12-05T15:15:00Z",
+     "why": "Spotlight session, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Meshkat Records",
+     "start": "2026-12-05T16:30:00Z",
+     "end": "2026-12-05T17:15:00Z",
+     "why": "Spotlight session, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Sandy Chamoun",
+     "start": "2026-12-06T20:20:00Z",
+     "end": "2026-12-06T21:05:00Z",
+     "why": "Live from Metro Al Madina, on Radio alHara’s second channel."
     }
-   ]
+   ],
+   "shows": []
   }
  ]
 }
