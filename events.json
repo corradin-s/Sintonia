@@ -2,34 +2,92 @@
  "note": "Events shown in This week while they last. Times in UTC; the app shows them in the listener's own time.",
  "events": [
   {
-   "title": "Unsound London, London",
-   "dates": "25 Nov – 28 Nov",
-   "url": "https://www.unsound.pl/",
-   "until": "2026-11-29T21:00:00Z",
-   "note": "An amorphous, global-minded music and sound platform with related visual art, in Kraków, New York, Toronto, London, Adelaide and other places.",
-   "stations": [
-    "nts1",
-    "nts2",
-    "rinse",
-    "wwfm"
-   ],
-   "live": [],
-   "shows": [
+   "title": "Beirut & Beyond, Beirut",
+   "dates": "3 Dec – 6 Dec",
+   "url": "https://beirutandbeyond.net/",
+   "until": "2026-12-06T22:00:00Z",
+   "note": "Four nights of new music from Lebanon and the region at Metro Al Madina, B018 and Beirut Hall, with sessions and talks for the music scene by day. Radio alHara broadcasts it live.",
+   "stations": [],
+   "live": [
     {
-     "id": "nts1",
-     "title": "Space Afrika",
-     "start": "2026-11-24T22:00:00Z",
-     "end": "2026-11-25T00:00:00Z",
-     "why": "Space Afrika's own show on NTS; on Saturday they play EartH Theatre with soprano Nardus Williams."
+     "id": "alhara",
+     "title": "Noise Diva",
+     "start": "2026-12-03T18:15:00Z",
+     "end": "2026-12-03T18:55:00Z",
+     "why": "Live set, on Radio alHara’s second channel."
     },
     {
-     "id": "nts2",
-     "title": "Fixed Abode w/ Rainy Miller",
-     "start": "2026-11-29T20:00:00Z",
-     "end": "2026-11-29T21:00:00Z",
-     "why": "Rainy Miller's own show on NTS; on Wednesday he opens the festival at Milton Court with 2K88 and Bianca Scout."
+     "id": "alhara",
+     "title": "Nadah El Shazly & 3Phaz",
+     "start": "2026-12-03T20:25:00Z",
+     "end": "2026-12-03T21:25:00Z",
+     "why": "Live from Metro Al Madina, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Dhamma",
+     "start": "2026-12-04T14:30:00Z",
+     "end": "2026-12-04T15:15:00Z",
+     "why": "Spotlight session, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Alt-Orient",
+     "start": "2026-12-04T16:30:00Z",
+     "end": "2026-12-04T17:15:00Z",
+     "why": "Spotlight session, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Yunis",
+     "start": "2026-12-04T20:00:00Z",
+     "end": "2026-12-04T20:50:00Z",
+     "why": "Live set from B018, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Dallo",
+     "start": "2026-12-04T21:00:00Z",
+     "end": "2026-12-04T21:50:00Z",
+     "why": "Live from B018, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Roujajoux",
+     "start": "2026-12-04T23:00:00Z",
+     "end": "2026-12-05T00:00:00Z",
+     "why": "DJ set, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "YasMeen Selectress",
+     "start": "2026-12-05T00:00:00Z",
+     "end": "2026-12-05T01:00:00Z",
+     "why": "DJ set, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Harfan Harfan",
+     "start": "2026-12-05T14:30:00Z",
+     "end": "2026-12-05T15:15:00Z",
+     "why": "Spotlight session, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Meshkat Records",
+     "start": "2026-12-05T16:30:00Z",
+     "end": "2026-12-05T17:15:00Z",
+     "why": "Spotlight session, on Radio alHara’s second channel."
+    },
+    {
+     "id": "alhara",
+     "title": "Sandy Chamoun",
+     "start": "2026-12-06T20:20:00Z",
+     "end": "2026-12-06T21:05:00Z",
+     "why": "Live from Metro Al Madina, on Radio alHara’s second channel."
     }
-   ]
+   ],
+   "shows": []
   }
  ]
 }

@@ -3074,6 +3074,40 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
       start: slot ? slot.a : NaN, end: slot ? slot.b : NaN, rerun: false, onAir: false };
   }
 
+  // (bbimf.py) Beirut & Beyond, 3–6 December 2026, live on Radio alHara's second channel (RA2)
+  const ALHARA_MAIN = "https://stream.radioalhara.net/ra", ALHARA_RA2 = "https://stream.radioalhara.net/ra2";
+  const BBIMF_END = Date.parse("2026-12-07T04:00:00Z");
+  const BBIMF = [ // UTC; alHara's post gives Beirut time (UTC+2)
+    ["2026-12-03T18:15:00Z", "2026-12-03T18:55:00Z", "Noise Diva", "Live"],
+    ["2026-12-03T20:25:00Z", "2026-12-03T21:25:00Z", "Nadah El Shazly & 3Phaz", ""],
+    ["2026-12-04T14:30:00Z", "2026-12-04T15:15:00Z", "Dhamma", "Spotlight session"],
+    ["2026-12-04T15:20:00Z", "2026-12-04T16:20:00Z", "Sounds of the South", "Panel"],
+    ["2026-12-04T16:30:00Z", "2026-12-04T17:15:00Z", "Alt-Orient", "Spotlight session"],
+    ["2026-12-04T20:00:00Z", "2026-12-04T20:50:00Z", "Yunis", "Live"],
+    ["2026-12-04T21:00:00Z", "2026-12-04T21:50:00Z", "Dallo", ""],
+    ["2026-12-04T23:00:00Z", "2026-12-05T00:00:00Z", "Roujajoux", "DJ set"],
+    ["2026-12-05T00:00:00Z", "2026-12-05T01:00:00Z", "YasMeen Selectress", "DJ set"],
+    ["2026-12-05T14:30:00Z", "2026-12-05T15:15:00Z", "Harfan Harfan", "Spotlight session"],
+    ["2026-12-05T15:20:00Z", "2026-12-05T16:20:00Z", "Where is our archive?", "Panel"],
+    ["2026-12-05T16:30:00Z", "2026-12-05T17:15:00Z", "Meshkat Records", "Spotlight session"],
+    ["2026-12-06T20:20:00Z", "2026-12-06T21:05:00Z", "Sandy Chamoun", ""],
+  ].map(([a, b, t, k]) => ({ a: Date.parse(a), b: Date.parse(b), t, k }));
+  function fromRa2(j) { // RA2 on air (relayed or live): alHara plays it; off: back to the main channel
+    const now = Date.now(), on = now < BBIMF_END && !!j && (j.mode === "relay" || j.mode === "live"), st = byId.alhara;
+    if (st) {
+      const want = on ? ALHARA_RA2 : ALHARA_MAIN;
+      if (st.src !== want) {
+        st.src = want; st.srcs = [want]; st.srcI = 0; st.srcTried = 0;
+        if (current === "alhara" && wanted) { identQuiet = true; start("alhara"); } // already listening: over to the channel on air, no sound before it
+      }
+    }
+    if (!on) return { alhara: null };
+    const slot = BBIMF.find((x) => x.a - 15 * 60000 <= now && x.b + 20 * 60000 > now);
+    const title = clean(j.displayTitle || j.forcedTitle || (slot && slot.t) || "Beirut & Beyond");
+    return { alhara: { title, sub: "Live from Beirut & Beyond" + (slot && slot.k && slot.k !== "Live" ? " · " + slot.k : ""),
+      start: slot ? slot.a : NaN, end: slot ? slot.b : NaN, song: null, rerun: false, onAir: true } };
+  }
+
   function fromShoutcast(j) { // a SHOUTcast server's own "Artist - Title"
     const raw = clean(j && j.songtitle);
     if (!raw) return null;
@@ -3142,6 +3176,7 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
     { url: "https://api.radiocult.fm/api/station/rough-radio-9a2b1da0/schedule/live", parse: (j) => ({ rough: fromRadioCult(j) }) },
     { url: "https://a9.asurahosting.com/api/nowplaying/satellite_radio", parse: (j) => ({ satellite: fromAzuraTracks(j, "satellite radio") }) },
     { url: "https://stg3.rmrlive.com/api/radio/nowplaying/rmr-radio", parse: (j) => ({ rmr: fromRmr(j) }) }, // (rmrinfo.py)
+    ...(Date.now() < Date.parse("2026-12-07T04:00:00Z") ? [{ url: "https://ch2.radioalhara.net/api/ra2/now-playing", parse: fromRa2 }] : []), // (bbimf.py)
     { url: "https://public.radio.co/stations/sd6131729c/status", parse: (j) => ({ relativa: fromRelativa(j) }) },
     { url: "https://api.radiocult.fm/api/station/vers-libre/schedule/live", parse: (j) => ({ verslibre: fromRadioCult(j) }) },
     { url: "https://public.radio.co/stations/s216811754/status", parse: (j) => ({ tirkultura: fromRadioCo(j, "track") }) },
@@ -3293,6 +3328,7 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
       if (c && !c.fromPlan && x && (!c.onAir || x.live)) { if (!isFinite(c.start)) c.start = x.a; if (!isFinite(c.end)) c.end = x.b; } // the hour, as soon as the week is in
       return L;
     });
+    SCHED.alhara = BBIMF.filter((x) => x.b > Date.now() && x.k !== "Panel").map((x) => ({ t: x.t, a: x.a, b: x.b, live: true })); // (bbimf.py) the festival's next set
     Object.keys(HOURS).forEach((id) => { SCHED[id] = hoursAhead(HOURS[id]); });
     if (!jobs.length) return;
     planBusy = true;
@@ -5469,7 +5505,7 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
     let text = "Tap a station to listen";
     if (st) {
       if (state === "loading") text = waitingNet ? "Waiting for a connection…" : retrying ? "Reconnecting…" : "Tuning in…";
-      else if (state === "live") text = "Live from " + st.city;
+      else if (state === "live") text = "Live from " + (st.id === "alhara" && live.alhara && live.alhara.onAir && /Beirut/.test(live.alhara.sub || "") ? "Beirut" : st.city); // (bbimf.py)
       else if (state === "error") text = "Can’t reach this station. Try again";
       else text = "Paused · " + st.city;
     }
