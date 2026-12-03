@@ -48,7 +48,7 @@ for (const [id, sid] of Object.entries(RADIOCO)) jobs.push(getJSON(`https://publ
   for (const e of j.data || []) add(id, (e.playlist && (e.playlist.title || e.playlist.name)) || "", Date.parse(e.start), Date.parse(e.end), true);
 }).catch((e) => failed.push(id + " " + e.message)));
 jobs.push(getJSON("https://www.rinse.fm/api/query/v1/schedule").then((j) => {
-  if (DIAG) console.log("RINSE", JSON.stringify((j.episodes || []).slice(0, 2)).slice(0, 1500));
+  if (DIAG) { const c = {}; for (const e of j.episodes || []) { const ch = (e.channel || [])[0] || {}; const k = ch.slug + " " + ch.streamerMountPoint; c[k] = (c[k] || 0) + 1; } console.log("RINSE channels", JSON.stringify(c)); console.log("RINSE sample", JSON.stringify((j.episodes || []).filter((e) => ((e.channel || [])[0] || {}).slug === "uk").slice(0, 6).map((e) => [e.title, e.episodeTime, e.episodeLength, e.isRebroadcast, (e.channel || []).map((x) => x.slug)]))); }
   // Rinse has several channels (Kool FM, Rinse France...): only Rinse UK, the one in the app
   for (const e of j.episodes || []) {
     const ch = (e.channel || [])[0] || {};
