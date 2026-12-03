@@ -66,6 +66,23 @@ jobs.push(getJSON("https://www.rinse.fm/api/query/v1/schedule").then((j) => {
     add("rinse", t, a, b, !e.isRebroadcast);
   }
 }).catch((e) => failed.push("rinse " + e.message)));
+// IDA (Tallinn): the schedule is inside its own page, as data; the end of a show is the start of the next
+jobs.push(fetch("https://idaidaida.net/schedule", { headers: { "user-agent": "Sintonia schedule (+https://sintonia.now)" } }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((h) => {
+  const t = h.replace(/\\"/g, '"'), L = [], seen = new Set();
+  for (const part of t.split('{"start":"').slice(1)) {
+    const a = Date.parse(part.slice(0, 24)), m = /"title":"([^"]*)"/.exec(part), rep = /"isRepeat":(true|false)/.exec(part), ch = /"channel":\{[^}]*"slug":"([a-z]+)"/.exec(part);
+    if (!isFinite(a) || !m || !ch || ch[1] !== "tallinn" || seen.has(a)) continue;
+    seen.add(a); L.push({ t: m[1], a, rep: !!rep && rep[1] === "true" });
+  }
+  L.sort((p, q) => p.a - q.a);
+  L.forEach((x, k) => { const nx = L[k + 1], b = nx && nx.a - x.a <= 4 * 3600000 ? nx.a : x.a + 3600000; add("ida", x.t.replace(/\s*\[repeat\]\s*/i, " ").trim(), x.a, b, !x.rep); });
+  if (DIAG) console.log("IDA", L.length);
+}).catch((e) => failed.push("ida " + e.message)));
+// Satellite (Lisbon): AzuraCast's public schedule
+jobs.push(getJSON("https://a9.asurahosting.com/api/station/satellite_radio/schedule?rows=60").then((j) => {
+  for (const e of Array.isArray(j) ? j : []) add("satellite", e.title || e.name, (e.start_timestamp || 0) * 1000, (e.end_timestamp || 0) * 1000, e.type !== "playlist");
+  if (DIAG) console.log("SATELLITE", JSON.stringify((Array.isArray(j) ? j : []).slice(0, 3)).slice(0, 800));
+}).catch((e) => failed.push("satellite " + e.message)));
 await Promise.all(jobs);
 
 for (const id of Object.keys(out)) out[id].sort((p, q) => p.a - q.a);
