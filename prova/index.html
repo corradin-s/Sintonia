@@ -3264,6 +3264,9 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     ...(Date.now() < Date.parse("2026-12-07T04:00:00Z") ? [{ url: "https://ch2.radioalhara.net/api/ra2/now-playing", parse: fromRa2 }] : []), // (bbimf.py)
     { url: "https://public.radio.co/stations/sd6131729c/status", parse: (j) => ({ relativa: fromRelativa(j) }) },
     { url: "https://api.radiocult.fm/api/station/vers-libre/schedule/live", parse: (j) => ({ verslibre: fromRadioCult(j) }) },
+    { url: "https://api.radiocult.fm/api/station/worldwide-fm/schedule/live", parse: (j) => ({ wwfm: fromRadioCult(j) }) }, // (serverplan.py)
+    { url: "https://api.radiocult.fm/api/station/noods-radio/schedule/live", parse: (j) => ({ noods: fromRadioCult(j) }) },
+    { url: "https://api.radiocult.fm/api/station/ha-noi-community-radio/schedule/live", parse: (j) => ({ hanoi: fromRadioCult(j) }) },
     { url: "https://public.radio.co/stations/s216811754/status", parse: (j) => ({ tirkultura: fromRadioCo(j, "track") }) },
     { url: "https://ehfm.airtime.pro/api/live-info-v2", parse: (j) => ({ ehfm: fromAirtime(j) }) },
     { url: "https://api.radioking.io/widget/radio/pinata-radio/track/current", parse: (j) => ({ pinata: fromRadioKing(j) }) },
@@ -3387,6 +3390,17 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       localStorage.setItem(PLAN_KEY, JSON.stringify(o));
     } catch (e) {}
   }
+  // (serverplan.py) plan.json: the next days' shows of the stations whose schedule a phone can't read, made on GitHub every two hours
+  let serverPlan = {}, serverAt = 0, serverTry = 0;
+  const OWN_PLAN = new Set(["nts1", "nts2", "rmr", "alhara"].concat(Object.keys(AIRTIME_PLAN))); // these read their own, fresher
+  function applyServerPlan() {
+    const n = Date.now();
+    Object.keys(serverPlan).forEach((id) => {
+      if (!byId[id] || OWN_PLAN.has(id) || !Array.isArray(serverPlan[id])) return;
+      const l = serverPlan[id].filter((x) => x && x.b > n && isFinite(x.a)).map((x) => ({ t: String(x.t || ""), a: x.a, b: x.b, live: !!x.live }));
+      if (l.length) SCHED[id] = l;
+    });
+  }
   let planBusy = false;
   function loadPlan() {
     if (planBusy) return;
@@ -3415,11 +3429,23 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     });
     SCHED.alhara = BBIMF.filter((x) => x.b > Date.now() && x.k !== "Panel").map((x) => ({ t: x.t, a: x.a, b: x.b, live: true })); // (bbimf.py) the festival's next set
     Object.keys(HOURS).forEach((id) => { SCHED[id] = hoursAhead(HOURS[id]); });
+    applyServerPlan(); // (serverplan.py) the schedules read on GitHub, over the bare opening hours
+    const n0 = Date.now();
+    if (n0 - serverAt > 30 * 60000 && n0 - serverTry > 5 * 60000) {
+      serverTry = n0;
+      fetch("/plan.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then((j) => { serverPlan = (j && j.s) || {}; serverAt = Date.now(); applyServerPlan(); renderLive(); }).catch(() => {});
+    }
     if (!jobs.length) return;
     planBusy = true;
     const pause = (ms) => new Promise((r) => setTimeout(r, ms));
     jobs.reduce((p, job) => p.then(() => pause(350)).then(job), pause(Object.keys(planOk).length ? 0 : 3000))
       .then(() => { planBusy = false; planKeep(); renderLive(); });
+  }
+  function pickNow(id) { // (serverplan.py) a Not to miss show on air now: its card says so even when the station sends nothing
+    let ps = []; try { ps = picks || []; } catch (e) { return null; } // the picks are read later on
+    const now = Date.now(), p = ps.find((x) => x && x.id === id && x.title && Date.parse(x.start) <= now && now < Date.parse(x.end));
+    return p ? { title: p.title, sub: "", start: Date.parse(p.start), end: Date.parse(p.end), song: null, rerun: false, onAir: true, tag: "", fromPlan: true } : null;
   }
   function planNow(id) { // the show the schedule has on now, as the cards show what's on air
     const now = Date.now(), x = (SCHED[id] || []).find((y) => y.a <= now && y.b > now && y.t);
@@ -3463,7 +3489,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     stations.forEach((st) => { // (plannow.py) only for stations with no word of their own on what's on air
       const cur = live[st.id];
       if (cur !== undefined && !(cur && cur.fromPlan)) return;
-      const p = planNow(st.id);
+      const p = pickNow(st.id) || planNow(st.id);
       if (p) live[st.id] = p; else delete live[st.id];
     });
     document.querySelectorAll(".mini[data-id]").forEach((m) => miniShow(m));

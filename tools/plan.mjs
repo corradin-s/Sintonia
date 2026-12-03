@@ -36,7 +36,7 @@ const day = new Date(); day.setUTCHours(0, 0, 0, 0);
 const from = day.getTime(), to = from + 3 * 864e5;
 const out = {}, failed = [];
 function add(id, t, a, b, live) {
-  t = clean(t);
+  t = clean(t).replace(/\s+_\s+/g, " "); // "eseja _ w/ _ egija"
   if (!t || GENERIC.test(t) || BLOCKS.test(t) || !isFinite(a) || !isFinite(b) || b <= a || b < from || a > to) return;
   if (NAME[id] && t.toLowerCase() === NAME[id].toLowerCase()) return; // the station's own name is not a show
   (out[id] = out[id] || []).push({ t, a, b, live: !!live && !NOT_LIVE.test(t) });
