@@ -72,7 +72,7 @@ jobs.push(fetch("https://idaidaida.net/schedule", { headers: { "user-agent": "Si
   for (const part of t.split('{"start":"').slice(1)) {
     const a = Date.parse(part.slice(0, 24)), m = /"title":"([^"]*)"/.exec(part), rep = /"isRepeat":(true|false)/.exec(part), ch = /"channel":\{[^}]*"slug":"([a-z]+)"/.exec(part);
     if (!isFinite(a) || !m || !ch || ch[1] !== "tallinn" || seen.has(a)) continue;
-    seen.add(a); L.push({ t: m[1], a, rep: !!rep && rep[1] === "true" });
+    seen.add(a); L.push({ t: m[1].replace(/\\u([0-9a-f]{4})/gi, (x, c) => String.fromCharCode(parseInt(c, 16))), a, rep: !!rep && rep[1] === "true" });
   }
   L.sort((p, q) => p.a - q.a);
   L.forEach((x, k) => { const nx = L[k + 1], b = nx && nx.a - x.a <= 4 * 3600000 ? nx.a : x.a + 3600000; add("ida", x.t.replace(/\s*\[repeat\]\s*/i, " ").trim(), x.a, b, !x.rep); });
