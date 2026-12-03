@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-look="a" data-pa data-pb data-pc>
+<html lang="en" data-look="a" data-pa data-pb data-pc data-pd>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1419,6 +1419,26 @@ html[data-look="a"] .fp[data-id] .fp-alive { border-radius: 0; background: none;
   html[data-look="a"] .fp-sub { font-size: 11.5px !important; }
   html[data-look="a"] .ai-big { padding-top: 28px; }
 }
+/* (posterd.py) D, board B: the whole poster in the station's colour; on a phone the show's time runs down the right edge as a ruler */
+html[data-pd][data-look="a"] .fp[data-id] { --pg-bg: var(--c); --pg-ink: var(--t); --pg-muted: color-mix(in srgb, var(--t) 72%, transparent); --pg-line: color-mix(in srgb, var(--t) 24%, transparent); --live: var(--t); }
+html[data-pd][data-look="a"] .ai-field.thin { box-shadow: none; }
+html[data-pd][data-look="a"] .ai-field::after { content: none; }
+html[data-pd] .fp:not([hidden]) .scr.on { display: none; }
+html[data-pd][data-look="a"] .ai-field.pd-r .ai-big { margin-right: 64px; }
+html[data-pd][data-look="a"] .ai-screen { position: relative; }
+html[data-pd][data-look="a"] .ai-screen.pd-r .fp-poster { padding-right: 64px; }
+html[data-pd][data-look="a"] .ai-screen .ai-side > .fp-bar.ai-live .fp-times > span:first-child { visibility: hidden; }
+.pd-rule { display: none; }
+html[data-pd] .pd-rule { display: block; position: absolute; right: 0; width: 64px; z-index: 2; pointer-events: none; color: var(--t); }
+.pd-rule i { position: absolute; display: block; }
+.pd-rule .pd-tr, .pd-rule .pd-el { right: 7px; width: 2px; top: 0; background: currentColor; }
+.pd-rule .pd-tr { bottom: 0; opacity: .22; }
+.pd-rule .pd-el { height: 0; }
+.pd-rule .pd-dot { right: 2px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: currentColor; }
+.pd-rule span { position: absolute; right: 22px; white-space: nowrap; font-family: var(--f-body); font-size: 11px; font-weight: 600; letter-spacing: .08em; line-height: 1; font-variant-numeric: tabular-nums; transition: opacity .2s; }
+.pd-rule .pd-a { top: -1px; } .pd-rule .pd-b { bottom: -1px; }
+.pd-rule .pd-n { margin-top: -11px; font-family: var(--f-display); font-stretch: 62%; font-weight: 850; font-size: 24px; letter-spacing: 0; }
+.pd-rule.near-a .pd-a, .pd-rule.near-b .pd-b { opacity: 0; }
 /* how alternative it is: a small mark after the name, like the chillies on a menu (1 easy way in, 2 adventurous, 3 way out there) */
 html[data-look="a"] .tile .name::after { content: ""; display: inline-block; height: .5em; width: calc(.5em * var(--aw, 1)); margin-left: .22em; vertical-align: .26em;
   background: currentColor; -webkit-mask: var(--am) no-repeat left center / contain; mask: var(--am) no-repeat left center / contain; }
@@ -6293,13 +6313,29 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
     big.style.fontSize = F.s + "px"; big.style.lineHeight = F.lh;
     // standing on the edge in the page's own colour, if that reads on the station's; otherwise inside the field, in its ink
     const page = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#0C0D11";
-    const k = aContrast(readableGround(st.c, st.t), page), knock = k >= 2.2;
+    const pd = document.documentElement.hasAttribute("data-pd");
+    const k = aContrast(readableGround(st.c, st.t), page), knock = k >= 2.2 && !pd;
     field.classList.toggle("lift", !knock);
-    field.classList.toggle("thin", k < 1.35);
+    field.classList.toggle("thin", k < 1.35 && !pd);
     const bl = big.querySelector(".ai-bl"), below = big.offsetHeight - bl.offsetTop; // from the baseline to the foot of the block (the mark is measured from the name's own box)
     big.style.marginBottom = (knock ? -(below + 2) : -below + (wide ? 34 : 22)) + "px";
   }
-  function aVeil(w) { const v = fpIn.querySelector(".ai-veil"); if (v) v.style.width = w; const e = fpIn.querySelector(".ai-edge i"); if (e) e.style.width = w; scrSet(parseFloat(w) / 100); }
+  function aVeil(w) { const v = fpIn.querySelector(".ai-veil"); if (v) v.style.width = w; const e = fpIn.querySelector(".ai-edge i"); if (e) e.style.width = w; scrSet(parseFloat(w) / 100); pdSet(parseFloat(w) / 100); }
+  /* (posterd.py) the ruler: from under the top of the poster to above the controls; start at the top, end at the foot, a dot for now */
+  function pdPlace() {
+    const scrn = fpIn.querySelector(".ai-screen"), r = scrn && scrn.querySelector(".pd-rule"); if (!r) return;
+    const S = scrn.getBoundingClientRect(), top = scrn.querySelector(".fp-top"), side = scrn.querySelector(".ai-side");
+    const y0 = top ? top.getBoundingClientRect().bottom - S.top + 16 : 80, y1 = side ? side.getBoundingClientRect().top - S.top - 14 : S.height - 200;
+    r.style.top = Math.round(y0) + "px"; r.style.height = Math.max(80, Math.round(y1 - y0)) + "px";
+  }
+  function pdSet(k) {
+    const r = fpIn.querySelector(".pd-rule"); if (!r) return;
+    k = isFinite(k) ? Math.max(0, Math.min(1, k)) : 0;
+    const H = r.clientHeight || 1, y = Math.round(k * H);
+    r.querySelector(".pd-el").style.height = y + "px"; r.querySelector(".pd-dot").style.top = y + "px";
+    const n = r.querySelector(".pd-n"); n.textContent = hhmm(Date.now()); n.style.top = Math.max(11, Math.min(H - 13, y)) + "px";
+    r.classList.toggle("near-a", y < 30); r.classList.toggle("near-b", H - y < 30);
+  }
   /* (scredge.py) the show's time round the screen's edge: clockwise from the top centre, a dot for now */
   const scr = $("scr"), scrL = scr.querySelectorAll(".scr-l"), scrD = scr.querySelectorAll(".scr-d");
   let scrLen = 0, scrK = 0, scrShown = 0, scrFor = "", scrTween = 0, scrWH = "";
@@ -6354,6 +6390,9 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
     veil.setAttribute("aria-hidden", "true");
     fpIn.insertBefore(field, top); field.append(veil, top, big);
     const edge = document.createElement("div"); edge.className = "ai-edge"; edge.setAttribute("aria-hidden", "true"); edge.innerHTML = "<i></i>"; field.after(edge);
+    const R0 = document.documentElement, pdT = [...fpIn.querySelectorAll(".fp-bar:not(.arch) .fp-times span")].map((x) => x.textContent);
+    const pdR = R0.hasAttribute("data-pd") && R0.hasAttribute("data-pc") && !fpWide.matches && pdT.length === 3;
+    if (pdR) field.classList.add("pd-r");
     aName(field, big, st);
     // the show: its title (or, with no show listed, what the station plays), and the song under it
     const hasShow = !!(A || (info && info.title));
@@ -6403,6 +6442,11 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
       const ar = side && side.querySelector(".fp-arch");
       if (side) scrn.appendChild(side);
       if (ar) scrn.after(ar);
+      if (pdR) { // (posterd.py) the ruler down the right edge
+        const r = document.createElement("div"); r.className = "pd-rule"; r.setAttribute("aria-hidden", "true");
+        r.innerHTML = `<i class="pd-tr"></i><i class="pd-el"></i><i class="pd-dot"></i><span class="pd-a">${esc(pdT[0])}</span><span class="pd-b">${esc(pdT[2])}</span><span class="pd-n"></span>`;
+        scrn.classList.add("pd-r"); scrn.appendChild(r);
+      }
       // (fitshow.py) all of the show in the room it has: a smaller title, and if need be the song card and the suggestion give way
       if (posterEl) {
         const t = posterEl.querySelector(".ai-ttl"), over = () => posterEl.scrollHeight > posterEl.clientHeight + 1;
@@ -6424,6 +6468,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
     veil.style.width = aDrag && aDrag.on ? (aDrag.k * 100).toFixed(2) + "%" : i ? i.style.width || "0%" : "0%";
     void veil.offsetWidth; veil.style.transition = "";
     const ei = edge.firstChild; ei.style.transition = "none"; ei.style.width = veil.style.width; void ei.offsetWidth; ei.style.transition = "";
+    if (pdR) { pdPlace(); pdSet(parseFloat(veil.style.width) / 100); }
   }
   // the veil follows the show between redraws (an archive show moves every moment)
   setInterval(() => { if (fp.hidden || (aDrag && aDrag.on)) return; const i = fpIn.querySelector(".fp-bar .fp-line i"); aVeil(i ? i.style.width || "0%" : "0%"); }, 400);
