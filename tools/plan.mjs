@@ -10,7 +10,9 @@ for (const m of html.matchAll(/<li class="tile" data-id="([^"]+)"[\s\S]*?<span c
 const RADIOCULT = { wwfm: "worldwide-fm", noods: "noods-radio", bcr: "bcr", hanoi: "ha-noi-community-radio", rotation: "rotation-radio-befbc736", sonic: "sonicradio", rbl: "rblmedia-a4a44e62", rough: "rough-radio-9a2b1da0", verslibre: "vers-libre", parea: "parea-radio-b7474105" };
 const RADIOCO = { super45: "s421105570", tirkultura: "s216811754", relativa: "sd6131729c" };
 const NOT_LIVE = /\((r|rerun|repeat|restream|replay)\)|\b(restream|rerun|repeat|replay|archive|archivi|rotazione|night music|all day|playlist|auto ?dj|best of|staff picks)\b/i;
-const GENERIC = /^(\w+day\s*-\s*show\s*\d+|default|music|playlist)$/i;
+const GENERIC = /^(\w+day\s*-\s*show\s*\d+|default|music|playlist)$|^blocked\b/i;
+// blocks of the day rather than shows (as in weekly-schedule.mjs): "Jueves Mañana", "N o c h e s", "Morning_Mix"
+const BLOCKS = /^reemisi[oó]n\b|\bweekly picks\b|^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|noches?) (ma[ñn]ana|midday|mediod[ií]a|tarde|noche|relativas?)\b|(\b\S ){4,}|_[A-Za-z]/i;
 const DIAG = !!process.env.DIAG;
 
 const clean = (t) => String(t || "").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "’").replace(/&quot;/g, "\"").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
@@ -29,7 +31,7 @@ const from = day.getTime(), to = from + 3 * 864e5;
 const out = {}, failed = [];
 function add(id, t, a, b, live) {
   t = clean(t);
-  if (!t || GENERIC.test(t) || !isFinite(a) || !isFinite(b) || b <= a || b < from || a > to) return;
+  if (!t || GENERIC.test(t) || BLOCKS.test(t) || !isFinite(a) || !isFinite(b) || b <= a || b < from || a > to) return;
   if (NAME[id] && t.toLowerCase() === NAME[id].toLowerCase()) return; // the station's own name is not a show
   (out[id] = out[id] || []).push({ t, a, b, live: !!live && !NOT_LIVE.test(t) });
 }
@@ -46,18 +48,15 @@ for (const [id, sid] of Object.entries(RADIOCO)) jobs.push(getJSON(`https://publ
   for (const e of j.data || []) add(id, (e.playlist && (e.playlist.title || e.playlist.name)) || "", Date.parse(e.start), Date.parse(e.end), true);
 }).catch((e) => failed.push(id + " " + e.message)));
 jobs.push(getJSON("https://www.rinse.fm/api/query/v1/schedule").then((j) => {
-  if (DIAG) console.log("RINSE", JSON.stringify(j).slice(0, 3000));
-  // whatever the shape: every object with a title and a start and end time
-  const seen = new Set();
-  (function walk(x) {
-    if (!x || typeof x !== "object") return;
-    if (Array.isArray(x)) return x.forEach(walk);
-    const a = Date.parse(x.start || x.startTime || x.start_time || x.starts || x.from || x.startDate);
-    const b = Date.parse(x.end || x.endTime || x.end_time || x.ends || x.to || x.endDate);
-    const t = x.title || x.name || x.episodeTitle || (x.show && (x.show.title || x.show.name));
-    if (t && isFinite(a) && isFinite(b) && !seen.has(a + "|" + t)) { seen.add(a + "|" + t); add("rinse", t, a, b, !/\b(re-?run|repeat|replay)\b/i.test(String(t))); }
-    Object.values(x).forEach(walk);
-  })(j);
+  if (DIAG) console.log("RINSE", JSON.stringify((j.episodes || []).slice(0, 2)).slice(0, 1500));
+  // Rinse has several channels (Kool FM, Rinse France...): only Rinse UK, the one in the app
+  for (const e of j.episodes || []) {
+    const ch = (e.channel || [])[0] || {};
+    if (!/\/rinse_uk\//.test(ch.streamerMountPoint || "") && ch.slug !== "uk") continue;
+    const a = Date.parse(e.episodeTime), b = a + (+e.episodeLength || 0) * 60000;
+    const show = (e.parentShow || [])[0], t = (show && show.title) || e.displayTitle || String(e.title || "").replace(/\s*-\s*\d\d\/\d\d\/\d{4}.*$/, "");
+    add("rinse", t, a, b, !e.isRebroadcast);
+  }
 }).catch((e) => failed.push("rinse " + e.message)));
 await Promise.all(jobs);
 
