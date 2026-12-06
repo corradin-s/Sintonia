@@ -515,6 +515,7 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 [data-id="mutant"]   { --c:#FFE136; --t:#0F0F10; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:25%; --oy:115%; --gap:13px; --dot:#FFE136; }
 [data-id="rmr"]      { --c:#8DFD01; --t:#0B1004; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:75%; --oy:-10%; --gap:12px; --dot:#8DFD01; }
 [data-id="parea"]    { --c:#E3E3E3; --t:#5B62FB; --ring:rgba(0,0,0,.12); --pill:rgba(91,98,251,.16); --ox:20%; --oy:110%; --gap:12px; --dot:#5B62FB; }
+[data-id="buenavida"] { --c:#1E5BFF; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.18); --ox:30%; --oy:112%; --gap:12px; --dot:#1E5BFF; }
 [data-id="satellite"]{ --c:#FE0000; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:92%; --oy:88%; --gap:14px; --dot:#FE0000; }
 [data-id="pass"]     { --c:#990000; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:85%; --oy:-10%; --gap:12px; --dot:#E04646; }
 [data-id="sonic"]    { --c:#0B0810; --t:#FC853D; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:10%; --oy:110%; --gap:10px; --dot:#FC853D; }
@@ -1585,6 +1586,13 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Parea Radio</span><span class="meta"><span>P1 · Athens</span><span class="clock"></span></span></span>
       </button>
       <button class="sched" type="button" data-site="https://parearadio.com/">Info</button>
+    </li>
+    <li class="tile" data-id="buenavida" data-added="2026-12-06" data-country="United Kingdom" data-code="GLA" data-lat="55.836" data-lon="-4.262" data-region="Europe" data-city="Glasgow" data-tz="Europe/London" data-src="https://s4.radio.co/s69b281ac0/listen">
+      <button class="tune" type="button" aria-label="Listen to Radio Buena Vida">
+        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
+        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Radio Buena Vida</span><span class="meta"><span>P1 · Glasgow</span><span class="clock"></span></span></span>
+      </button>
+      <button class="sched" type="button" data-site="https://buenavida.co.uk/">Info</button>
     </li>
     <li class="tile" data-id="newtown" data-country="United States" data-code="NYC" data-lat="40.71" data-lon="-73.94" data-region="Americas" data-city="Brooklyn" data-tz="America/New_York" data-src="https://streaming.radio.co/s0d090ee43/listen">
       <button class="tune" type="button" aria-label="Listen to Newtown Radio">
@@ -3256,6 +3264,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     { url: "https://thelakeradio.radioca.st/stats?json=1", parse: (j) => ({ lake: fromShoutcast(j) }) },
     { url: "https://api.radiocult.fm/api/station/rotation-radio-befbc736/schedule/live", parse: (j) => ({ rotation: fromRadioCult(j) }) },
     { url: "https://api.radiocult.fm/api/station/parea-radio-b7474105/schedule/live", parse: (j) => ({ parea: fromRadioCult(j) }) }, // (parea.py)
+    { url: "https://public.radio.co/stations/s69b281ac0/status", parse: (j) => ({ buenavida: fromRadioCo(j, j && j.source && j.source.type === "live" ? undefined : "track") }) }, // (buenavida.py)
     { url: "https://api.radiocult.fm/api/station/sonicradio/schedule/live", parse: (j) => ({ sonic: fromRadioCult(j) }) },
     { url: "https://api.radiocult.fm/api/station/rblmedia-a4a44e62/schedule/live", parse: (j) => ({ rbl: fromRadioCult(j) }) },
     { url: "https://api.radiocult.fm/api/station/rough-radio-9a2b1da0/schedule/live", parse: (j) => ({ rough: fromRadioCult(j) }) },
@@ -3853,6 +3862,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     deepspace: { desc: "Founded by Juan Atkins, one of the inventors of techno, with hosts such as DJ Minx and Stacey “Hotwaxx” Hale.", since: "2014", plays: "Detroit techno, house, electro and the soul and funk behind them", lang: "English", by: "Deep Space Radio, Detroit", support: "https://www.patreon.com/deepspaceradio" },
     newtown: { desc: "Independent internet radio from Bushwick, Brooklyn: mostly live two-hour shows by local DJs, musicians and artists.", since: "2009", plays: "Open format: indie, rap, electronic, live sessions", lang: "English", by: "Newtown Radio, Brooklyn" },
     hanoi: { desc: "Community radio from Hanoi, giving space to the city’s DJs, musicians and creative scene.", plays: "Electronic, experimental, Vietnamese sounds", lang: "Vietnamese, English", by: "Hà Nội Community Radio" },
+    buenavida: { desc: "A volunteer-run, not-for-profit community radio broadcasting from Cafe Buena Vida in Govanhill, Glasgow. Since 2020 it has brought together more than 160 DJs and selectors, with gender-balanced programming and room for minority, marginalised and working-class voices.", plays: "Club music, folk, punk and much more", lang: "English", by: "Volunteers, Govanhill, Glasgow" },
     parea: { desc: "An independent, community-oriented radio and studio in Athens, rooted in the idea of parea: a circle of friends gathered around sound. A shared space for listening, exchange and documentation, built on presence rather than performance.", plays: "Techno, UK garage, jungle, house, ambient, hip-hop and experimental, plus talk", lang: "Greek, English", by: "A parea of friends, Athens", support: "https://www.buymeacoffee.com/parearadio" },
     rmr: { desc: "Radio Magnetic Resonance: Bologna’s independent web radio, broadcasting from a painting studio in Bolognina. It moves between frequencies rather than genres, follows the rhythm of the day, and works with artists, not only selectors. No fixed format, only a shared direction.", since: "2026", plays: "Electronic, ambient, dub, techno and jazz", lang: "Italian, English", by: "Donato, Carlo and Alessandro, as an association, Bologna" },
     mutant: { desc: "Community radio from Tbilisi, on air since 2019 from a fully equipped studio caravan inside a former power station by the river, which is also a bar and a venue for events, exhibitions and workshops. More than 90 residents and 50 guests a week, with a small studio in Berlin since 2025.", since: "2019", plays: "Experimental, electronic and techno, dub, new wave and post-punk, folk: mixes, live sets and talks", lang: "Georgian, English", by: "Tata Janashia and Nina Botchorishvili" },
@@ -6533,7 +6543,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!fp.hidden) renderFP(); });
   lookTick(); lookOnPlayer();
 
-  var ALT = { rmr: 2, parea: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
+  var ALT = { rmr: 2, parea: 2, buenavida: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
   tiles.forEach((el) => { const n = ALT[el.dataset.id]; if (n) el.dataset.alt = n; });
   /* ---------- the turning "a" ----------
      Once when the app opens, and each time a different station comes on. */
