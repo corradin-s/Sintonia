@@ -1,31 +1,24 @@
 {
- "week": "2026-11-30",
+ "week": "2026-12-07",
  "note": "Three shows picked by hand each week. Times in UTC; the app shows them in the listener's own time.",
  "picks": [
   {
-   "id": "noods",
-   "title": "Club Mediterraneo w/ Andrea Montalto",
-   "start": "2026-12-02T17:00:00.000Z",
-   "end": "2026-12-02T19:00:00.000Z"
-  },
-  {
    "id": "wwfm",
-   "title": "Gilles Peterson",
-   "start": "2026-12-03T08:00:00.000Z",
-   "end": "2026-12-03T12:00:00.000Z"
+   "title": "Breakfast Club Coco w/ Coco María",
+   "start": "2026-12-08T08:00:00.000Z",
+   "end": "2026-12-08T10:00:00.000Z"
   },
   {
-   "id": "rmr",
-   "title": "Anna Vs June · special guest session",
-   "start": "2026-12-05T08:00:00.000Z",
-   "end": "2026-12-05T09:00:00.000Z",
-   "why": "Extra special: a live performance recorded in Athens for RMR, inside The 12 Sonic Meridians with Araukana."
+   "id": "sonic",
+   "title": "Dance Èkó Takeover",
+   "start": "2026-12-09T13:30:00.000Z",
+   "end": "2026-12-09T15:00:00.000Z"
   },
   {
-   "id": "lithium",
-   "title": "Music IRL, in real life",
-   "start": "2026-12-05T11:00:00.000Z",
-   "end": "2026-12-05T19:00:00.000Z"
+   "id": "noods",
+   "title": "Stiff Pigeon",
+   "start": "2026-12-13T16:00:00.000Z",
+   "end": "2026-12-13T18:00:00.000Z"
   }
  ]
 }
