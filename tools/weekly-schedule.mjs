@@ -13,7 +13,7 @@ for (const m of html.matchAll(/<li class="tile" data-id="([^"]+)"[^>]*data-tz="(
 const NTS = { nts1: 1, nts2: 2 };
 const AIRTIME = { kiosk: "kioskradiobxl", raheem: "radioraheem", cashmere: "cashmereradio", batuta: "radioims", stegi: "movementathens", ehfm: "ehfm", pass: "pass", retreat: "retreatradio" };
 // (Refuge and Newtown keep only generic slots on radio.co, "Monday - Show 1" and "Default": their real schedules are elsewhere)
-const RADIOCO = { super45: "s421105570", tirkultura: "s216811754", relativa: "sd6131729c" };
+const RADIOCO = { super45: "s421105570", tirkultura: "s216811754", relativa: "sd6131729c", buenavida: "s69b281ac0" };
 const RADIOCULT = { wwfm: "worldwide-fm", noods: "noods-radio", bcr: "bcr", hanoi: "ha-noi-community-radio", rotation: "rotation-radio-befbc736", sonic: "sonicradio", rbl: "rblmedia-a4a44e62", rough: "rough-radio-9a2b1da0", verslibre: "vers-libre", parea: "parea-radio-b7474105" };
 const DIAG = !!process.env.DIAG, REGEN = !!process.env.REGEN; // DIAG: only say, station by station, what was read and what was left out
 
@@ -24,7 +24,7 @@ const midnight = (t, plus) => { const p = romeDay(t); return zoned(new Date(Date
 const now = Date.now(), dow = DOW[romeDay(now).weekday];
 const from = dow === 6 ? midnight(now, 1) : now, to = midnight(now, dow === 6 ? 8 : 7 - dow);
 const BLOCKS = /^reemisi[oó]n\b|\bweekly picks\b|^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|noches?) (ma[ñn]ana|midday|mediod[ií]a|tarde|noche|relativas?)\b|(\b\S ){4,}|_[A-Za-z]/i;
-const SKIP = /\((r|repeat|restream|replay)\)|\brepeats?\b|re-?run|restream|replay|archiv|rotation|playlist|best of|off ?air|default|overnight|auto ?dj|staff picks|non-?stop|^music$|834\W*music|^\w+day\s*-\s*show\s*\d+$/i;
+const SKIP = /\((r|repeat|restream|replay)\)|\brepeats?\b|re-?run|restream|replay|archiv|rotation|playlist|best of|off ?air|default|overnight|auto ?dj|staff picks|non-?stop|^music$|834\W*music|^\w+day\s*-\s*show\s*\d+$|^(morning|afternoon|evening|back in a bit)$/i; // the last: Buena Vida's automatic playlists
 // one-offs worth a look, listed again at the top
 const SPECIAL = /special|\bb2b\b|tribute|launch|takeover|in conversation|anniversar|birthday|premiere|showcase|listening party|live (at|from|in)\b/i;
 const clean = (t) => String(t || "").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "’").replace(/&quot;/g, "\"").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();

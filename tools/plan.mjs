@@ -8,7 +8,7 @@ const NAME = {};
 for (const m of html.matchAll(/<li class="tile" data-id="([^"]+)"[\s\S]*?<span class="name">([^<]+)<\/span>/g)) NAME[m[1]] = m[2].replace(/&amp;/g, "&");
 
 const RADIOCULT = { wwfm: "worldwide-fm", noods: "noods-radio", bcr: "bcr", hanoi: "ha-noi-community-radio", rotation: "rotation-radio-befbc736", sonic: "sonicradio", rbl: "rblmedia-a4a44e62", rough: "rough-radio-9a2b1da0", verslibre: "vers-libre", parea: "parea-radio-b7474105" };
-const RADIOCO = { super45: "s421105570", tirkultura: "s216811754", relativa: "sd6131729c", buenavida: "s69b281ac0" }; // Buena Vida: in the test copy since 6 December
+const RADIOCO = { super45: "s421105570", tirkultura: "s216811754", relativa: "sd6131729c", buenavida: "s69b281ac0" };
 const NOT_LIVE = /\((r|rerun|repeat|restream|replay)\)|\b(restream|rerun|repeat|replay|archive|archivi|rotazione|night music|all day|playlist|auto ?dj|best of|staff picks)\b/i;
 const GENERIC = /^(\w+day\s*-\s*show\s*\d+|default|music|playlist|morning|afternoon|evening|back in a bit)$|^blocked\b/i;
 // blocks of the day rather than shows (as in weekly-schedule.mjs): "Jueves Mañana", "N o c h e s", "Morning_Mix"
