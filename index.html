@@ -4102,11 +4102,8 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
     const nameH = nm.px * (0.72 + (nm.n - 1) * nm.lh);
     // the name's last line sits a little above the middle; the words above it, the mark at the foot
     const base = 1080, nameTop = base - nameH;
-    // (storyveil.py) under the name, in the free band above the mark: the name again on one line, huge and almost clear, running off the edge
-    c.save();
-    c.font = fBig(470); c.fillStyle = rgba(ink, 0.08); c.textBaseline = "alphabetic"; c.textAlign = "left";
-    c.fillText(d.words.join(" "), M - 22, 1452);
-    c.restore();
+    // (storyrings.py) behind everything, the rings of the station's card, drawn three times larger
+    storyRings(c, st, 3);
     // a short line and I'm listening to, small and spaced
     c.fillStyle = rgba(ink, 0.45); c.textBaseline = "alphabetic";
     c.fillRect(M, nameTop - 118, 56, 3);
@@ -4126,6 +4123,25 @@ html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
     }
     c.font = fWord(42); c.fillStyle = rgba(ink, 0.78); spaced(c, "Sintonìa", x, footY - 12, -1.5);
     return cv;
+  }
+
+  function storyRings(c, st, s) { // each station's rings start from its own point (--ox, --oy) with its own spacing (--gap), as on its card
+    let ox = 30, oy = 110, gap = 12, ring = "";
+    try {
+      const pr = document.createElement("i");
+      pr.setAttribute("data-id", st.id); pr.style.display = "none"; document.body.appendChild(pr);
+      const cs = getComputedStyle(pr), v = (k) => cs.getPropertyValue(k).trim();
+      ox = parseFloat(v("--ox")); oy = parseFloat(v("--oy")); gap = parseFloat(v("--gap")); ring = v("--ring");
+      pr.remove();
+    } catch (e) {}
+    if (!isFinite(ox)) ox = 30;
+    if (!isFinite(oy)) oy = 110;
+    if (!(gap > 0)) gap = 12;
+    const cx = S_W * ox / 100, cy = S_H * oy / 100, step = (gap + 1.5) * s, lw = 1.5 * s;
+    const far = Math.max(Math.hypot(cx, cy), Math.hypot(S_W - cx, cy), Math.hypot(cx, S_H - cy), Math.hypot(S_W - cx, S_H - cy));
+    c.save(); c.strokeStyle = ring || rgba(st.t, 0.14); c.lineWidth = lw;
+    for (let r = lw / 2; r < far + lw; r += step) { c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke(); }
+    c.restore();
   }
 
   const CAT = { path: null, p: null }; // the cat of the profile picture, loaded only for the story
