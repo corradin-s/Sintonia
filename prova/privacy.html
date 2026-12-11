@@ -49,7 +49,7 @@ main { max-width: 640px; margin: 0 auto; display: grid; gap: 26px; }
 
 <article class="policy" id="policy">
   <h1>Privacy</h1>
-  <p class="pol-date">Last updated 23 November 2026</p>
+  <p class="pol-date">Last updated 11 December 2026</p>
   <p class="pol-lead">Sintonia is a small, independent app for listening to independent radio. It has no accounts, no advertising and no tracking cookies. It only counts, anonymously, how many people open it and what they listen to. This notice describes what the app’s code actually does with your data.</p>
 
   <section>
@@ -106,17 +106,17 @@ main { max-width: 640px; margin: 0 auto; display: grid; gap: 26px; }
   <section>
     <h2>The map and other listeners</h2>
     <p>When Sintonia opens, it connects to Supabase, the service that shows on the map how many other people are listening and roughly where, and passes on reactions. Supabase receives your IP address. Supabase keeps a technical log of each connection, including your IP address, for one day. Sintonia’s Supabase project is hosted in the EU (Ireland).</p>
-    <p>Your own dot is shared only after you choose your city when Sintonia asks “Where are you listening from?” (or from the map), or, if you prefer, after you let your phone share its location. Choosing a city needs no GPS and no permission from the phone. From then on, whenever Sintonia is open, it sends:</p>
+    <p>Unless you hide it, you appear on the map as an anonymous dot. If you haven’t chosen a city, the dot is placed from your phone’s time zone: at your country’s capital or, in countries with several time zones, at the main city of yours (for example New York or Los Angeles). Sintonia reads the time zone on your phone and looks the place up in a table downloaded from its own site: no GPS and no permission from the phone. Instead, you can choose your city when Sintonia asks “Where are you listening from?” (or from the map), or let your phone share its location. Choosing a city needs no GPS either. Whenever Sintonia is open, it sends:</p>
     <ul>
-      <li>your position, rounded to half a degree (about 50 km);</li>
+      <li>your position: the place of your time zone, or the city you chose, rounded to half a degree (about 50 km);</li>
       <li>the station you’re playing, if any;</li>
       <li>a random code, so that reopening the app doesn’t count you twice.</li>
     </ul>
     <p>Other people with Sintonia open see this as an anonymous dot. It isn’t written to any database: it exists only in Supabase’s live channel and disappears when you close the app.</p>
     <p>So that the map also shows where people have been listening, Sintonia adds, at most once every three hours, one line to Sintonia’s Supabase project with only your position rounded to half a degree (about 50 km) and the time. The line holds no random code and nothing that tells one person from another or links one line to the next. For 24 hours, other people see that place as a faint ring, without a time or a number. The lines are deleted automatically after two days.</p>
-    <p>While a station is playing, you can send a reaction: Love, Fire, Groove or Vibe. It goes through the same live channel with the station you’re playing and, only if you share your dot, the same rounded position. People with Sintonia open at that moment see it cross the map, without knowing who sent it. The station itself doesn’t receive it. Reactions aren’t written to any database: they disappear after a few seconds.</p>
-    <p>On your phone, Sintonia keeps the city you chose, or, if you used the phone’s location, your position rounded to about 10 km, so that the map can show where you are. Only in that second case, while location access is allowed, it refreshes the position when you open the app.</p>
-    <p>To stop, tap “Stop sharing my location” on the map: your dot disappears for everyone and the saved position is deleted from this phone. A faint ring already sent fades within 24 hours and is deleted after two days. You can join the map again whenever you like.</p>
+    <p>While a station is playing, you can send a reaction: Love, Fire, Groove or Vibe. It goes through the same live channel with the station you’re playing and, unless you hid your dot, the same rounded position. People with Sintonia open at that moment see it cross the map, without knowing who sent it. The station itself doesn’t receive it. Reactions aren’t written to any database: they disappear after a few seconds.</p>
+    <p>On your phone, Sintonia keeps the city you chose, or, if you used the phone’s location, your position rounded to about 10 km, so that the map can show where you are. Only in that second case, while location access is allowed, it refreshes the position when you open the app. The place from your time zone isn’t saved: it’s looked up each time Sintonia opens.</p>
+    <p>To leave the map, tap “Hide my dot” on the map (“Stop sharing my location” if you chose a city), or turn Location off in Settings: your dot disappears for everyone, the saved position is deleted from this phone, and Sintonia remembers not to place you from your time zone again. A faint ring already sent fades within 24 hours and is deleted after two days. You can join the map again whenever you like.</p>
   </section>
 
   <section>
@@ -129,7 +129,8 @@ main { max-width: 640px; margin: 0 auto; display: grid; gap: 26px; }
       <li>your pinned stations;</li>
       <li>the songs you’ve heard, under Recently heard;</li>
       <li>how long you’ve listened to each station, to sort Most listened;</li>
-      <li>your city or rounded position, if you joined the map, until you tap “Stop sharing my location”, and when the last faint ring was sent;</li>
+      <li>your city or rounded position, if you chose one, until you leave the map, and when the last faint ring was sent;</li>
+      <li>whether you hid your dot from the map;</li>
       <li>whether Sintonia has already asked if you’d like to be on the map;</li>
       <li>the random code used on the map;</li>
       <li>the stations’ published schedules, to show when they’re next live, kept for a day;</li>
@@ -139,7 +140,7 @@ main { max-width: 640px; margin: 0 auto; display: grid; gap: 26px; }
       <li>whether this phone has already played a station, and a listen not yet counted, until it’s sent;</li>
       <li>a short-lived note used when the app updates itself, cleared when you close it.</li>
     </ul>
-    <p>To delete them one by one, clear Recently heard from its sheet, unpin stations, empty your name in Settings, or tap “Stop sharing my location” on the map. To delete everything at once, clear Sintonia’s website data in your browser’s settings, and if you added Sintonia to your Home Screen, delete it from there too.</p>
+    <p>To delete them one by one, clear Recently heard from its sheet, unpin stations, empty your name in Settings, or leave the map with “Hide my dot” or “Stop sharing my location”. To delete everything at once, clear Sintonia’s website data in your browser’s settings, and if you added Sintonia to your Home Screen, delete it from there too.</p>
   </section>
 
   <section>
@@ -149,7 +150,8 @@ main { max-width: 640px; margin: 0 auto; display: grid; gap: 26px; }
 
   <section>
     <h2>Legal bases</h2>
-    <p>Sharing your dot on the map, live and as a faint ring, is based on your consent (Article 6(1)(a) GDPR), which you give by choosing your city or by letting your phone share its location. You can withdraw it at any time with “Stop sharing my location” on the map. Withdrawing doesn’t affect what was shared before.</p>
+    <p>Placing your dot on the map from your phone’s time zone, live and as a faint ring, is based on the legitimate interest in showing a live map of the people listening (Article 6(1)(f) GDPR): the place is a capital or a time zone’s main city, the same for everyone in that time zone, and you can object at any time with “Hide my dot” or the Location setting.</p>
+    <p>Sharing the city you choose, or your phone’s location, is based on your consent (Article 6(1)(a) GDPR), which you give by choosing your city or by letting your phone share its location. You can withdraw it at any time with “Stop sharing my location” on the map. Withdrawing doesn’t affect what was shared before.</p>
     <p>Everything else (delivering the app, showing what’s on air, playing stations and their past shows, counting how many people open it, what they listen to and how they answer the map question, showing how many people are listening, passing on the reactions you send) is based on the legitimate interest in running a working radio app (Article 6(1)(f) GDPR).</p>
   </section>
 

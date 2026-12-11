@@ -2082,14 +2082,37 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   let me = null;
   try { const v = JSON.parse(localStorage.getItem(POS_KEY) || "null"); if (v && isFinite(v.lat) && isFinite(v.lon)) me = v; } catch (e) {}
   let locState = me ? "ok" : "none"; // none | asking | ok | denied | failed
+  // (tzdot.py) without a chosen city, the phone's time zone puts you on the map: at the capital, or at the zone's own city where a country has several time zones
+  const NODOT_KEY = "sintonia:nodot";
+  let tzP = null;
+  function tzPlace() {
+    if (!tzP) tzP = fetch("tzplace.json?v=1").then((r) => (r.ok ? r.json() : {})).then((d) => {
+      let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+      const e = d && d[tz];
+      return e && isFinite(e[2]) && isFinite(e[3]) ? { city: String(e[0]), cc: String(e[1]), lat: +e[2], lon: +e[3], via: "tz" } : null;
+    }).catch(() => { tzP = null; return null; });
+    return tzP;
+  }
+  function useTzPlace() {
+    if (me || readKey(NODOT_KEY)) return Promise.resolve(false);
+    return tzPlace().then((pl) => {
+      if (!pl || me || readKey(NODOT_KEY)) return false;
+      me = pl; locState = "ok";
+      renderLocate(); renderMap(); seenPing(false);
+      return true;
+    });
+  }
+  const isTz = () => !!(me && me.via === "tz");
 
   function renderLocSet() { // (locset.py) the same switch in Settings
     const on = locState === "ok" && !!me, n = $("loc-set-note");
     document.querySelectorAll("[data-loc]").forEach((b) => { b.setAttribute("aria-checked", String((b.dataset.loc === "on") === on)); b.removeAttribute("aria-busy"); });
     if (locState === "asking") { document.querySelector("[data-loc=on]").setAttribute("aria-busy", "true"); n.textContent = "Finding you…"; }
+    else if (on && isTz()) n.textContent = "You’re a red dot near " + me.city + ", from your phone’s time zone. " + TZ_NOTE;
     else if (on) n.textContent = (me.city ? "You’re a red dot near " + me.city + ". " : "You’re a red dot on the map. ") + SHARE_NOTE;
     else if (locState === "denied") n.textContent = "The phone didn’t share its location. Turn it on and just choose your city: no GPS needed.";
     else if (locState === "failed") n.textContent = "Couldn’t find you. Turn it on and choose your city instead.";
+    else if (readKey(NODOT_KEY)) n.textContent = "Your dot is hidden. Turn it on to appear near your time zone’s capital, or choose your city.";
     else n.textContent = "Turn it on and choose your city: you appear as a red dot on the map, among everyone who’s listening. No GPS, rounded to about 50 km.";
   }
   function renderLocate() {
@@ -2097,7 +2120,13 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const t = $("loc-title"), p = $("loc-text"), b = $("loc-btn");
     b.disabled = false; b.className = "btn";
     $("loc-stop").hidden = !(locState === "ok" && me);
+    $("loc-stop").textContent = isTz() ? "Hide my dot" : "Stop sharing my location";
     if (locState === "asking") { t.textContent = "Finding you…"; b.textContent = "Locating…"; b.disabled = true; return; }
+    if (locState === "ok" && isTz()) {
+      t.textContent = "You’re on the map";
+      p.textContent = "Near " + me.city + (me.cc ? ", " + countryName(me.cc) : "") + ", from your phone’s time zone. " + TZ_NOTE;
+      b.textContent = "Choose my city"; b.className = "btn ghost"; return;
+    }
     if (locState === "ok" && me) {
       t.textContent = "You’re on the map";
       p.textContent = (me.city ? "Near " + me.city + (me.cc ? ", " + countryName(me.cc) : "") : fmtCoord(me.lat, "N", "S", 1) + " " + fmtCoord(me.lon, "E", "W", 1)) + ". " + SHARE_NOTE;
@@ -2128,6 +2157,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       // keep it coarse: one decimal is about 10 km
       me = { lat: Math.round(pos.coords.latitude * 10) / 10, lon: Math.round(pos.coords.longitude * 10) / 10, via: "gps" };
       writeKey(POS_KEY, JSON.stringify(me));
+      try { localStorage.removeItem(NODOT_KEY); } catch (e) {}
       locState = "ok"; renderLocate();
       if (gpsVia) { logWhere("gps-ok", gpsVia); gpsVia = ""; }
       seenPing(true);
@@ -2151,6 +2181,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   const SHARE_NOTE = SHARING
     ? "Other listeners see an anonymous dot near you, rounded to about 50 km: bright while Sintonia is open, faint for a day after."
     : "Your position stays on this phone.";
+  const TZ_NOTE = "Other listeners see an anonymous dot there: bright while Sintonia is open, faint for a day after. Choose your city to move it, or hide it.";
   let channel = null, others = [];
   let recent = [], recentAt = 0; // (citypick.py) places of the last 24 hours
   let myKey = "";
@@ -2240,14 +2271,16 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   }
   // withdrawing consent: the dot leaves the map for everyone, and the position saved on this phone is deleted
   function stopSharing() {
+    const wasTz = isTz();
+    writeKey(NODOT_KEY, "1"); // (tzdot.py) the time-zone dot stays off too, until the listener turns the map back on
     locTok++; me = null; locState = "none";
     try { localStorage.setItem("sintonia:whereasked", "1"); } catch (e) {} // (locask.py) whoever stopped sharing is never asked again
     try { localStorage.removeItem(POS_KEY); } catch (e) {}
     clearTimeout(trackTimer); sentSig = "";
     if (channel) channel.untrack().catch(() => {});
     renderLocate(); renderMap();
-    logWhere("stopped", "self");
-    toast("Your location is no longer shared");
+    logWhere("stopped", wasTz ? "tz" : "self");
+    toast(wasTz ? "Your dot is hidden" : "Your location is no longer shared");
   }
   function renderOthers() {
     $("lg-others-row").hidden = !SHARING;
@@ -2952,7 +2985,12 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   $("loc-stop").addEventListener("click", stopSharing);
   document.querySelectorAll("[data-loc]").forEach((b) => b.addEventListener("click", () => { // (locset.py)
     const on = locState === "ok" && !!me;
-    if (b.dataset.loc === "on" && (!on || locState === "denied")) openWhere("self");
+    if (b.dataset.loc === "on" && (!on || locState === "denied")) {
+      if (!me && readKey(NODOT_KEY)) { // (tzdot.py)
+        try { localStorage.removeItem(NODOT_KEY); } catch (e) {}
+        useTzPlace().then((ok) => { if (ok) toast("You’re on the map, near " + me.city); else openWhere("self"); });
+      } else openWhere("self");
+    }
     else if (b.dataset.loc === "off" && on) stopSharing();
   }));
   $("privacy-link").addEventListener("click", (e) => { e.preventDefault(); openSheet("privacy"); });
@@ -4417,6 +4455,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     whereDone = true; locTok++;
     me = { lat: e[2], lon: e[3], city: e[0], cc: e[1], via: "city" };
     writeKey(POS_KEY, JSON.stringify(me));
+    try { localStorage.removeItem(NODOT_KEY); } catch (e) {}
     locState = "ok";
     logWhere("city", whereVia);
     closeSheet(); go("map"); renderLocate();
@@ -4456,7 +4495,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       recent = (Array.isArray(rows) ? rows : []).filter((r) => isFinite(r.lat) && isFinite(r.lon)).map((r) => ({ lat: +r.lat, lon: +r.lon, n: +r.n || 1 }));
       const n = recent.length;
       $("lg-recent-row").hidden = !n;
-      $("lg-recent").textContent = n === 1 ? "1 place where someone listened in the last 24 hours" : n + " places where people listened in the last 24 hours";
+      $("lg-recent").textContent = n === 1 ? "Sintonia was open in 1 place in the last 24 hours" : "Sintonia was open in " + n + " places in the last 24 hours";
       queueDraw();
     }).catch(() => { recentAt = 0; });
   }
@@ -4464,7 +4503,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   const WHERE_KEY = "sintonia:whereasked";
   // (citypick.py) asked once, at a moment that explains it: after a minute of listening, or the first time the map opens
   function maybeAskWhere(via) {
-    if (me || readKey(WHERE_KEY)) return;
+    if ((me && !(isTz() && via === "map")) || readKey(WHERE_KEY)) return;
     if (via === "map" && view !== "map") return;
     if (!helloCard.hidden || !sheet.hidden || !$("fp").hidden || document.hidden) { setTimeout(() => maybeAskWhere(via), 1500); return; } // never over anything else
     writeKey(WHERE_KEY, "1");
@@ -4472,7 +4511,9 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     openWhere(via);
   }
   function whereCard() {
-    const c = $("wh-card"); if (!c || me) return;
+    const c = $("wh-card"); if (!c || (me && !isTz())) return;
+    c.querySelector(".wh-card-t").textContent = isTz() ? "You’re a dot near " + me.city : "Where are you listening from?";
+    $("wh-card-go").textContent = isTz() ? "Change city" : "Add my dot";
     c.hidden = false;
     logWhere("shown", "map");
   }
@@ -6642,6 +6683,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
 
   refreshLive();
   startPresence();
+  useTzPlace(); // (tzdot.py)
   setTimeout(countOpen, 1200); // (count.py)
   // (listenlog.py) a listen left open when the app was closed in the background; and one open when the page goes away
   try { const left = JSON.parse(localStorage.getItem(SESS_KEY) || "null"); localStorage.removeItem(SESS_KEY); if (left && left.st) setTimeout(() => sessSend(left, "close"), 2500); } catch (e) {}
