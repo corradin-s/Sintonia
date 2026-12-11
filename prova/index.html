@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-look="a" data-pa data-pb data-pc data-pd>
+<html lang="en" data-look="v">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1256,11 +1256,11 @@ body[data-arch="on"] .pp .i-stop { display: block; }
 }
 
 /* ================= Look A · Indice (in colour), second pass ================= */
-html[data-look="a"] { --pg-bg: var(--bg); --pg-ink: var(--ink); --pg-muted: var(--muted); --pg-line: var(--line); }
+html[data-look] { --pg-bg: var(--bg); --pg-ink: var(--ink); --pg-muted: var(--muted); --pg-line: var(--line); }
 /* ---- Look E: the glass of before (tinted cards, coloured names, the glow), in the new order; the one you play lights up ---- */
 /* the cards: no play button or Info pill on each (a tap plays it; Info is in the poster); the name on top, the show under it, place and time at the foot */
-html[data-look="a"] .crate .tile, html[data-look="a"] .crate .tile:nth-child(-n+2) { grid-column: auto; min-height: 188px; }
-@media (min-width: 900px) { html[data-look="a"] .crate .tile, html[data-look="a"] .crate .tile:nth-child(-n+2) { min-height: 214px; } }
+html[data-look] .crate .tile, html[data-look] .crate .tile:nth-child(-n+2) { grid-column: auto; min-height: 188px; }
+@media (min-width: 900px) { html[data-look] .crate .tile, html[data-look] .crate .tile:nth-child(-n+2) { min-height: 214px; } }
 html[data-look="a"] .tile .knob, html[data-look="a"] .tile .sched, html[data-look="a"] .mini .knob { display: none; }
 html[data-look="a"] .mini .tune { border-radius: 0; }
 html[data-look="a"] .favs:not(.stack) .mini .tune { justify-content: flex-end; } /* the name at the foot of the card, clear of the star */
@@ -1288,10 +1288,10 @@ html[data-look="a"] .tile.on .tune::after { content: "Playing"; position: absolu
   background: var(--t); color: var(--c); font-family: var(--f-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 html[data-look="a"] .tile.on.loading .tune::after { content: "Starting"; }
 /* search: easier to find, a clearer frame and a bigger lens, in the same rounded glass */
-html[data-look="a"] .search { height: 50px; border: 1.5px solid color-mix(in srgb, var(--ink) 34%, transparent); color: var(--ink); }
-html[data-look="a"] .search:focus-within { border-color: var(--ink); }
-html[data-look="a"] .search svg { width: 20px; height: 20px; stroke-width: 2; }
-html[data-look="a"] .search input::placeholder { color: var(--ink); opacity: .66; }
+html[data-look] .search { height: 50px; border: 1.5px solid color-mix(in srgb, var(--ink) 34%, transparent); color: var(--ink); }
+html[data-look] .search:focus-within { border-color: var(--ink); }
+html[data-look] .search svg { width: 20px; height: 20px; stroke-width: 2; }
+html[data-look] .search input::placeholder { color: var(--ink); opacity: .66; }
 
 /* ---------- the poster ---------- */
 /* (posterabc.py) A: the horizon carries the movement, so not the poster's own rise */
@@ -1440,14 +1440,45 @@ html[data-pd] .pd-rule { display: block; position: absolute; right: 0; width: 78
 .pd-rule .pd-n { margin-top: -10px; font-family: var(--f-display); font-stretch: 62%; font-weight: 850; font-size: 20px; letter-spacing: 0; }
 .pd-rule.near-a .pd-a, .pd-rule.near-b .pd-b { opacity: 0; }
 /* how alternative it is: a small mark after the name, like the chillies on a menu (1 easy way in, 2 adventurous, 3 way out there) */
-html[data-look="a"] .tile .name::after { content: ""; display: inline-block; height: .5em; width: calc(.5em * var(--aw, 1)); margin-left: .22em; vertical-align: .26em;
+html[data-look] .tile .name::after { content: ""; display: inline-block; height: .5em; width: calc(.5em * var(--aw, 1)); margin-left: .22em; vertical-align: .26em;
   background: currentColor; -webkit-mask: var(--am) no-repeat left center / contain; mask: var(--am) no-repeat left center / contain; }
-html[data-look="a"] .tile:not([data-alt]) .name::after { content: none; }
+html[data-look] .tile:not([data-alt]) .name::after { content: none; }
 .sh-facts .alt-ic { display: inline-block; height: 15px; width: calc(15px * var(--aw, 1)); margin-right: 8px; vertical-align: -2px;
   background: currentColor; -webkit-mask: var(--am) no-repeat left center / contain; mask: var(--am) no-repeat left center / contain; }
 [data-alt="1"] { --am: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13.5 11'%3E%3Cpolyline points='1.5%2C8 5%2C2 8.5%2C9 12%2C3' fill='none' stroke='black' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); --aw: 1.227; }
 [data-alt="2"] { --am: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29.5 11'%3E%3Cpolyline points='1.5%2C8 5%2C2 8.5%2C9 12%2C3' fill='none' stroke='black' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpolyline points='17.5%2C8 21%2C2 24.5%2C9 28%2C3' fill='none' stroke='black' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); --aw: 2.682; }
 [data-alt="3"] { --am: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45.5 11'%3E%3Cpolyline points='1.5%2C8 5%2C2 8.5%2C9 12%2C3' fill='none' stroke='black' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpolyline points='17.5%2C8 21%2C2 24.5%2C9 28%2C3' fill='none' stroke='black' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpolyline points='33.5%2C8 37%2C2 40.5%2C9 44%2C3' fill='none' stroke='black' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); --aw: 4.136; }
+
+/* ---------- (vetro.py) the glass look of 20 October, with today's cards ---------- */
+html[data-look="v"] .tile:not(.on), html[data-look="v"] .mini:not(.on) {
+  background:
+    radial-gradient(130% 95% at var(--ox) var(--oy), color-mix(in srgb, var(--dot) 34%, transparent), transparent 70%),
+    color-mix(in srgb, var(--dot) 12%, var(--bg-2));
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dot) 40%, transparent);
+  --ring: color-mix(in srgb, var(--dot) 15%, transparent);
+  --pill: color-mix(in srgb, var(--dot) 20%, transparent);
+  --hue: var(--dot);
+}
+html[data-look="v"][data-theme="light"] .tile:not(.on), html[data-look="v"][data-theme="light"] .mini:not(.on) {
+  background:
+    radial-gradient(130% 95% at var(--ox) var(--oy), color-mix(in srgb, var(--c) 42%, transparent), transparent 70%),
+    color-mix(in srgb, var(--c) 14%, var(--bg-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent);
+  --ring: color-mix(in srgb, var(--c) 22%, transparent);
+  --pill: color-mix(in srgb, var(--c) 24%, transparent);
+  --hue: color-mix(in srgb, var(--c) 55%, #000); /* a touch darker than in October: the white stations' names still read */
+}
+html[data-look="v"] .tile:not(.on) .name, html[data-look="v"] .mini:not(.on) .nm,
+html[data-look="v"] .tile:not(.on) .pin, html[data-look="v"] .mini:not(.on) .pin { color: var(--hue); }
+html[data-look="v"] .tile:not(.on) .sched { color: var(--ink); }
+html[data-look="v"] .tile::after, html[data-look="v"] .mini::after { display: none; } /* no grain */
+/* the one playing: its full colour and rings, a ring of light in its colour around it */
+html[data-look="v"] .tile.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--dot), 0 18px 50px -18px var(--dot); }
+html[data-look="v"] .mini.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--dot); }
+/* the player of 22 October: no poster over the page, no line along the screen's edge */
+html[data-look="v"] .scr { display: none; }
+html[data-look="v"] .fp-cover .fp-nm { color: var(--t); }
 </style>
 </head>
 <body data-state="idle">
@@ -5108,9 +5139,11 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const k = A ? "From the archive" : { loading: "Tuning in to", live: "Live from", error: "Can’t reach" }[state] || "Paused";
     const where = A ? A.date : state === "error" ? st.name : st.city + ", " + st.country;
     const tag = info && info.title ? (info.rerun ? `<span class="fp-tag">${esc(info.tag || "Rerun")}</span>` : '<span class="fp-tag on">On air</span>') : "";
+    const glass = document.documentElement.dataset.look === "v"; // (vetro.py) the player of 22 October
     let h = `<div class="fp-top"><button class="fp-ib" type="button" data-fp="close" aria-label="Close player">${fpIcon("down")}</button>` +
       `<div class="fp-k">${esc(k)}<b>${esc(where)}</b></div>` +
       `<button class="fp-ib" type="button" data-fp="heard" aria-label="Songs you heard">${fpIcon("more")}</button></div>`;
+    const hTop = h;
     // a poster: the station's name and its time above, the show's title as big as the page allows, 
     const hasShow = !!(A || (info && info.title));
     h += `<div class="fp-poster"><div class="fp-pk"><span>${esc(st.name)}</span><span>${esc(st.code)} · ${hhmm(now, st.tz)}</span></div>` +
@@ -5124,6 +5157,21 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const pinned = favs.includes(st.id);
     h += `<div class="fp-meta"><p class="fp-sub">${tag}${sub.join(" · ")}</p>` +
       `<button class="fp-star${pinned ? " on" : ""}" type="button" data-fp="pin" aria-pressed="${pinned}" aria-label="${pinned ? "Unpin" : "Pin"} ${esc(st.name)}">${pinned ? "★" : "☆"}</button></div></div>`;
+    if (glass) { // (vetro.py) the station's colour and rings on a square cover, its name on it; the show under it, then the controls
+      const gs = [];
+      if (A) gs.push(`<b>${esc(st.name)}</b>`, esc(A.date) + (A.loading && !A.playing ? " · loading…" : A.playing ? "" : " · paused"));
+      else {
+        if (info && info.title) gs.push(`<b>${esc(st.name)}</b>`);
+        if (info && info.sub && !(info.song && info.song.title && info.sub.toLowerCase().includes(info.song.title.toLowerCase())) &&
+          !(info.song && info.sub === info.song.artist)) gs.push(esc(info.sub));
+        if (info && isFinite(info.end)) gs.push("until " + hhmm(info.end));
+        if (!info || !info.title) gs.push(esc(st.city) + ", " + esc(st.country));
+      }
+      h = hTop + `<div class="fp-cover" data-id="${st.id}"><span class="fp-ck">${esc(st.code)} · ${hhmm(now, st.tz)}</span>${tag}` +
+        `<span class="fp-nm${keep}" id="fp-title">${esc(st.name)}</span></div>` +
+        `<div class="fp-meta"><div class="fp-mt"><h2>${esc(A ? A.name : hasShow ? info.title : st.name)}</h2><p>${gs.join(" · ")}</p></div>` +
+        `<button class="fp-star${pinned ? " on" : ""}" type="button" data-fp="pin" aria-pressed="${pinned}" aria-label="${pinned ? "Unpin" : "Pin"} ${esc(st.name)}">${pinned ? "★" : "☆"}</button></div>`;
+    }
     if (A) { // the show's own progress: tap the line to move through it
       h += `<div class="fp-bar arch"><div class="fp-seek" data-fp="seek" tabindex="0" role="slider" aria-label="Position in the show" aria-valuemin="0" aria-valuemax="${Math.round(A.dur)}" aria-valuenow="${Math.round(A.pos)}">` +
         `<div class="fp-line"><i style="width:${(A.dur ? Math.min(100, A.pos / A.dur * 100) : 0).toFixed(2)}%"></i></div></div>` +
@@ -5157,10 +5205,15 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       `<button class="fp-act" type="button" data-fp="info">${fpIcon("info")}<span>Info</span></button></div>`;
     h += archHTML(st, A, onAir);
     fp.style.setProperty("--fc", st.dot);
-    fp.dataset.id = st.id; // its colours and rings
     const ground = placeLight(readableGround(st.c, st.t), st.t, st.tz);
-    if (ground !== st.c) fp.style.setProperty("--c", ground); else fp.style.removeProperty("--c");
-    themeTo(ground);
+    if (glass) { // (vetro.py) the page's own ground, with the station's glow at the top; its colours only on the cover
+      fp.removeAttribute("data-id"); fp.style.removeProperty("--c");
+      themeTo(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "");
+    } else {
+      fp.dataset.id = st.id; // its colours and rings
+      if (ground !== st.c) fp.style.setProperty("--c", ground); else fp.style.removeProperty("--c");
+      themeTo(ground);
+    }
     const warmth = placeWarm(st.tz).toFixed(2); fp.style.setProperty("--warm", warmth);
     // (posterabc.py) nothing on it changed: the poster stays as it is, with no redraw and no jump
     const R = document.documentElement, fpKey = [h, ground, warmth, innerWidth, innerHeight, document.fonts ? document.fonts.status : "", R.hasAttribute("data-pa"), R.hasAttribute("data-pc")].join("|");
@@ -5170,8 +5223,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const y = fp.scrollTop;
     fpIn.style.minHeight = fpIn.offsetHeight + "px";
     fpIn.innerHTML = h;
-    lookPoster(st, A, info, now);
-    fitCover();
+    if (glass) fitGlass(); else { lookPoster(st, A, info, now); fitCover(); }
     fpIn.style.minHeight = "";
     if (fp.scrollTop !== y) fp.scrollTop = y;
     if (hzSwap) hzRunSwap();
@@ -5213,6 +5265,13 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     return c;
   }
   const fpWide = window.matchMedia("(min-width: 700px) and (min-aspect-ratio: 5/4)");
+  function fitGlass() { // (vetro.py) the station's name as big as the cover allows
+    const cv = fpIn.querySelector(".fp-cover"), nm = cv && cv.querySelector(".fp-nm");
+    if (!nm || !cv.clientWidth) return;
+    let px = Math.round(cv.clientWidth * 0.3), guard = 0;
+    nm.style.fontSize = px + "px";
+    while ((nm.scrollWidth > nm.clientWidth + 1 || nm.offsetHeight > cv.clientHeight * 0.62) && px > 24 && guard++ < 80) { px -= 3; nm.style.fontSize = px + "px"; }
+  }
   function fitCover() { // the poster's title as big as it goes: no word cut, and no more than about 40% of the screen's height
     // (on a computer, where the poster has the left of the page to itself, about 60%)
     const el = fpIn.querySelector(".fp-ttl");
