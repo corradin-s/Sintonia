@@ -1483,6 +1483,37 @@ html[data-look="v"] .fp-cover .fp-nm { color: var(--t); }
 /* (weekbar.py) a short page (This week) still fills the screen, and from the Home Screen the page doesn't bounce: the bar at the foot stays put */
 body { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
 html.homescreen { overscroll-behavior-y: none; }
+
+/* (vetrodesk.py) the glass player on a computer, or any wide landscape window */
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  html[data-look="v"] .fp-in {
+    max-width: 1180px; display: grid; justify-content: center;
+    grid-template-columns: min(calc(100vh - 190px), 560px, 44vw) minmax(300px, 420px);
+    grid-template-rows: auto 1fr auto auto auto auto auto auto auto 1fr;
+    column-gap: clamp(40px, 6vw, 104px); row-gap: 20px;
+    padding: 22px clamp(28px, 4vw, 64px) 32px;
+  }
+  html[data-look="v"] .fp-top { grid-column: 1 / -1; grid-row: 1; }
+  html[data-look="v"] .fp-cover { grid-column: 1; grid-row: 2 / 11; align-self: center; width: 100%; border-radius: 26px; }
+  html[data-look="v"] .fp-meta { grid-column: 2; grid-row: 3; }
+  html[data-look="v"] .fp-bar, html[data-look="v"] .fp-times.one { grid-column: 2; grid-row: 4; }
+  html[data-look="v"] .fp-ctrl { grid-column: 2; grid-row: 5; padding: 6px 0; }
+  html[data-look="v"] .fp-alt { grid-column: 2; grid-row: 6; }
+  html[data-look="v"] .fp-track, html[data-look="v"] .fp-nosong { grid-column: 2; grid-row: 7; }
+  html[data-look="v"] .fp-acts { grid-column: 2; grid-row: 8; margin-top: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  html[data-look="v"] .fp-arch { grid-column: 2; grid-row: 9; margin-top: 0; }
+  html[data-look="v"] .fp-mt h2 { font-size: 26px; }
+  html[data-look="v"] .fp-mt p { font-size: 15px; }
+  html[data-look="v"] .fp-ck { left: 22px; top: 22px; font-size: 12px; }
+  html[data-look="v"] .fp-tag { right: 20px; top: 18px; }
+  html[data-look="v"] .fp-nm { left: 22px; right: 22px; bottom: 20px; }
+  html[data-look="v"] .fp::before { height: 100%; background: radial-gradient(60% 70% at 30% 45%, color-mix(in srgb, var(--fc, transparent) 34%, transparent), transparent 72%); }
+}
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) and (max-height: 560px) { /* a phone on its side */
+  html[data-look="v"] .fp-in { row-gap: 10px; padding-top: 8px; padding-bottom: 12px; grid-template-columns: min(calc(100vh - 90px), 44vw) minmax(280px, 400px); }
+  html[data-look="v"] .fp-ctrl { padding: 0; }
+  html[data-look="v"] .fp-acts { padding-top: 4px; }
+}
 </style>
 </head>
 <body data-state="idle">
@@ -5381,7 +5412,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     }
     fpDrag = null;
   });
-  window.addEventListener("resize", () => { if (fpOpen) fitCover(); });
+  window.addEventListener("resize", () => { if (fpOpen) { if (document.documentElement.dataset.look === "v") fitGlass(); else fitCover(); } }); // (vetrodesk.py)
 
   /* ---------- "The sound of…": the music, people and geography of each station's city ---------- */
   const cp = $("cp"), cpIn = $("cp-in");
