@@ -2179,11 +2179,11 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   const COMMUNITY = { url: "https://pmltyidirptltjndbbem.supabase.co", key: "sb_publishable_orrmTVOKXWuyY0euuJl7Dg_ZT5B7IRn" };
   const SHARING = !!(COMMUNITY.url && COMMUNITY.key);
   const SHARE_NOTE = SHARING
-    ? "Other listeners see an anonymous dot near you, rounded to about 50 km: bright while Sintonia is open, faint for a day after."
+    ? "Other listeners see an anonymous dot near you, rounded to about 50 km: bright while Sintonia is open, faint for a week after."
     : "Your position stays on this phone.";
-  const TZ_NOTE = "Other listeners see an anonymous dot there: bright while Sintonia is open, faint for a day after. Choose your city to move it, or hide it.";
+  const TZ_NOTE = "Other listeners see an anonymous dot there: bright while Sintonia is open, faint for a week after. Choose your city to move it, or hide it.";
   let channel = null, others = [];
-  let recent = [], recentAt = 0; // (citypick.py) places of the last 24 hours
+  let recent = [], recentAt = 0; // (citypick.py) places of the last 7 days (tzdot2.py)
   let myKey = "";
   function listenerKey() { // random, anonymous, kept on this phone so a reload doesn't count twice
     if (!myKey) {
@@ -2279,7 +2279,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     clearTimeout(trackTimer); sentSig = "";
     if (channel) channel.untrack().catch(() => {});
     renderLocate(); renderMap();
-    logWhere("stopped", wasTz ? "tz" : "self");
+    logWhere("stopped", "self");
     toast(wasTz ? "Your dot is hidden" : "Your location is no longer shared");
   }
   function renderOthers() {
@@ -2415,20 +2415,22 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     };
     const icons = from ? [symbol(from, ""), symbol(c, ".85s")] : [symbol(c, "")];
     $("m-react").appendChild(g);
-    const r = { el: g, c, from, spark, icons };
+    const r = { el: g, c, from, spark, icons, mine };
     reacts.push(r);
     placeReaction(r);
     setTimeout(() => { const i = reacts.indexOf(r); if (i >= 0) reacts.splice(i, 1); g.remove(); }, from ? 3600 : 2800);
   }
   function placeReaction(r) { // follows the globe while it turns
-    r.icons.forEach((s) => {
-      const [x, y, z] = project(s.lat, s.lon);
-      s.icon.setAttribute("transform", "translate(" + f1(x) + " " + f1(y) + ")");
+    const seatMe = r.mine && r.from && meSeat; // (tzdot2.py) your own reaction starts from your dot, where it was drawn
+    r.icons.forEach((s, i) => {
+      const [x, y, z] = project(s.lat, s.lon), at = seatMe && i === 0 ? meSeat : [x, y];
+      s.icon.setAttribute("transform", "translate(" + f1(at[0]) + " " + f1(at[1]) + ")");
       s.icon.style.visibility = z > 0.05 ? "" : "hidden";
     });
     if (r.spark) {
       let d = "", on = false;
-      arcPts(r.from, r.c).forEach(([la, lo]) => {
+      arcPts(r.from, r.c).forEach(([la, lo], i) => {
+        if (i === 0 && seatMe) { d = "M" + f1(meSeat[0]) + " " + f1(meSeat[1]); on = true; return; }
         const [px, py, pz] = project(la, lo);
         if (pz > 0.02) { d += (on ? "L" : "M") + f1(px) + " " + f1(py); on = true; } else on = false;
       });
@@ -2693,50 +2695,60 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   }
 
   const shown = { lines: "", st: "", others: "", recent: "" };
+  let meSeat = null; // (tzdot2.py) where your dot was drawn, a few pixels off its place when others share it
   function setG(id, html) { if (shown[id] !== html) { shown[id] = html; $(id === "st" ? "m-stations" : "m-" + id).innerHTML = html; } }
   const f1 = (v) => v.toFixed(1);
   const onScreen = (x, y, pad) => x > -pad && x < W + pad && y > -pad && y < H + pad;
   function drawOver() {
     const mySt = me && current && (state === "live" || state === "loading") ? current : "";
 
-    // lines: one per place and station, thicker when several people share it; only the part on our side of the globe
-    const pairs = new Map();
-    const add = (p, id) => {
-      const key = p.lat + "," + p.lon + ">" + id;
-      const e = pairs.get(key);
-      if (e) e.n++; else pairs.set(key, { p, st: byId[id], n: 1 });
+    // (tzdot2.py) people: you and the others, each with a dot of their own. Several in the same place sit side by side
+    // around it, in a small spiral, and never on a station's square
+    const stPts = [];
+    cities.forEach((c) => { const [x, y, z] = project(c.lat, c.lon); if (z > 0.08) stPts.push([x, y]); });
+    const taken = [];
+    const seat = (x, y) => {
+      for (let k = 0; k < 90; k++) {
+        const r = k ? 9 * Math.sqrt(k) : 0, a = k * 2.39996;
+        const sx = x + r * Math.cos(a), sy = y + r * Math.sin(a);
+        if (!taken.some(([u, v]) => Math.hypot(u - sx, v - sy) < 8.5) && !stPts.some(([u, v]) => Math.hypot(u - sx, v - sy) < 8)) { taken.push([sx, sy]); return [sx, sy]; }
+      }
+      taken.push([x, y]); return [x, y];
     };
-    others.forEach((o) => { if (o.st) add(o, o.st); });
-    if (mySt) add(me, mySt);
-    const tally = {}; // city -> station -> listeners
-    let lines = "";
-    pairs.forEach((e) => {
-      const c = cityByCode[e.st.code];
-      (tally[c.code] = tally[c.code] || {})[e.st.id] = (tally[c.code][e.st.id] || 0) + e.n;
-      let d = "", on = false;
-      arcPts(e.p, c).forEach(([la, lo]) => {
-        const [x, y, z] = project(la, lo);
-        if (z > 0.02) { d += (on ? "L" : "M") + f1(x) + " " + f1(y); on = true; } else on = false;
-      });
-      if (d) lines += '<path class="m-under" d="' + d + '"/><path class="m-line" d="' + d + '" style="stroke:' + e.st.dot +
-        ";stroke-width:" + Math.min(3.6, 2 + (e.n - 1) * 0.5) + '"/>';
-    });
-    setG("lines", lines);
+    let meAt = null;
+    if (me) { const [x, y, z] = project(me.lat, me.lon); if (z > 0) meAt = seat(x, y); }
+    const people = [];
+    others.forEach((o) => { const [x, y, z] = project(o.lat, o.lon); if (z > 0.02) { const [sx, sy] = seat(x, y); people.push({ o, x: sx, y: sy }); } });
+    meSeat = meAt;
 
-    // other listeners, grouped when they sit on top of each other
-    const groups = [];
-    others.forEach((o) => {
-      const [x, y, z] = project(o.lat, o.lon);
-      if (z <= 0.02) return;
-      const q = { x, y, n: 1 };
-      const g = groups.find((g) => Math.hypot(g.x - q.x, g.y - q.y) < 7);
-      if (g) g.n++; else groups.push(q);
-    });
+    // which station each city's listeners are on, for the squares
+    const tally = {}; // city -> station -> listeners
+    const count = (id) => { const st = byId[id], c = st && cityByCode[st.code]; if (!c) return; (tally[c.code] = tally[c.code] || {})[id] = (tally[c.code][id] || 0) + 1; };
+    others.forEach((o) => { if (o.st) count(o.st); });
+    if (mySt) count(mySt);
+
+    // lines: from each dot to the city of the station it's playing; only the part on our side of the globe
+    let lines = "";
+    const line = (a, sx, sy, st) => {
+      const c = cityByCode[st.code];
+      if (!c) return;
+      const pts = arcPts(a, c);
+      if (pts.length < 2) return;
+      let d = "M" + f1(sx) + " " + f1(sy), on = true;
+      for (let i = 1; i < pts.length; i++) {
+        const [x, y, z] = project(pts[i][0], pts[i][1]);
+        if (z > 0.02) { d += (on ? "L" : "M") + f1(x) + " " + f1(y); on = true; } else on = false;
+      }
+      lines += '<path class="m-under" d="' + d + '"/><path class="m-line" d="' + d + '" style="stroke:' + st.dot + ';stroke-width:2"/>';
+    };
+    people.forEach((q) => { if (q.o.st && byId[q.o.st]) line(q.o, q.x, q.y, byId[q.o.st]); });
+    if (mySt && meAt) line(me, meAt[0], meAt[1], byId[mySt]);
+    setG("lines", lines);
 
     // stations, one square per city; labels only where they fit
     let marks = "", labels = "";
-    const boxes = groups.map((g) => ({ x0: g.x - 4, x1: g.x + (g.n > 1 ? 5 + String(g.n).length * 6.3 : 4), y0: g.y - (g.n > 1 ? 12 : 4), y1: g.y + 4 }));
-    if (me) { const [mx, my, mz] = project(me.lat, me.lon); if (mz > 0) boxes.push({ x0: mx - 5, x1: mx + 5, y0: my - 5, y1: my + 5 }); }
+    const boxes = people.map((q) => ({ x0: q.x - 4, x1: q.x + 4, y0: q.y - 4, y1: q.y + 4 }));
+    if (meAt) boxes.push({ x0: meAt[0] - 5, x1: meAt[0] + 5, y0: meAt[1] - 5, y1: meAt[1] + 5 });
     const fits = (b) => b.x0 >= 2 && b.x1 <= W - 2 && b.y0 >= 2 && b.y1 <= H - 2 && !boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
     const placed = cities.map((c) => {
       const [x, y, z] = project(c.lat, c.lon);
@@ -2760,14 +2772,13 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     setG("st", marks + labels);
 
     let dots = "";
-    groups.forEach((g, i) => {
-      if (!onScreen(g.x, g.y, 8)) return;
-      dots += '<circle cx="' + f1(g.x) + '" cy="' + f1(g.y) + '" r="3.2" style="animation-delay:' + (-(i * 0.7) % 3) + 's"/>';
-      if (g.n > 1) dots += '<text class="m-n" x="' + f1(g.x + 5) + '" y="' + f1(g.y - 4) + '">' + g.n + "</text>";
+    people.forEach((q, i) => {
+      if (!onScreen(q.x, q.y, 8)) return;
+      dots += '<circle cx="' + f1(q.x) + '" cy="' + f1(q.y) + '" r="3.2" style="animation-delay:' + (-(i * 0.7) % 3) + 's"/>';
     });
     setG("others", dots);
 
-    // (citypick.py) places where someone listened in the last 24 hours, faint, unless a live dot or you are already there
+    // (citypick.py) places where Sintonia was open in the last 7 days, faint, unless a live dot or you are already there
     const liveAt = new Set(others.map((o) => o.lat + "," + o.lon));
     if (me) liveAt.add(coarse(me.lat) + "," + coarse(me.lon));
     let rings = "";
@@ -2784,8 +2795,8 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     // me
     const meEl = $("me");
     if (me) {
-      const [x, y, z] = project(me.lat, me.lon);
-      meEl.setAttribute("transform", "translate(" + f1(x) + " " + f1(y) + ")");
+      const [x, y, z] = project(me.lat, me.lon), at = meAt || [x, y];
+      meEl.setAttribute("transform", "translate(" + f1(at[0]) + " " + f1(at[1]) + ")");
       meEl.classList.toggle("on", z > 0);
     } else meEl.classList.remove("on");
 
@@ -4490,12 +4501,12 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     recentAt = Date.now();
     fetch(COMMUNITY.url + "/rest/v1/rpc/seen_recent", {
       method: "POST", headers: { apikey: COMMUNITY.key, "Content-Type": "application/json" },
-      body: JSON.stringify({ hours: 24, with_test: TESTCOPY }),
+      body: JSON.stringify({ hours: 168, with_test: TESTCOPY }), // (tzdot2.py) a week
     }).then((r) => (r.ok ? r.json() : [])).then((rows) => {
       recent = (Array.isArray(rows) ? rows : []).filter((r) => isFinite(r.lat) && isFinite(r.lon)).map((r) => ({ lat: +r.lat, lon: +r.lon, n: +r.n || 1 }));
       const n = recent.length;
       $("lg-recent-row").hidden = !n;
-      $("lg-recent").textContent = n === 1 ? "Sintonia was open in 1 place in the last 24 hours" : "Sintonia was open in " + n + " places in the last 24 hours";
+      $("lg-recent").textContent = n === 1 ? "Sintonia was open in 1 place in the last 7 days" : "Sintonia was open in " + n + " places in the last 7 days";
       queueDraw();
     }).catch(() => { recentAt = 0; });
   }
