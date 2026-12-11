@@ -1477,6 +1477,10 @@ html[data-look="v"] .mini.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(
 /* the player of 22 October: no poster over the page, no line along the screen's edge */
 html[data-look="v"] .scr { display: none; }
 html[data-look="v"] .fp-cover .fp-nm { color: var(--t); }
+
+/* (weekbar.py) a short page (This week) still fills the screen, and from the Home Screen the page doesn't bounce: the bar at the foot stays put */
+body { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+html.homescreen { overscroll-behavior-y: none; }
 </style>
 </head>
 <body data-state="idle">
@@ -6269,6 +6273,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
   // opened from the Home Screen icon rather than a browser tab
   const fromHomeScreen = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (fromHomeScreen) document.documentElement.classList.add("homescreen"); // (weekbar.py)
 
   (function iabHint() { // (iabhint.py) only inside Instagram's or Facebook's own browser, once per phone
     const ua = navigator.userAgent || "", IAB_KEY = "sintonia:iabhint";
