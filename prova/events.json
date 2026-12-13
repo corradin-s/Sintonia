@@ -7,8 +7,25 @@
    "url": "https://danceeko.com/",
    "until": "2026-12-20T23:00:00Z",
    "note": "Two-day dance music festival on Orange Island: house, Afro-house and Afrotech on the first day, amapiano on the second.",
-   "stations": ["sonic"],
-   "live": [],
+   "stations": [
+    "sonic"
+   ],
+   "live": [
+    {
+     "id": "sonic",
+     "title": "Dance Èkó, day 1",
+     "start": "2026-12-19T12:00:00Z",
+     "end": "2026-12-19T22:00:00Z",
+     "why": "Sonic Radio is on air live for the whole first day: house, Afro-house and Afrotech."
+    },
+    {
+     "id": "sonic",
+     "title": "Dance Èkó, day 2",
+     "start": "2026-12-20T12:00:00Z",
+     "end": "2026-12-20T22:00:00Z",
+     "why": "And for the whole second day: amapiano."
+    }
+   ],
    "shows": [
     {
      "id": "sonic",
