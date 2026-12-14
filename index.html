@@ -2420,15 +2420,7 @@ html.homescreen { overscroll-behavior-y: none; }
       s.icon.setAttribute("transform", "translate(" + f1(at[0]) + " " + f1(at[1]) + ")");
       s.icon.style.visibility = z > 0.05 ? "" : "hidden";
     });
-    if (r.spark) {
-      let d = "", on = false;
-      arcPts(r.from, r.c).forEach(([la, lo], i) => {
-        if (i === 0 && seatMe) { d = "M" + f1(meSeat[0]) + " " + f1(meSeat[1]); on = true; return; }
-        const [px, py, pz] = project(la, lo);
-        if (pz > 0.02) { d += (on ? "L" : "M") + f1(px) + " " + f1(py); on = true; } else on = false;
-      });
-      r.spark.setAttribute("d", d || "M0 0");
-    }
+    if (r.spark) r.spark.setAttribute("d", arcPath(r.from, r.c, seatMe ? meSeat : null) || "M0 0");
   }
 
   /* ---------- the map: a dot-matrix globe; drag to turn it, pinch or tap twice to zoom; left alone it turns by itself ---------- */
@@ -2668,14 +2660,17 @@ html.homescreen { overscroll-behavior-y: none; }
 
   const arcs = new Map();
   function arcPts(a, c) { // great circle from a listener to a station's city, as latitude and longitude
-    const key = a.lat + "," + a.lon + ">" + c.code;
+    // (smoothline.py) about 8 px between points on screen, so the curve shows no bends when zoomed in;
+    // in halving steps, so only a few versions of each line are kept
+    const step = Math.min(0.025, Math.pow(2, Math.floor(Math.log2(8 / cam.R))));
+    const key = a.lat + "," + a.lon + ">" + c.code + "@" + step;
     if (arcs.has(key)) return arcs.get(key);
     const v = (p) => { const la = p.lat * RAD, lo = p.lon * RAD; return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; };
     const A = v(a), B = v(c);
     const w = Math.acos(Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2])));
     const pts = [];
     if (w > 0.004) { // further than about 25 km
-      const n = Math.max(2, Math.ceil(w / 0.025)), sw = Math.sin(w);
+      const n = Math.max(2, Math.min(1500, Math.ceil(w / step))), sw = Math.sin(w);
       for (let i = 0; i <= n; i++) {
         const f = Math.sin((1 - i / n) * w) / sw, g = Math.sin(i / n * w) / sw;
         const P = [f * A[0] + g * B[0], f * A[1] + g * B[1], f * A[2] + g * B[2]];
@@ -2685,6 +2680,20 @@ html.homescreen { overscroll-behavior-y: none; }
     if (arcs.size > 400) arcs.clear();
     arcs.set(key, pts);
     return pts;
+  }
+  // (smoothline.py) the line on screen, from a listener to a station's city; only the part on our side of the globe.
+  // seat: where the listener's dot was drawn, a few pixels off its place when others share it. That offset fades out
+  // evenly along the line, so the line leaves the dot without a corner at any zoom
+  function arcPath(a, c, seat) {
+    const pts = arcPts(a, c), n = pts.length - 1;
+    if (n < 1) return "";
+    const p0 = project(pts[0][0], pts[0][1]), dx = seat ? seat[0] - p0[0] : 0, dy = seat ? seat[1] - p0[1] : 0;
+    let d = "", on = false;
+    for (let i = 0; i <= n; i++) {
+      const [x, y, z] = i ? project(pts[i][0], pts[i][1]) : p0, k = 1 - i / n;
+      if (z > 0.02 || (i === 0 && seat)) { d += (on ? "L" : "M") + f1(x + dx * k) + " " + f1(y + dy * k); on = true; } else on = false;
+    }
+    return d;
   }
 
   const shown = { lines: "", st: "", others: "", recent: "" };
@@ -2725,13 +2734,8 @@ html.homescreen { overscroll-behavior-y: none; }
     const line = (a, sx, sy, st) => {
       const c = cityByCode[st.code];
       if (!c) return;
-      const pts = arcPts(a, c);
-      if (pts.length < 2) return;
-      let d = "M" + f1(sx) + " " + f1(sy), on = true;
-      for (let i = 1; i < pts.length; i++) {
-        const [x, y, z] = project(pts[i][0], pts[i][1]);
-        if (z > 0.02) { d += (on ? "L" : "M") + f1(x) + " " + f1(y); on = true; } else on = false;
-      }
+      const d = arcPath(a, c, [sx, sy]);
+      if (!d) return;
       lines += '<path class="m-under" d="' + d + '"/><path class="m-line" d="' + d + '" style="stroke:' + st.dot + ';stroke-width:2"/>';
     };
     people.forEach((q) => { if (q.o.st && byId[q.o.st]) line(q.o, q.x, q.y, byId[q.o.st]); });
