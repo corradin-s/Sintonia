@@ -1517,9 +1517,33 @@ html.homescreen { overscroll-behavior-y: none; }
 /* (glasstags.py) tags on the glass cards at rest, in the name's colour */
 html[data-look="v"] .tile:not(.on) .newtag { background: var(--hue); color: var(--bg-2); }
 html[data-look="v"] .tile:not(.on) .newtag.wk { background: none; color: var(--hue); }
+
+/* (intro.py) the opening: a layer over everything, the page's own ground, while the wordmark turns in */
+.intro { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; animation: in-safe 0s linear 5.5s forwards; }
+.intro .in-bg { position: absolute; inset: 0; background: var(--bg); }
+.intro .in-fade { position: absolute; inset: 0; }
+.intro .in-obj { position: absolute; left: 0; top: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; will-change: transform; }
+.intro .in-obj > * { position: absolute; left: 0; top: 0; margin: 0; }
+.intro .in-word .lg-a { display: inline-block; }
+.intro .in-word > p { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; letter-spacing: -.04em; line-height: .9; white-space: nowrap; }
+.intro .in-cat > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes in-safe { to { visibility: hidden; opacity: 0; pointer-events: none; } }
+/* the wordmark at the top waits under the layer for its double to land on it */
+html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s linear 5.5s forwards; }
+@keyframes in-show { to { visibility: visible; } }
 </style>
 </head>
 <body data-state="idle">
+<div class="intro" id="intro" aria-hidden="true"><div class="in-bg"></div></div>
+<script>
+(function () { // (intro.py) once a launch: not again when the page reloads in the same session, nor for a station's link, nor with motion turned down
+  var el = document.getElementById("intro"), q = location.search.match(/[?&]intro=(\w+)/), seen = null, look = "scritta";
+  try { seen = sessionStorage.getItem("sintonia:intro-seen"); } catch (e) {}
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!q && (seen || still || /^#station=/.test(location.hash))) { el.parentNode.removeChild(el); return; }
+  document.documentElement.setAttribute("data-intro", look === "gatto" ? "gatto" : "scritta");
+})();
+</script>
 <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="topbar" aria-hidden="true"></div>
 <button class="minibar" id="minibar" type="button" aria-label="Back to the top" tabindex="-1">
@@ -6664,6 +6688,122 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
   }
   allA.forEach((a) => a.addEventListener("animationend", () => a.classList.remove("spin")));
 
+  /* ---------- the opening (intro.py) ----------
+     Each time the app starts: "Sintonìa" turns in, in 3D, its depth in the colour of a station (the one last
+     listened to, or one at random), then lands on the wordmark at the top, and the "a" turns. Or the cat, turning
+     like a coin. Layers of the same letters (or cat) one behind the other make the depth; the front and back ones
+     are in the ink. A tap skips it. */
+  function runIntro() {
+    const el = $("intro"), de = document.documentElement;
+    if (!el) return;
+    const look = de.dataset.intro === "gatto" ? "gatto" : "scritta";
+    try { sessionStorage.setItem("sintonia:intro-seen", "1"); } catch (e) {}
+    let over = false, anims = [];
+    const finish = () => {
+      if (over) return; over = true;
+      el.remove(); de.removeAttribute("data-intro");
+      if (!document.hidden) spinA();
+    };
+    if (document.hidden) { finish(); return; }
+    el.addEventListener("pointerdown", () => { anims.forEach((a) => { try { a.finish(); } catch (e) {} }); finish(); });
+    // the colour: the liveliest of the last station's colours; if they are all greys, a station at random
+    const chroma = (c) => {
+      let h = String(c || "").trim().replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&");
+      if (!/^[0-9a-f]{6}$/i.test(h)) return 0;
+      const n = parseInt(h, 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+      return (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+    };
+    const vivid = (s) => s ? [s.c, s.dot, s.t].sort((a, b) => chroma(b) - chroma(a))[0] : null;
+    let C = vivid(byId[current]);
+    for (let k = 0; chroma(C) < .35 && k < 16; k++) C = vivid(stations[Math.floor(Math.random() * stations.length)]);
+    if (chroma(C) < .35) C = "#FF4D3F";
+    const N = look === "gatto" ? 24 : 32, W = window.innerWidth, H = window.innerHeight; // enough layers that the depth reads as one solid side
+    const fade = document.createElement("div"), obj = document.createElement("div");
+    fade.className = "in-fade"; obj.className = "in-obj " + (look === "gatto" ? "in-cat" : "in-word");
+    fade.appendChild(obj); el.appendChild(fade);
+    const h1 = document.querySelector("#view-stations:not([hidden]) h1.logo");
+    const ink = (h1 && getComputedStyle(h1).color) || getComputedStyle(document.body).color;
+    // the colour of each layer: the ink at the front and at the back, the station's colour in between, darker deep inside
+    const paint = (node, i) => {
+      if (i === 0 || i === N - 1) { node.style.color = ink; node.style.fill = ink; return; }
+      const k = Math.round(100 - 38 * Math.sin(Math.PI * i / (N - 1)));
+      node.style.color = C; node.style.fill = C;
+      const mix = "color-mix(in srgb, " + C + " " + k + "%, #000)";
+      node.style.color = mix; node.style.fill = mix; // (ignored where color-mix is unknown: the plain colour stays)
+    };
+    const go = (w, h, depth, frames, timing) => {
+      // back to front in the page, so the front is drawn last wherever the layers meet
+      const kids = Array.from(obj.children);
+      kids.forEach((n, j) => { const i = N - 1 - j; n.style.transform = "translateZ(" + (-i * depth / (N - 1)).toFixed(2) + "px)"; });
+      obj.style.width = w + "px"; obj.style.height = h + "px";
+      anims = frames.map(([node, kf]) => node.animate(kf, timing));
+      anims[0].finished.then(finish, finish);
+      setTimeout(finish, timing.duration + 1500); // whatever happens, the app is never left behind the layer
+    };
+    const T = look === "gatto" ? 1700 : 2600, timing = { duration: T, fill: "forwards" }; // the wordmark takes its time: a slow turn, a pause, then up to its place
+    if (look === "gatto") {
+      const cat = document.querySelector(".sw-cat path");
+      const sym = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      sym.setAttribute("width", "0"); sym.setAttribute("height", "0"); sym.style.position = "absolute";
+      sym.innerHTML = '<defs><path id="in-cat-p" fill-rule="evenodd"></path></defs>';
+      sym.querySelector("path").setAttribute("d", cat ? cat.getAttribute("d") : "");
+      el.appendChild(sym);
+      for (let j = 0; j < N; j++) {
+        const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        sv.setAttribute("viewBox", "400 332 1248 1385");
+        sv.innerHTML = '<use href="#in-cat-p"></use>';
+        paint(sv, N - 1 - j); obj.appendChild(sv);
+      }
+      const h = Math.min(W * .42, H * .24, 190), w = h * 1248 / 1385;
+      obj.style.left = (W - w) / 2 + "px"; obj.style.top = (H - h) / 2 - H * .03 + "px";
+      const t = (s, a, b) => "perspective(900px) scale3d(" + s + "," + s + "," + s + ") rotateX(" + a + "deg) rotateY(" + b + "deg)";
+      go(w, h, h * .2, [
+        [obj, [
+          { offset: 0, transform: t(.55, 16, -400), easing: "cubic-bezier(.2,.62,.28,1)" },
+          { offset: .6, transform: t(1, 0, 10), easing: "ease-in-out" },
+          { offset: .7, transform: t(1, 0, 0) },
+          { offset: .78, transform: t(1, 0, 0), easing: "cubic-bezier(.5,0,.75,0)" },
+          { offset: 1, transform: t(.86, 0, 0) }]],
+        [fade, [{ offset: 0, opacity: 0 }, { offset: .12, opacity: 1 }, { offset: .8, opacity: 1 }, { offset: 1, opacity: 0 }]],
+        [el.firstElementChild, [{ offset: 0, opacity: 1 }, { offset: .76, opacity: 1 }, { offset: 1, opacity: 0 }]]
+      ], timing);
+      return;
+    }
+    const fontIn = document.fonts && document.fonts.load ? document.fonts.load('900 40px "Archivo"') : Promise.resolve();
+    Promise.race([fontIn, new Promise((r) => setTimeout(r, 1200))]).catch(() => {}).then(() => requestAnimationFrame(() => {
+      if (over) return;
+      const fs = h1 ? parseFloat(getComputedStyle(h1).fontSize) : Math.min(72, W * .12);
+      for (let j = 0; j < N; j++) {
+        const l = document.createElement("p");
+        l.innerHTML = 'Sintonì<span class="lg-a">a</span>'; l.style.fontSize = fs + "px";
+        paint(l, N - 1 - j); obj.appendChild(l);
+      }
+      // where the letters must land: on the wordmark at the top, letter on letter
+      const lay = obj.lastElementChild, lr = lay.getBoundingClientRect(), w = lr.width, h = lr.height;
+      const span = h1 && h1.querySelector("span"), r = span && span.getBoundingClientRect();
+      const lands = !!(r && r.width && r.bottom > 0);
+      let x = (W - w) / 2, y = (H - h) / 2 - H * .04;
+      if (lands) {
+        const ir = document.createRange(); ir.selectNodeContents(lay); const tr = ir.getBoundingClientRect();
+        x = r.left - (tr.left - lr.left); y = r.top - (tr.top - lr.top);
+      }
+      obj.style.left = x + "px"; obj.style.top = y + "px";
+      const dx = W / 2 - (x + w / 2), dy = H / 2 - H * .04 - (y + h / 2), S = Math.min(W * .8 / w, 1.9);
+      const t = (mx, my, s, a, b, z) => "translate(" + mx + "px," + my + "px) perspective(1000px) scale3d(" + s + "," + s + "," + s + ") rotateX(" + a + "deg) rotateY(" + b + "deg) scale3d(1,1," + z + ")";
+      const atC = (s, a, b) => t(dx, dy, s, a, b, 1);
+      go(w, h, fs * .34, [
+        [obj, [
+          { offset: 0, transform: atC(S * .9, 12, -96), easing: "cubic-bezier(.3,.45,.3,1)" },
+          { offset: .5, transform: atC(S, 0, 7), easing: "ease-in-out" },
+          { offset: .62, transform: atC(S, 0, 0) },
+          { offset: .7, transform: atC(S, 0, 0), easing: "cubic-bezier(.65,0,.25,1)" },
+          { offset: 1, transform: lands ? t(0, 0, 1, 0, 0, .001) : t(dx, dy, S * .9, 0, 0, .001) }]],
+        [fade, [{ offset: 0, opacity: 0 }, { offset: .05, opacity: 1 }, { offset: .8, opacity: 1 }, { offset: 1, opacity: lands ? 1 : 0 }]],
+        [el.firstElementChild, [{ offset: 0, opacity: 1 }, { offset: .7, opacity: 1 }, { offset: 1, opacity: 0, easing: "ease-out" }]]
+      ], timing);
+    }));
+  }
+
   // the small wordmark shows once the big title of the section has gone up under the top of the screen
   const minibar = $("minibar");
   function minibarCheck() {
@@ -6677,7 +6817,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
   minibarCheck();
   // at launch, once the wordmark is drawn in its own font (on a phone the fonts arrive a moment after the page)
   const fontsIn = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  fontsIn.then(() => setTimeout(() => { if (!document.hidden) spinA(); }, 500));
+  fontsIn.then(() => setTimeout(() => { if (!document.hidden && !$("intro")) spinA(); }, 500)); // (intro.py) after the opening, it turns when that ends
   // and when the app comes back to the front after a while, which on the iPhone is how it usually "opens"
   let awayAt = 0;
   document.addEventListener("visibilitychange", () => {
@@ -6723,6 +6863,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
   if (deep && byId[deep[1]]) { if (window.__sinFirst && !knownIds()) markKnown(); else markKnown([deep[1]]); } else setTimeout(maybeFresh, 900); // (freshpop.py)
   tickClocks();
   fitNames();
+  runIntro(); // (intro.py)
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(fitNames, 150); });
