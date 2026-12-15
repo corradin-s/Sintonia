@@ -4711,7 +4711,8 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     if (!ids.length) { closeSheet(); return; }
     const cards = ids.map((id) => {
       const st = byId[id], I = INFO[id] || {}, playing = current === id && (state === "live" || state === "loading");
-      const extra = (I.desc ? `<p class="sh-desc">${esc(I.desc)}</p>` : "") + (I.plays ? `<p class="fr-plays"><b>Plays</b>${esc(I.plays)}</p>` : ""); // (freshcard.py)
+      const extra = (I.desc ? `<p class="sh-desc">${esc(I.desc)}</p>` : "") + (I.plays ? `<p class="fr-plays"><b>Plays</b>${esc(I.plays)}</p>` : "") + // (freshcard.py)
+        (I.until ? `<p class="fr-plays"><b>Off air</b>${esc(I.until)}</p>` : ""); // (estakada.py)
       return headHtml(st, st.city + ", " + st.country, extra,
         `<button class="sh-btn" type="button" data-act="play" data-id="${id}">${playing ? "Stop" : "Listen"}</button>` +
         `<button class="sh-btn ghost" type="button" data-act="info" data-id="${id}">More</button>`).replace(' id="sheet-title"', "").replace('class="sh-head"', 'class="sh-head fr-card"');
