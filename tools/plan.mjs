@@ -78,6 +78,14 @@ jobs.push(fetch("https://idaidaida.net/schedule", { headers: { "user-agent": "Si
   L.forEach((x, k) => { const nx = L[k + 1], b = nx && nx.a - x.a <= 4 * 3600000 ? nx.a : x.a + 3600000; add("ida", x.t.replace(/\s*\[repeat\]\s*/i, " ").trim(), x.a, b, !x.rep); });
   if (DIAG) console.log("IDA", L.length);
 }).catch((e) => failed.push("ida " + e.message)));
+// estakada99 (Vilnius): LibreTime's public week, in UTC; "(LIVE)" in a title marks the live shows, "(REPLAYS)" the reruns
+jobs.push(getJSON("https://bo.e99.live/api/week-info?timezone=UTC").then((j) => {
+  for (const k of Object.keys(j || {})) if (Array.isArray(j[k])) for (const e of j[k]) {
+    const t = String(e.name || ""), live = /\(live\)/i.test(t);
+    add("estakada", t.replace(/\s*\(live\)\s*$/i, ""), Date.parse(String(e.starts).replace(" ", "T") + "Z"), Date.parse(String(e.ends).replace(" ", "T") + "Z"), live);
+  }
+  if (DIAG) console.log("ESTAKADA", JSON.stringify((j && j.tuesday || []).slice(0, 2)).slice(0, 600));
+}).catch((e) => failed.push("estakada " + e.message)));
 // Satellite (Lisbon): AzuraCast's public schedule
 jobs.push(getJSON("https://a9.asurahosting.com/api/station/satellite_radio/schedule?rows=60").then((j) => {
   for (const e of Array.isArray(j) ? j : []) add("satellite", e.title || e.name, (e.start_timestamp || 0) * 1000, (e.end_timestamp || 0) * 1000, e.type !== "playlist");

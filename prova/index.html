@@ -513,6 +513,7 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 [data-id="hanoi"]    { --c:#000C05; --t:#FFFA5B; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:90%; --oy:80%; --gap:12px; --dot:#FFFA5B; }
 [data-id="lithium"]  { --c:#FFFFFF; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:85%; --oy:-15%; --gap:12px; --dot:#FF0000; }
 [data-id="mutant"]   { --c:#FFE136; --t:#0F0F10; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:25%; --oy:115%; --gap:13px; --dot:#FFE136; }
+[data-id="estakada"] { --c:#DCF716; --t:#1F1F1F; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.14); --ox:82%; --oy:-18%; --gap:11px; --dot:#DCF716; }
 [data-id="rmr"]      { --c:#8DFD01; --t:#0B1004; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:75%; --oy:-10%; --gap:12px; --dot:#8DFD01; }
 [data-id="parea"]    { --c:#E3E3E3; --t:#5B62FB; --ring:rgba(0,0,0,.12); --pill:rgba(91,98,251,.16); --ox:20%; --oy:110%; --gap:12px; --dot:#5B62FB; }
 [data-id="satellite"]{ --c:#FE0000; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:92%; --oy:88%; --gap:14px; --dot:#FE0000; }
@@ -1514,6 +1515,10 @@ html.homescreen { overscroll-behavior-y: none; }
   html[data-look="v"] .fp-ctrl { padding: 0; }
   html[data-look="v"] .fp-acts { padding-top: 4px; }
 }
+
+/* (glasstags.py) tags on the glass cards at rest, in the name's colour */
+html[data-look="v"] .tile:not(.on) .newtag { background: var(--hue); color: var(--bg-2); }
+html[data-look="v"] .tile:not(.on) .newtag.wk { background: none; color: var(--hue); }
 </style>
 </head>
 <body data-state="idle">
@@ -1637,6 +1642,13 @@ html.homescreen { overscroll-behavior-y: none; }
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Mutant Radio</span><span class="meta"><span>P1 · Tbilisi</span><span class="clock"></span></span></span>
       </button>
       <button class="sched" type="button" data-site="https://www.mutantradio.net/">Info</button>
+    </li>
+    <li class="tile" data-id="estakada" data-added="2026-12-15" data-until="2027-01-11T00:00:00+02:00" data-country="Lithuania" data-code="VNO" data-lat="54.687" data-lon="25.28" data-region="Europe" data-city="Vilnius" data-tz="Europe/Vilnius" data-src="https://live.e99.live/main">
+      <button class="tune" type="button" aria-label="Listen to estakada99">
+        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
+        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">estakada99</span><span class="meta"><span>P1 · Vilnius</span><span class="clock"></span></span></span>
+      </button>
+      <button class="sched" type="button" data-site="https://e99.live/">Info</button>
     </li>
     <li class="tile" data-id="rmr" data-added="2026-11-30" data-country="Italy" data-code="BLQ" data-lat="44.509" data-lon="11.345" data-region="Europe" data-city="Bologna" data-tz="Europe/Rome" data-src="https://stg3.rmrlive.com/radio.mp3">
       <button class="tune" type="button" aria-label="Listen to RMR Radio">
@@ -2096,6 +2108,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   const ABC = new Intl.Collator("en", { sensitivity: "base", numeric: true });
   // (others.py) the radios that are not independent come after all the others, under their own title
   const OTHERS = ["nts1", "nts2", "stegi", "batuta"], isOther = (el) => OTHERS.includes(el.dataset.id);
+  crate.querySelectorAll(".tile[data-until]").forEach((el) => { if (Date.now() >= Date.parse(el.dataset.until)) el.remove(); }); // (estakada.py) off air
   const tiles = Array.from(crate.querySelectorAll(".tile"))
     .sort((a, b) => (isOther(a) - isOther(b)) || ABC.compare(a.querySelector(".name").textContent, b.querySelector(".name").textContent));
   const otherSep = document.createElement("li"); otherSep.className = "crate-sep"; otherSep.setAttribute("role", "presentation");
@@ -3694,6 +3707,16 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     st.el.querySelector(".meta").prepend(t, br);
   });
 
+  stations.forEach((st) => { // (estakada.py) a station going off air says when, on its card
+    const u = Date.parse(st.el.dataset.until || "");
+    if (!(u > 0)) return;
+    const last = new Date(u), t = document.createElement("span"); t.className = "newtag wk bye";
+    t.textContent = "Off air " + last.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: st.tz });
+    t.title = "Going off air on " + last.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: st.tz });
+    const br = document.createElement("i"); br.className = "wk-br"; br.setAttribute("aria-hidden", "true");
+    st.el.querySelector(".meta").prepend(t, br);
+  });
+
   // stations that arrived in the last week: their own row in This week, and a small tag on their tile
   const NEW_DAYS = 7;
   const isNew = (st) => { const d = Date.parse(st.el.dataset.added || ""); return d > 0 && Date.now() - d < NEW_DAYS * 864e5; };
@@ -3974,6 +3997,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     hanoi: { desc: "Community radio from Hanoi, giving space to the city’s DJs, musicians and creative scene.", plays: "Electronic, experimental, Vietnamese sounds", lang: "Vietnamese, English", by: "Hà Nội Community Radio" },
     parea: { desc: "An independent, community-oriented radio and studio in Athens, rooted in the idea of parea: a circle of friends gathered around sound. A shared space for listening, exchange and documentation, built on presence rather than performance.", plays: "Techno, UK garage, jungle, house, ambient, hip-hop and experimental, plus talk", lang: "Greek, English", by: "A parea of friends, Athens", support: "https://www.buymeacoffee.com/parearadio" },
     rmr: { desc: "Radio Magnetic Resonance: Bologna’s independent web radio, broadcasting from a painting studio in Bolognina. It moves between frequencies rather than genres, follows the rhythm of the day, and works with artists, not only selectors. No fixed format, only a shared direction.", since: "2026", plays: "Electronic, ambient, dub, techno and jazz", lang: "Italian, English", by: "Donato, Carlo and Alessandro, as an association, Bologna" },
+    estakada: { desc: "An independent online community radio from Vilnius, launched in June 2025 by a small group of enthusiasts. More than 60 show makers, first-timers and experienced voices together, amplifying the city's underground: DJ mixes, live jams, radio drama, interviews and everything in between.", plays: "Weird, alternative and electronic music, ambient and downtempo, plus talk", lang: "Lithuanian, English", since: "June 2025", by: "VšĮ Kitas dažnis, a non-profit, and its volunteers", until: "From 11 January 2027, for an indefinite hiatus. Their archive stays online.", support: "https://e99.live/donate" },
     mutant: { desc: "Community radio from Tbilisi, on air since 2019 from a fully equipped studio caravan inside a former power station by the river, which is also a bar and a venue for events, exhibitions and workshops. More than 90 residents and 50 guests a week, with a small studio in Berlin since 2025.", since: "2019", plays: "Experimental, electronic and techno, dub, new wave and post-punk, folk: mixes, live sets and talks", lang: "Georgian, English", by: "Tata Janashia and Nina Botchorishvili" },
     lithium: { desc: "A radio and café/bar in Paris’s 20th arrondissement, broadcasting DJ sets and shows from its own room.", plays: "Electronic, club, bass and more", lang: "French, English", by: "Lithium, Paris" },
     pass: { desc: "The radio of Chimurenga, the pan-African magazine from Cape Town: live every night from 9 to midnight Cape Town time, with musicians, DJs, poets and artists in residence, and the Chimurenga archive the rest of the day.", plays: "Music from across Africa and its diaspora, live performances, readings, sound art and interviews", lang: "English and more", by: "Chimurenga, curated by Ntone Edjabe and Neo Muyanga" },
@@ -4722,6 +4746,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const info = live[id];
     const facts = [["On now", info && info.title ? info.title + (info.rerun ? " (" + (info.tag || "rerun").toLowerCase() + ")" : "") : ""], ["Local time", hhmm(Date.now(), st.tz)],
       ["New shows", WEEKEND[id] || ""], // (weekend.py)
+      ["Off air", I.until], // (estakada.py)
       ["Since", I.since], ["Plays", I.plays], ["How alternative", ALT[id] ? ALT_W[ALT[id] - 1] : ""], ["Languages", I.lang], ["Run by", I.by]].filter((f) => f[1]);
     const up = (SCHED[id] || []).filter((x) => x.live && x.b > Date.now()).slice(0, 5); // (liveplan.py)
     if (up.length) facts.splice(1, 0, ["Next live", up.map((x) => (x.a <= Date.now() ? "Now" : cap1(whenLive(x.a))) + (x.t ? " · " + x.t : "")).join("\n")]);
@@ -6700,7 +6725,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!fp.hidden) renderFP(); });
   lookTick(); lookOnPlayer();
 
-  var ALT = { rmr: 2, parea: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
+  var ALT = { estakada: 3, rmr: 2, parea: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
   tiles.forEach((el) => { const n = ALT[el.dataset.id]; if (n) el.dataset.alt = n; });
   /* ---------- the turning "a" ----------
      Once when the app opens, and each time a different station comes on. */
