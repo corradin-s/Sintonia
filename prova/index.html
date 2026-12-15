@@ -3905,9 +3905,9 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   let picks = [];
   function renderPicks() {
     const now = Date.now();
-    const list = picks.filter((p) => (byId[p.id] || isVideoPick(p)) && Date.parse(p.end) > now).slice(0, 4);
+    const list = picks.filter((p) => (byId[p.id] || isVideoPick(p)) && Date.parse(p.end) > now).slice(0, 5);
     $("picks-empty").hidden = list.length > 0;
-    $("picks-n").textContent = list.length ? ["one show", "two shows", "three shows", "four shows"][list.length - 1] + ", in your time" : "in your time";
+    $("picks-n").textContent = list.length ? ["one show", "two shows", "three shows", "four shows", "five shows"][list.length - 1] + ", in your time" : "in your time";
     const box = $("picks");
     box.textContent = "";
     list.forEach((p) => box.appendChild(pickCard(p, now)));
