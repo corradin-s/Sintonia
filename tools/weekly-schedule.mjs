@@ -11,9 +11,9 @@ for (const m of html.matchAll(/<li class="tile" data-id="([^"]+)"[^>]*data-tz="(
 }
 
 const NTS = { nts1: 1, nts2: 2 };
-const AIRTIME = { kiosk: "kioskradiobxl", raheem: "radioraheem", cashmere: "cashmereradio", batuta: "radioims", stegi: "movementathens", ehfm: "ehfm", pass: "pass", retreat: "retreatradio" };
+const AIRTIME = { kiosk: "kioskradiobxl", raheem: "radioraheem", cashmere: "cashmereradio", stegi: "movementathens", ehfm: "ehfm", pass: "pass", retreat: "retreatradio" };
 // (Refuge and Newtown keep only generic slots on radio.co, "Monday - Show 1" and "Default": their real schedules are elsewhere)
-const RADIOCO = { super45: "s421105570", tirkultura: "s216811754", relativa: "sd6131729c" }; // Buena Vida (s69b281ac0) when it joins the app
+const RADIOCO = { super45: "s421105570", relativa: "sd6131729c" }; // Buena Vida (s69b281ac0) when it joins the app
 const RADIOCULT = { wwfm: "worldwide-fm", noods: "noods-radio", bcr: "bcr", hanoi: "ha-noi-community-radio", rotation: "rotation-radio-befbc736", sonic: "sonicradio", rbl: "rblmedia-a4a44e62", rough: "rough-radio-9a2b1da0", verslibre: "vers-libre", parea: "parea-radio-b7474105" };
 const DIAG = !!process.env.DIAG, REGEN = !!process.env.REGEN; // DIAG: only say, station by station, what was read and what was left out
 
@@ -120,7 +120,7 @@ if (DIAG) {
     }
   }
   if (process.env.DESC) for (const x of list.filter((x) => new RegExp(process.env.DESC, "i").test(x.title))) console.log("DESC", x.id, "|", x.title, "|", new Date(x.start).toISOString(), "|", JSON.stringify(x.raw || "").slice(0, 3000));
-  for (const id of ["tirkultura", "relativa", "kiosk", "ehfm", "rough", "parea", "raheem", "super45"]) console.log("LIST", id, list.filter((x) => x.id === id).map((x) => x.title).join(" | "));
+  for (const id of ["relativa", "kiosk", "ehfm", "rough", "parea", "raheem", "super45"]) console.log("LIST", id, list.filter((x) => x.id === id).map((x) => x.title).join(" | "));
   // a few sources not yet used, to see whether they answer
   for (const u of ["https://api.radioking.io/widget/radio/mutant-radio/schedule", "https://api.radioking.io/widget/radio/mutant-radio/planning", "https://www.radioking.com/widgets/api/v1/radio/mutant-radio/schedule", "https://rmrlive.com/wp-json/", "https://rmrlive.com/wp-json/wp/v2/types"]) {
     try { const r = await fetch(u); const t = await r.text(); console.log("PROBE", r.status, u, t.slice(0, 300).replace(/\s+/g, " ")); } catch (e) { console.log("PROBE fail", u, e.message); }

@@ -495,8 +495,6 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 .tile, .mini { --dot: var(--c); }
 [data-id="nts1"]     { --c:#000000; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:100%; --oy:0%; --gap:13px; --dot:#FFFFFF; }
 [data-id="nts2"]     { --c:#FFFFFF; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:0%; --oy:100%; --gap:11px; --dot:#FFFFFF; }
-[data-id="refuge"]   { --c:#FFFE49; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:50%; --oy:125%; --gap:15px; --dot:#FFFE49; }
-[data-id="rinse"]    { --c:#333333; --t:#FEFEFE; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:0%; --oy:0%; --gap:9px; --dot:#FFFFFF; }
 [data-id="wwfm"]     { --c:#000000; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:100%; --oy:100%; --gap:17px; --dot:#FFFFFF; }
 [data-id="kiosk"]    { --c:#161616; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:30%; --oy:-20%; --gap:12px; --dot:#FFFFFF; }
 [data-id="raheem"]   { --c:#FFFFFF; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:115%; --oy:45%; --gap:14px; --dot:#FFFFFF; }
@@ -504,7 +502,6 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 [data-id="noods"]    { --c:#FFFFFF; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:80%; --oy:35%; --gap:8px; --dot:#FFFFFF; }
 [data-id="stegi"]    { --c:#6E32FB; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:110%; --oy:-10%; --gap:16px; --dot:#4BF402; }
 [data-id="alhara"]   { --c:#000000; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:20%; --oy:110%; --gap:12px; --dot:#FFFFFF; }
-[data-id="batuta"]   { --c:#454545; --t:#48D2C5; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:-10%; --oy:20%; --gap:10px; --dot:#48D2C5; }
 [data-id="super45"]  { --c:#15202B; --t:#1493FB; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:60%; --oy:-15%; --gap:13px; --dot:#1493FB; }
 [data-id="deepspace"]{ --c:#65EFFF; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:50%; --oy:50%; --gap:9px; --dot:#65EFFF; }
 [data-id="newtown"]  { --c:#ED91AF; --t:#0A0A0A; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:-10%; --oy:110%; --gap:13px; --dot:#ED91AF; }
@@ -527,7 +524,6 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 [data-id="rough"]    { --c:#C4F042; --t:#10140A; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:20%; --oy:-10%; --gap:12px; --dot:#C4F042; }
 [data-id="relativa"] { --c:#038E43; --t:#FFFFFF; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:70%; --oy:-15%; --gap:12px; --dot:#12C063; }
 [data-id="verslibre"] { --c:#C41E3A; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:80%; --oy:-15%; --gap:12px; --dot:#E8475F; }
-[data-id="tirkultura"] { --c:#000000; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:15%; --oy:110%; --gap:13px; --dot:#FFFFFF; }
 [data-id="pinata"]   { --c:#000000; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:75%; --oy:115%; --gap:12px; --dot:#FFFFFF; }
 [data-id="ehfm"]     { --c:#00B398; --t:#001427; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:-10%; --oy:50%; --gap:11px; --dot:#00B398; }
 .name.keepcase { text-transform: none; }
@@ -1699,14 +1695,14 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
       </button>
       <button class="sched" type="button" data-site="https://www.noodsradio.com/">Info</button>
     </li>
-    <li class="tile" data-id="nts1" data-country="United Kingdom" data-code="LON" data-lat="51.51" data-lon="-0.13" data-region="Europe" data-city="London" data-tz="Europe/London" data-src="https://stream-relay-geo.ntslive.net/stream">
+    <li class="tile" data-id="nts1" data-country="United Kingdom" data-code="LON" data-lat="51.51" data-lon="-0.13" data-region="Europe" data-city="London" data-tz="Europe/London" data-src="https://streams.radiomast.io/nts1" data-alt="https://stream-relay-geo.ntslive.net/stream">
       <button class="tune" type="button" aria-label="Listen to NTS 1">
         <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">NTS 1</span><span class="meta"><span>P11 · London</span><span class="clock"></span></span></span>
       </button>
       <button class="sched" type="button" data-site="https://www.nts.live/">Info</button>
     </li>
-    <li class="tile" data-id="nts2" data-country="United Kingdom" data-code="LON" data-lat="51.51" data-lon="-0.13" data-region="Europe" data-city="London" data-tz="Europe/London" data-src="https://stream-relay-geo.ntslive.net/stream2">
+    <li class="tile" data-id="nts2" data-country="United Kingdom" data-code="LON" data-lat="51.51" data-lon="-0.13" data-region="Europe" data-city="London" data-tz="Europe/London" data-src="https://streams.radiomast.io/nts2" data-alt="https://stream-relay-geo.ntslive.net/stream2">
       <button class="tune" type="button" aria-label="Listen to NTS 2">
         <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">NTS 2</span><span class="meta"><span>P12 · London</span><span class="clock"></span></span></span>
@@ -1748,13 +1744,6 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
       </button>
       <button class="sched" type="button" data-site="https://roughradio.live/">Info</button>
     </li>
-    <li class="tile" data-id="batuta" data-country="Brazil" data-code="RIO" data-lat="-22.91" data-lon="-43.17" data-region="Americas" data-city="Rio de Janeiro" data-tz="America/Sao_Paulo" data-src="https://radioims.out.airtime.pro/radioims_a">
-      <button class="tune" type="button" aria-label="Listen to Rádio Batuta">
-        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
-        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Rádio Batuta</span><span class="meta"><span>P16 · Rio</span><span class="clock"></span></span></span>
-      </button>
-      <button class="sched" type="button" data-site="https://radiobatuta.com.br/">Info</button>
-    </li>
     <li class="tile" data-id="nopal" data-added="2026-10-26" data-country="Mexico" data-code="MEX" data-lat="19.439" data-lon="-99.163" data-region="Americas" data-city="Mexico City" data-tz="America/Mexico_City" data-src="https://radio.mensajito.mx/nopalA" data-alt="https://radio.mensajito.mx/nopalVentana https://radio.mensajito.mx/2e6953be728b">
       <button class="tune" type="button" aria-label="Listen to Radio Nopal">
         <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
@@ -1762,7 +1751,7 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
       </button>
       <button class="sched" type="button" data-site="https://www.radionopal.com/">Info</button>
     </li>
-    <li class="tile" data-id="raheem" data-country="Italy" data-code="MIL" data-lat="45.46" data-lon="9.19" data-region="Europe" data-city="Milan" data-tz="Europe/Rome" data-src="https://radioraheem.out.airtime.pro/radioraheem_a">
+    <li class="tile" data-id="raheem" data-country="Italy" data-code="MIL" data-lat="45.46" data-lon="9.19" data-region="Europe" data-city="Milan" data-tz="Europe/Rome" data-src="https://radioraheem.out.airtime.pro/radioraheem_a" data-alt="https://radioraheem.out.airtime.pro/radioraheem_b">
       <button class="tune" type="button" aria-label="Listen to Radio Raheem">
         <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Radio Raheem</span><span class="meta"><span>P18 · Milan</span><span class="clock"></span></span></span>
@@ -1783,26 +1772,12 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
       </button>
       <button class="sched" type="button" data-site="https://verslib.re/">Info</button>
     </li>
-    <li class="tile" data-id="tirkultura" data-added="2026-11-11" data-country="Latvia" data-code="RIX" data-lat="56.949" data-lon="24.105" data-region="Europe" data-city="Riga" data-tz="Europe/Riga" data-src="https://s3.radio.co/s216811754/listen">
-      <button class="tune" type="button" aria-label="Listen to Tīrkultūra">
-        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
-        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Tīrkultūra</span><span class="meta"><span>P1 · Riga</span><span class="clock"></span></span></span>
-      </button>
-      <button class="sched" type="button" data-site="https://tirkultura.lv/">Info</button>
-    </li>
-    <li class="tile" data-id="ehfm" data-added="2026-11-11" data-country="United Kingdom" data-code="EDI" data-lat="55.975" data-lon="-3.17" data-region="Europe" data-city="Edinburgh" data-tz="Europe/London" data-src="https://ehfm.out.airtime.pro/ehfm_a">
+    <li class="tile" data-id="ehfm" data-added="2026-11-11" data-country="United Kingdom" data-code="EDI" data-lat="55.975" data-lon="-3.17" data-region="Europe" data-city="Edinburgh" data-tz="Europe/London" data-src="https://ehfm.out.airtime.pro/ehfm_a" data-alt="https://ehfm.out.airtime.pro/ehfm_b">
       <button class="tune" type="button" aria-label="Listen to EHFM">
         <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">EHFM</span><span class="meta"><span>P1 · Edinburgh</span><span class="clock"></span></span></span>
       </button>
       <button class="sched" type="button" data-site="https://www.ehfm.live/">Info</button>
-    </li>
-    <li class="tile" data-id="refuge" data-country="Germany" data-code="BER" data-lat="52.52" data-lon="13.4" data-region="Europe" data-city="Berlin" data-tz="Europe/Berlin" data-src="https://streaming.radio.co/s3699c5e49/listen">
-      <button class="tune" type="button" aria-label="Listen to Refuge Worldwide">
-        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
-        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Refuge Worldwide</span><span class="meta"><span>P20 · Berlin</span><span class="clock"></span></span></span>
-      </button>
-      <button class="sched" type="button" data-site="https://refugeworldwide.com/radio">Info</button>
     </li>
     <li class="tile" data-id="retreat" data-added="2026-10-26" data-country="Sweden" data-code="MMX" data-lat="55.605" data-lon="13.004" data-region="Europe" data-city="Malmö" data-tz="Europe/Stockholm" data-src="https://retreatradio.out.airtime.pro/retreatradio_b">
       <button class="tune" type="button" aria-label="Listen to Retreat Radio">
@@ -1810,13 +1785,6 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Retreat Radio</span><span class="meta"><span>P21 · Malmö</span><span class="clock"></span></span></span>
       </button>
       <button class="sched" type="button" data-site="https://www.retreatradio.net/">Info</button>
-    </li>
-    <li class="tile" data-id="rinse" data-country="United Kingdom" data-code="LON" data-lat="51.51" data-lon="-0.13" data-region="Europe" data-city="London" data-tz="Europe/London" data-src="https://admin.stream.rinse.fm/proxy/rinse_uk/stream">
-      <button class="tune" type="button" aria-label="Listen to Rinse FM">
-        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
-        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Rinse FM</span><span class="meta"><span>P22 · London</span><span class="clock"></span></span></span>
-      </button>
-      <button class="sched" type="button" data-site="https://www.rinse.fm/">Info</button>
     </li>
     <li class="tile" data-id="rotation" data-added="2026-10-26" data-country="Sweden" data-code="STO" data-lat="59.329" data-lon="18.069" data-region="Europe" data-city="Stockholm" data-tz="Europe/Stockholm" data-src="https://rotation-radio-befbc736.radiocult.fm/stream">
       <button class="tune" type="button" aria-label="Listen to Rotation Radio">
@@ -2066,7 +2034,7 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
   // every station in alphabetical order, so that no one comes first by choice; P is its place in the list
   const ABC = new Intl.Collator("en", { sensitivity: "base", numeric: true });
   // (others.py) the radios that are not independent come after all the others, under their own title
-  const OTHERS = ["nts1", "nts2", "stegi", "batuta"], isOther = (el) => OTHERS.includes(el.dataset.id);
+  const OTHERS = ["nts1", "nts2", "stegi"], isOther = (el) => OTHERS.includes(el.dataset.id);
   crate.querySelectorAll(".tile[data-until]").forEach((el) => { if (Date.now() >= Date.parse(el.dataset.until)) el.remove(); }); // (estakada.py) off air
   const tiles = Array.from(crate.querySelectorAll(".tile"))
     .sort((a, b) => (isOther(a) - isOther(b)) || ABC.compare(a.querySelector(".name").textContent, b.querySelector(".name").textContent));
@@ -3333,11 +3301,9 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
         });
         return out;
       } },
-    { url: "https://public.radio.co/stations/s3699c5e49/status", parse: (j) => ({ refuge: fromRadioCo(j) }) },
     { url: "https://kioskradiobxl.airtime.pro/api/live-info-v2", parse: (j) => ({ kiosk: fromAirtime(j) }) },
     { url: "https://radioraheem.airtime.pro/api/live-info-v2", parse: (j) => ({ raheem: fromAirtime(j) }) },
     { url: "https://cashmereradio.airtime.pro/api/live-info-v2", parse: (j) => ({ cashmere: fromAirtime(j) }) },
-    { url: "https://radioims.airtime.pro/api/live-info-v2", parse: (j) => ({ batuta: fromAirtime(j) }) },
     { url: "https://movementathens.airtime.pro/api/live-info-v2", parse: (j) => ({ stegi: fromAirtime(j) }) },
     { url: "https://public.radio.co/stations/s421105570/status", parse: (j) => ({ super45: fromRadioCo(j, "track") }) },
     { url: "https://public.radio.co/stations/s0d090ee43/status", parse: (j) => ({ newtown: fromRadioCo(j, "pipe") }) },
@@ -3358,7 +3324,6 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
     { url: "https://api.radiocult.fm/api/station/worldwide-fm/schedule/live", parse: (j) => ({ wwfm: fromRadioCult(j) }) }, // (serverplan.py)
     { url: "https://api.radiocult.fm/api/station/noods-radio/schedule/live", parse: (j) => ({ noods: fromRadioCult(j) }) },
     { url: "https://api.radiocult.fm/api/station/ha-noi-community-radio/schedule/live", parse: (j) => ({ hanoi: fromRadioCult(j) }) },
-    { url: "https://public.radio.co/stations/s216811754/status", parse: (j) => ({ tirkultura: fromRadioCo(j, "track") }) },
     { url: "https://ehfm.airtime.pro/api/live-info-v2", parse: (j) => ({ ehfm: fromAirtime(j) }) },
     { url: "https://api.radioking.io/widget/radio/pinata-radio/track/current", parse: (j) => ({ pinata: fromRadioKing(j) }) },
     { url: "https://api.radioking.io/widget/radio/mutant-radio/track/current", parse: (j) => ({ mutant: fromRadioKing(j) }) }
@@ -3940,8 +3905,6 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
   const INFO = {
     nts1: { desc: "Online radio from London with two live channels of shows by artists, DJs and collectives from all over the world.", since: "2011", plays: "Anything: jazz, ambient, club, rap, folk and the unclassifiable", lang: "English", by: "NTS, London", support: "https://www.nts.live/supporters" },
     nts2: { desc: "NTS’s second live channel: the same London radio, a different schedule.", since: "2011", plays: "Anything: jazz, ambient, club, rap, folk and the unclassifiable", lang: "English", by: "NTS, London", support: "https://www.nts.live/supporters" },
-    refuge: { desc: "Community radio and fundraising platform from Berlin-Neukölln, with shows by local DJs, artists and collectives.", plays: "Club, experimental, soul, jazz and local scenes", lang: "English, German", by: "Refuge Worldwide, Berlin", support: "https://refugeworldwide.com/support" },
-    rinse: { desc: "Born as a London pirate station, the home of UK garage, grime and dubstep and of the city’s club scene.", since: "1994", plays: "UK garage, grime, dubstep, house, club", lang: "English", by: "Rinse, London", shop: "https://www.rinse.fm/shop" },
     wwfm: { desc: "Founded by Gilles Peterson, broadcasting from London to the world.", since: "2016", plays: "Jazz, soul, Latin, electronic and global sounds", lang: "English", by: "Worldwide FM, London", support: "https://www.worldwidefm.net/membership" },
     kiosk: { desc: "Broadcasting live from a small wooden kiosk in the Parc Royal, in the middle of Brussels.", plays: "Electronic, experimental, jazz and Brussels’ own scene", lang: "French, Dutch, English", by: "Kiosk Radio, Brussels", support: "https://kioskradio.com/about" },
     raheem: { desc: "Independent radio from Milan, with shows by the city’s DJs, musicians and collectives.", plays: "Electronic, jazz, soul, experimental", lang: "Italian, English", by: "Radio Raheem, Milan" },
@@ -3949,7 +3912,6 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
     noods: { desc: "Independent community radio from Bristol, giving space to the city’s underground.", plays: "Club, dub, jazz, folk and everything in between", lang: "English", by: "Noods Radio, Bristol", support: "https://noodsradio.com/luvers" },
     stegi: { desc: "The 24/7 online radio of Onassis Stegi, the Onassis Foundation’s cultural centre in Athens, with more than 160 producers.", plays: "Music, talks and sound art", lang: "Greek, English", by: "Onassis Stegi, Athens" },
     alhara: { desc: "Started in Bethlehem by a group of friends in the spring of 2020, connecting Palestine and the Arab world through music.", since: "2020", plays: "Arabic music old and new, electronic, experimental", lang: "Arabic, English", by: "Radio alHara, Bethlehem" },
-    batuta: { desc: "The music radio of Instituto Moreira Salles in Rio de Janeiro, drawing on its archive of Brazilian music.", plays: "Samba, choro, MPB and Brazilian popular music", lang: "Portuguese", by: "Instituto Moreira Salles, Rio" },
     super45: { desc: "Independent online radio from Santiago de Chile focused on new and independent music.", plays: "Indie, alternative, pop, electronic", lang: "Spanish", by: "Super45, Santiago", support: "https://www.super45.fm/club/" },
     deepspace: { desc: "Founded by Juan Atkins, one of the inventors of techno, with hosts such as DJ Minx and Stacey “Hotwaxx” Hale.", since: "2014", plays: "Detroit techno, house, electro and the soul and funk behind them", lang: "English", by: "Deep Space Radio, Detroit", support: "https://www.patreon.com/deepspaceradio" },
     newtown: { desc: "Independent internet radio from Bushwick, Brooklyn: mostly live two-hour shows by local DJs, musicians and artists.", since: "2009", plays: "Open format: indie, rap, electronic, live sessions", lang: "English", by: "Newtown Radio, Brooklyn" },
@@ -3972,7 +3934,6 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
     rbl: { desc: "Ad-free community radio born in Turin in 2011: its first broadcast, in 2012, came live from the terrace of Imbarchino in Parco del Valentino. Run by volunteers, it now broadcasts from Turin, Berlin and Barcelona.", since: "2011", plays: "Electronic, bass, jazz, funk, afrobeat, rock and experimental, with guest mixes", lang: "Italian, English", by: "Radio Banda Larga community, Turin", support: "https://www.paypal.me/rblmedia" },
     verslibre: { desc: "Community-run, non-profit radio from Bergen since 2018: local DJs, musicians and anyone who wants to try radio, with a studio open to its members and workshops. On air every day from 10 to 23.", plays: "Ambient, jazz, drum & bass, afrobeat and club music", lang: "Norwegian, English", by: "Vers Libre community, Bergen", support: "https://verslib.re/support" },
     pinata: { desc: "Community bar-radio in the centre of Montpellier: a glass studio inside the bar where DJs play live from Monday to Saturday, afternoon to night, and an online stream around the clock. More than 70 resident DJs and emerging artists.", plays: "Electronic and club music, alternative sounds and emerging artists", lang: "French", by: "Piñata Radio, Montpellier" },
-    tirkultura: { desc: "Non-commercial, listener-supported radio from Riga, working mainly through sound: born in 2015 as a weekly show, on air around the clock since 2020, with no ads or sponsored content.", plays: "Sound collages, mixtapes, field recordings, live sets and poetry", lang: "Latvian, English", by: "Rolands Pēterkops, Reinis Semēvics and Jānis Šipkēvics" },
     ehfm: { desc: "Community radio from Edinburgh since 2018, started by local DJs and run by volunteers, with a café and studio in Leith. More than 90 shows by bands, DJs, venues and labels.", plays: "Electronic, hip-hop, folk, jazz and everything in between; some talk", lang: "English", by: "EHFM volunteers, Edinburgh" },
     relativa: { desc: "Community, independent and experimental radio from Madrid, run as a non-profit association since 2018, for artists and projects working outside the mainstream: around 250 of them a year, live from its studio in the city and from satellites in Amsterdam and London.", since: "2018", plays: "Electronic, ambient, jazz, experimental and club, with interviews", lang: "Spanish, English", by: "Radio Relativa association, Madrid", support: "https://radiorelativa.eu/support" },
   };
@@ -6017,7 +5978,7 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
     tune(id);
   }
   /* (volnorm.py) an even volume: the browser's mixer with a slow gain and a limiter */
-  const NOCORS = ["nts1", "nts2", "rinse"]; // their streams can't be read by the mixer
+  const NOCORS = ["nts1", "nts2"]; // their streams can't be read by the mixer
   const VOL0 = { verslibre: 10, satellite: 9, lithium: 7, newtown: 8, batuta: 7, mutant: 4, ehfm: 4, retreat: 3, alhara: 3, raheem: 4, pass: 4, refuge: 4 }; // starting gains, dB (measured 30 Nov 2026)
   const VOL_TARGET = -13, VOL_MIN = -6, VOL_MAX = 12; // about where most stations already are
   let fx = null, fxDb = 0, fxHist = [], fxT0 = 0, plain = null;
@@ -6066,6 +6027,7 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
   function plainStop() { if (plain && plain.getAttribute("src")) { plain.pause(); plain.removeAttribute("src"); plain.load(); } }
   function tune(id) { // the station itself
     const st = byId[id];
+    if (sess && sess.st === id && sess.wait === null && !sess.tuned) { sess.t0 = Date.now(); sess.tuned = true; } // (faststart.py) the wait counts from here, after Sintonìa's sound
     plainStop();
     if (fx && NOCORS.includes(id)) { // the mixer is on and can't read this one: the plain player
       audio.pause(); audio.removeAttribute("src");

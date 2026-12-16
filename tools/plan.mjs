@@ -8,7 +8,7 @@ const NAME = {};
 for (const m of html.matchAll(/<li class="tile" data-id="([^"]+)"[\s\S]*?<span class="name">([^<]+)<\/span>/g)) NAME[m[1]] = m[2].replace(/&amp;/g, "&");
 
 const RADIOCULT = { wwfm: "worldwide-fm", noods: "noods-radio", bcr: "bcr", hanoi: "ha-noi-community-radio", rotation: "rotation-radio-befbc736", sonic: "sonicradio", rbl: "rblmedia-a4a44e62", rough: "rough-radio-9a2b1da0", verslibre: "vers-libre", parea: "parea-radio-b7474105" };
-const RADIOCO = { super45: "s421105570", tirkultura: "s216811754", relativa: "sd6131729c", buenavida: "s69b281ac0" };
+const RADIOCO = { super45: "s421105570", relativa: "sd6131729c", buenavida: "s69b281ac0" };
 const NOT_LIVE = /\((r|rerun|repeat|restream|replay)\)|\b(restream|rerun|repeat|replay|archive|archivi|rotazione|night music|all day|playlist|auto ?dj|best of|staff picks)\b/i;
 const GENERIC = /^(\w+day\s*-\s*show\s*\d+|default|music|playlist|morning|afternoon|evening|back in a bit|open|tba|tbc)$|^blocked\b/i; // "OPEN": a free slot in Newtown's calendar
 // blocks of the day rather than shows (as in weekly-schedule.mjs): "Jueves Mañana", "N o c h e s", "Morning_Mix"
@@ -63,19 +63,6 @@ for (const [id, sid] of Object.entries(RADIOCO)) jobs.push(getJSON(`https://publ
   // radio.co says nothing about live, except Radio Relativa, whose live shows carry the artist "Live Now"
   for (const e of j.data || []) add(id, (e.playlist && (e.playlist.title || e.playlist.name)) || "", Date.parse(e.start), Date.parse(e.end), id === "relativa" && /^live now$/i.test((e.playlist && e.playlist.artist) || ""));
 }).catch((e) => failed.push(id + " " + e.message)));
-jobs.push(getJSON("https://www.rinse.fm/api/query/v1/schedule").then((j) => {
-  // Rinse has several channels (Kool FM, Rinse France...): only Rinse UK, the one in the app
-  for (const e of j.episodes || []) {
-    const ch = (e.channel || [])[0] || {};
-    if (!/\/rinse_uk\//.test(ch.streamerMountPoint || "") && ch.slug !== "uk") continue;
-    // the day is in episodeDate (or the title, "Name - 04/12/2026 - 23:00"), the time of day in episodeTime, both London time
-    const tm = /(\d\d)\/(\d\d)\/(\d{4})\s*-\s*(\d\d):(\d\d)/.exec(e.title || ""), d = String(e.episodeDate || "").slice(0, 10).split("-"), h = /T(\d\d):(\d\d)/.exec(e.episodeTime || "");
-    const a = tm ? london(+tm[3], +tm[2], +tm[1], +tm[4], +tm[5]) : d.length === 3 && h ? london(+d[0], +d[1], +d[2], +h[1], +h[2]) : NaN;
-    const b = a + (+e.episodeLength || 0) * 60000;
-    const show = (e.parentShow || [])[0], t = (show && show.title) || e.displayTitle || String(e.title || "").replace(/\s*-\s*\d\d\/\d\d\/\d{4}.*$/, "");
-    add("rinse", t, a, b, !e.isRebroadcast);
-  }
-}).catch((e) => failed.push("rinse " + e.message)));
 // IDA (Tallinn): the schedule is inside its own page, as data; the end of a show is the start of the next
 jobs.push(fetch("https://idaidaida.net/schedule", { headers: { "user-agent": "Sintonia schedule (+https://sintonia.now)" } }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((h) => {
   const t = h.replace(/\\"/g, '"'), L = [], seen = new Set();
