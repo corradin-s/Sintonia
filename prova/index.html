@@ -1593,7 +1593,7 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
     <label class="search" for="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search a station, city or country" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search stations"><button type="button" id="q-x" aria-label="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
     <div class="chips" id="chips" role="group" aria-label="Show only">
       <div class="chip-kinds">
-        <button type="button" class="chip" data-f="live" aria-pressed="false">Live now</button>
+        <button type="button" class="chip" data-f="live" aria-pressed="false">On air</button>
         <button type="button" class="chip" data-f="most" aria-pressed="false">Most listened</button>
         <button type="button" class="chip" data-f="new" aria-pressed="false">Recently added</button>
       </div>
@@ -3665,7 +3665,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
           box.hidden = false; return;
         }
         const k0 = box.querySelector(".now-k");
-        k0.textContent = "Next live"; k0.classList.remove("live");
+        k0.textContent = "Next show"; // (onair.py) k0.classList.remove("live");
         if (nx.t) { const hs = document.createElement("span"); hs.className = "now-h"; hs.textContent = whenLive(nx.a); k0.appendChild(hs); }
         box.querySelector(".now-t").textContent = nx.t || cap1(whenLive(nx.a));
         const s0 = box.querySelector(".now-s");
@@ -3674,7 +3674,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
         return;
       }
       const k = box.querySelector(".now-k");
-      k.textContent = info.onAir ? "Live now" : "On now";
+      k.textContent = info.onAir ? "On air" : "On now"; // (onair.py)
       k.classList.toggle("live", !!info.onAir);
       if (info.rerun) { const rr = document.createElement("span"); rr.className = "rr"; rr.textContent = info.tag || "Rerun"; k.appendChild(rr); }
       const span = showSpan(info); // (localtimes.py) the listener's own time, like "live today" and Not to miss
@@ -3683,7 +3683,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       const parts = [];
       if (info.sub) parts.push(info.sub);
       if (isFinite(info.end)) parts.push("until " + hhmm(info.end));
-      if (nx) parts.push("live " + whenLive(nx.a)); // (liveplan.py)
+      if (nx) parts.push("next show " + whenLive(nx.a)); // (liveplan.py, onair.py)
       const s = box.querySelector(".now-s");
       s.textContent = parts.join(" · ");
       s.hidden = !parts.length;
@@ -3878,7 +3878,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     });
     $("sec-more").hidden = !shown.length;
     otherSep.hidden = most || fresh || !shown.some((st) => isOther(st.el) && !st.el.hidden); // (others.py)
-    $("more-h").textContent = searching ? "Found" : kind === "live" ? "Live now" : most ? "Most listened" : fresh ? "Recently added" : band !== "all" ? "Where it’s " + band : "All stations";
+    $("more-h").textContent = searching ? "Found" : kind === "live" ? "On air now" : most ? "Most listened" : fresh ? "Recently added" : band !== "all" ? "Where it’s " + band : "All stations";
     $("more-n").textContent = shown.length === 1 ? "1 station" : shown.length + " stations";
     $("chips").classList.toggle("off", searching);
     document.querySelectorAll("#chips .chip").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === kind || b.dataset.f === band ? "true" : "false"));
@@ -3893,7 +3893,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     empty.hidden = shown.length > 0 || (!searching && band === "all" && kind === "all");
     empty.textContent = searching ? "No station, city or country matches “" + $("q").value.trim() + "”."
       : most && !stations.some((st) => playedS(st.id) >= 60) ? "Listen for a while: the stations you listen to most line up here."
-      : kind === "live" && band === "all" ? "No one is on air live right now."
+      : kind === "live" && band === "all" ? "No one is on air right now."
       : fresh && band === "all" ? "No new stations in the last seven days." : "No stations here at this hour. Try another time of day.";
     fitNames();
   }
@@ -4775,7 +4775,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       ["Off air", I.until], // (estakada.py)
       ["Since", I.since], ["Plays", I.plays], ["How alternative", ALT[id] ? ALT_W[ALT[id] - 1] : ""], ["Languages", I.lang], ["Run by", I.by]].filter((f) => f[1]);
     const up = (SCHED[id] || []).filter((x) => x.live && x.b > Date.now()).slice(0, 5); // (liveplan.py)
-    if (up.length) facts.splice(1, 0, ["Next live", up.map((x) => (x.a <= Date.now() ? "Now" : cap1(whenLive(x.a))) + (x.t ? " · " + x.t : "")).join("\n")]);
+    if (up.length) facts.splice(1, 0, ["Next show", up.map((x) => (x.a <= Date.now() ? "Now" : cap1(whenLive(x.a))) + (x.t ? " · " + x.t : "")).join("\n")]);
     h += '<dl class="sh-facts">' + facts.map(([k, v]) => `<dt>${k}</dt><dd>${k === "How alternative" ? `<i class="alt-ic" data-alt="${ALT[id]}" aria-hidden="true"></i>` : ""}${esc(v)}</dd>`).join("") + "</dl>";
     h += '<div class="sh-links">' + `<a href="${esc(st.site)}" target="_blank" rel="noopener">Website and schedule <span>↗</span></a>` +
       // the station's own way to support it, where it has one: membership, donations, or its shop
@@ -5880,7 +5880,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title,
-        artist: AR ? st.name + " · from the archive" : info ? st.name + " · " + st.city : st.city + " · live",
+        artist: AR ? st.name + " · from the archive" : info ? st.name + " · " + st.city : st.city + " · on air",
         album: "Sintonia",
         artwork: [ // Sintonia's own icon: no cover pictures, from anyone
           { src: "icon-512.png?v=7", sizes: "512x512", type: "image/png" },
