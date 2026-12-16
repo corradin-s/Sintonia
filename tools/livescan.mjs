@@ -65,25 +65,26 @@ for (const ch of [1, 2]) {
   } catch (e) { say(`NTS${ch} failed ${e.message}`); }
 }
 
-// the stations' own schedule pages: every "live" with a little around it
-const PAGES = {
-  batuta: "https://radiobatuta.com.br/programacao", deepspace: "https://deepspaceradio.com/schedule", lake: "https://thelakeradio.com/schedule",
-  lithium: "https://lithium.fm/schedule", mutant: "https://www.mutantradio.net/schedule", newtown: "https://newtownradio.com/schedule",
-  nopal: "https://www.radionopal.com/schedule", refuge: "https://refugeworldwide.com/schedule", pinata: "https://www.pinataradio.com/programme",
-  satellite: "https://www.satelliteradio.online/schedule", super45: "https://www.super45.fm/schedule", tirkultura: "https://tirkultura.lv/",
-  relativa: "https://radiorelativa.eu/programacion", wwfm: "https://www.worldwidefm.net/schedule", noods: "https://www.noodsradio.com/schedule",
-  kiosk: "https://www.kioskradio.com/schedule", parea: "https://parearadio.com/", rough: "https://roughradio.live/schedule", rbl: "https://rbl.media/palinsesto",
-  bcr: "https://www.bangkokcommunityradio.com/schedule", hanoi: "https://www.hanoicommunityradio.com/schedule", sonic: "https://sonicradio.live/schedule",
-  rotation: "https://rotationradio.fm/schedule", verslibre: "https://verslib.re/", cashmere: "https://cashmereradio.com/schedule", ehfm: "https://www.ehfm.live/schedule",
-  raheem: "https://www.radioraheem.it/schedule", stegi: "https://stegi.radio/schedule", retreat: "https://www.retreatradio.net/schedule", pass: "https://panafricanspacestation.org.za/",
-  rmr: "https://rmrlive.com/scheduling/", alhara: "https://radioalhara.net/", nts: "https://www.nts.live/schedule", rinse: "https://www.rinse.fm/schedule", ida: "https://idaidaida.net/schedule",
-};
-for (const [id, url] of Object.entries(PAGES)) {
-  try {
-    const h = await get(url, true), t = h.replace(/\\u003c/g, "<").replace(/\\"/g, '"');
-    const hits = [...t.matchAll(/.{0,70}\blive\b.{0,70}/gi)].map((m) => cut(m[0], 140));
-    const uniq = [...new Set(hits)];
-    say(`PAGE ${id} ${url} bytes=${h.length} live=${hits.length}`);
-    uniq.slice(0, 8).forEach((x) => say(`   ${id}: ${x}`));
-  } catch (e) { say(`PAGE ${id} ${url} failed ${e.message}`); }
+// the stations' own sites: the home page, the schedule pages it links to, every "live" in their text, and what feeds their schedule
+const html = (await import("fs")).readFileSync("index.html", "utf8");
+const SITES = {};
+for (const m of html.matchAll(/<li class="tile" data-id="([^"]+)"[\s\S]*?<\/li>/g)) { const h = /data-site="([^"]+)"/.exec(m[0]) || /href="(https?:\/\/[^"]+)"/.exec(m[0]); if (h) SITES[m[1]] = h[1]; }
+const ONLY = process.env.SCAN ? process.env.SCAN.split(",") : null;
+const text = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, (x) => " " + x.replace(/<[^>]+>/g, " ") + " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/\\u0026/g, "&").replace(/\\"/g, '"').replace(/\s+/g, " ");
+for (const [id, site] of Object.entries(SITES)) {
+  if (ONLY && !ONLY.includes(id)) continue;
+  let home = "";
+  try { home = await get(site, true); } catch (e) { say(`SITE ${id} ${site} failed ${e.message}`); continue; }
+  const base = new URL(site);
+  const links = [...new Set([...home.matchAll(/href="([^"#]+)"/g)].map((m) => { try { return new URL(m[1].replace(/&amp;/g, "&"), base).href; } catch (e) { return ""; } })
+    .filter((u) => u && /sched|program|palinses|calend|guide|agenda|grille|week|timetable/i.test(u)))].slice(0, 4);
+  const feeds = [...new Set([...home.matchAll(/https?:\/\/[a-z0-9.-]*(radiocult|airtime\.pro|radio\.co|radioking|azuracast|asurahosting|my-control-panel|live365|mixcloud|teamup|google\.com\/calendar|calendar\.google|sanity|contentful|ctfassets|prismic|wp-json|airtable|notion)[^"' )<>]*/gi)].map((m) => m[0].slice(0, 90)))].slice(0, 8);
+  say(`SITE ${id} ${site} bytes=${home.length} schedule-links=${JSON.stringify(links)} feeds=${JSON.stringify(feeds)}`);
+  for (const u of [site, ...links]) {
+    let h = u === site ? home : "";
+    if (!h) { try { h = await get(u, true); } catch (e) { say(`   ${id} ${u} failed ${e.message}`); continue; } }
+    const t = text(h), hits = [...new Set([...t.matchAll(/.{0,80}\blive\b.{0,80}/gi)].map((m) => m[0]))];
+    say(`   ${id} ${u} live=${hits.length}`);
+    hits.slice(0, 10).forEach((x) => say(`      · ${x}`));
+  }
 }
