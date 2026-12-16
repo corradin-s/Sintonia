@@ -27,6 +27,9 @@ jobs:
       - run: node tools/plan.mjs
         env:
           DIAG: ${{ inputs.diag && '1' || '' }}
+      - name: How the stations mark live shows (only when started by hand with diag)
+        if: ${{ inputs.diag }}
+        run: node tools/livescan.mjs || true
       - name: Save and publish
         run: |
           [ -s changed.txt ] || { echo "no change"; exit 0; }
