@@ -35,7 +35,7 @@ jobs:
           [ -s changed.txt ] || { echo "no change"; exit 0; }
           git fetch -q origin main
           git reset -q origin/main
-          git add plan.json prova/plan.json
+          git add plan.json
           if git diff --cached --quiet; then echo "nothing to save"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

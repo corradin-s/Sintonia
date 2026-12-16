@@ -42,14 +42,12 @@ async function getJSON(url) {
 const day = new Date(); day.setUTCHours(0, 0, 0, 0);
 const from = day.getTime(), to = from + 3 * 864e5;
 const out = {}, failed = [];
-// (livemarks.py) each show keeps two answers to "live?": the new reading of the stations' own marks, saved in prova/plan.json
-// for the test copy, and the one the app had until now (lo), saved in plan.json, until the new one is approved
-const NEW_ONLY = new Set(["lithium", "verslibre", "newtown"]);
-function add(id, t, a, b, live, lo) {
+// (livemarks.py) "live" as each station marks it in its own schedule
+function add(id, t, a, b, live) {
   t = clean(t).replace(/\s+_\s+/g, " "); // "eseja _ w/ _ egija"
   if (!t || GENERIC.test(t) || BLOCKS.test(t) || !isFinite(a) || !isFinite(b) || b <= a || b < from || a > to) return;
   if (NAME[id] && t.toLowerCase() === NAME[id].toLowerCase()) return; // the station's own name is not a show
-  (out[id] = out[id] || []).push({ t, a, b, live: !!live && !NOT_LIVE.test(t), lo: (lo === undefined ? !!live : !!lo) && !NOT_LIVE.test(t) });
+  (out[id] = out[id] || []).push({ t, a, b, live: !!live && !NOT_LIVE.test(t) });
 }
 
 const jobs = [];
@@ -58,12 +56,12 @@ for (const [id, sid] of Object.entries(RADIOCULT)) jobs.push(getJSON(`https://ap
     const kind = e.media && e.media.type;
     if (kind === "playlist") continue; // the automatic playlist between shows
     // live: the station's own "live" type, or "live" in the show's title (Rough Radio types its L863 live streams as mixes)
-    add(id, e.title, Date.parse(e.startDateUtc || e.start), Date.parse(e.endDateUtc || e.end), kind === "live" || /\blive\b/i.test(e.title || ""), kind === "live");
+    add(id, e.title, Date.parse(e.startDateUtc || e.start), Date.parse(e.endDateUtc || e.end), kind === "live" || /\blive\b/i.test(e.title || ""));
   }
 }).catch((e) => failed.push(id + " " + e.message)));
 for (const [id, sid] of Object.entries(RADIOCO)) jobs.push(getJSON(`https://public.radio.co/stations/${sid}/embed/schedule`).then((j) => {
   // radio.co says nothing about live, except Radio Relativa, whose live shows carry the artist "Live Now"
-  for (const e of j.data || []) add(id, (e.playlist && (e.playlist.title || e.playlist.name)) || "", Date.parse(e.start), Date.parse(e.end), id === "relativa" && /^live now$/i.test((e.playlist && e.playlist.artist) || ""), true);
+  for (const e of j.data || []) add(id, (e.playlist && (e.playlist.title || e.playlist.name)) || "", Date.parse(e.start), Date.parse(e.end), id === "relativa" && /^live now$/i.test((e.playlist && e.playlist.artist) || ""));
 }).catch((e) => failed.push(id + " " + e.message)));
 jobs.push(getJSON("https://www.rinse.fm/api/query/v1/schedule").then((j) => {
   // Rinse has several channels (Kool FM, Rinse France...): only Rinse UK, the one in the app
@@ -159,6 +157,5 @@ function save(file, pick, skip) {
   console.log(file + " written");
   return true;
 }
-const c1 = save("plan.json", (x) => x.lo, NEW_ONLY), c2 = save("prova/plan.json", (x) => x.live, new Set());
-if (c1 || c2) fs.writeFileSync("changed.txt", "plan.json\n");
-if (DIAG) for (const id of Object.keys(out)) { const a = out[id].filter((x) => x.live).length, b = out[id].filter((x) => x.lo).length; console.log("LIVECOUNT", id, "new", a, "old", b, "of", out[id].length); }
+if (save("plan.json", (x) => x.live, new Set())) fs.writeFileSync("changed.txt", "plan.json\n");
+if (DIAG) for (const id of Object.keys(out)) console.log("LIVECOUNT", id, out[id].filter((x) => x.live).length, "of", out[id].length);

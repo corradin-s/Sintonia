@@ -3589,8 +3589,8 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     applyServerPlan(); // (serverplan.py) the schedules read on GitHub, over the bare opening hours
     const n0 = Date.now();
     if (n0 - serverAt > 30 * 60000 && n0 - serverTry > 5 * 60000) {
-      serverTry = n0; // (livemarks.py) the test copy reads the new reading of the stations' live marks
-      fetch("/prova/plan.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      serverTry = n0;
+      fetch("/plan.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then((j) => { serverPlan = (j && j.s) || {}; serverAt = Date.now(); applyServerPlan(); renderLive(); }).catch(() => {});
     }
     if (!jobs.length) return;
