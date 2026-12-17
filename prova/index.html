@@ -1579,7 +1579,7 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-chips button { flex: none; appearance: none; -webkit-appearance: none; font: 600 10.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
   background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; cursor: pointer; }
 .ax-chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.ax-stage { position: relative; height: calc(var(--axw) * 1.3 + 24px); margin: 6px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; --axw: 230px; --axd: 15px; }
+.ax-stage { position: relative; height: calc(var(--axw) * 1.12 + 8px); margin: 6px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; --axw: 230px; --axd: 15px; }
 .ax-scene { position: absolute; inset: 0; overflow: hidden; perspective: 1000px; perspective-origin: 50% 50%; }
 .ax-glow { position: absolute; left: 50%; bottom: 6px; width: calc(var(--axw) * 1.5); height: 46px; transform: translateX(-50%); border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in oklab, var(--glow, #000) 40%, rgba(0,0,0,.55)), transparent); filter: blur(6px); transition: background .4s; }
@@ -1611,11 +1611,11 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-cells { display: flex; height: 100%; width: max-content; padding: 0 calc(50% - var(--axstep) / 2); }
 .ax-cells i { flex: none; width: var(--axstep); height: 100%; scroll-snap-align: center; }
 .ax-msg { position: absolute; left: 0; right: 0; top: 45%; margin: 0; text-align: center; font: 600 10.5px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
-.ax-now { display: grid; gap: 8px; padding: 4px 0 24px; }
+.ax-now { display: grid; gap: 8px; padding: 2px 0 16px; }
 .ax-now[hidden] { display: none; }
 .ax-k { margin: 0; display: flex; justify-content: space-between; gap: 12px; font: 600 10.5px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .ax-k span:last-child { font-variant-numeric: tabular-nums; }
-.ax-t { margin: 0; font-family: var(--f-display); font-weight: 850; font-stretch: 62%; font-size: 30px; line-height: .92; text-transform: uppercase; overflow-wrap: anywhere; min-height: 1.84em; }
+.ax-t { margin: 0; font-family: var(--f-display); font-weight: 850; font-stretch: 62%; font-size: 28px; line-height: .92; text-transform: uppercase; overflow-wrap: anywhere; min-height: 1.84em; }
 .ax-acts { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
 .ax-play { appearance: none; -webkit-appearance: none; border: 0; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px 11px 15px; border-radius: 999px; cursor: pointer;
   background: var(--ink); color: var(--bg); font: 600 14px/1 var(--f-body); }
@@ -2016,7 +2016,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     <div class="ax-now" id="ax-now" hidden>
       <p class="ax-k"><span id="ax-st"></span><span id="ax-pos"></span></p>
       <h3 class="ax-t" id="ax-t"></h3>
-      <div class="ax-acts"><button class="ax-play" id="ax-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Play</span></button><span class="ax-d" id="ax-d"></span></div>
+      <div class="ax-acts"><button class="ax-play" id="ax-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Play</span></button></div>
     </div>
   </section>
 
@@ -5319,8 +5319,10 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     $("ax-now").hidden = !ax.list.length;
   }
   function axSize() {
-    const vw = window.innerWidth;
-    ax.w = Math.round(Math.min(vw * .58, 250)); ax.step = Math.round(Math.max(56, ax.w * .3));
+    // as big as the screen allows with the show's details and Play still above the player bar, no scrolling
+    const vw = window.innerWidth, s0 = $("ax-stage"), top = s0.getBoundingClientRect().top + window.scrollY;
+    const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - 158;
+    ax.w = Math.round(Math.max(150, Math.min(vw * .58, 250, top > 0 ? (avail - 8) / 1.12 : 250))); ax.step = Math.round(Math.max(56, ax.w * .3));
     const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .065) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
   }
   function axFit() { // a long title gets smaller until it fits on the sleeve; never cut
@@ -5347,8 +5349,9 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function axNow() { // the show in the middle, in plain words, with its Play button
     const c = ax.list[ax.cur < 0 ? 0 : ax.cur]; if (!c) return;
     const st = byId[c.id];
-    $("ax-st").textContent = st.name + " · " + c.date; $("ax-pos").textContent = (ax.list.indexOf(c) + 1) + " / " + ax.list.length;
-    $("ax-t").textContent = c.name; $("ax-d").textContent = c.dur ? Math.round(c.dur / 60) + " min" : "";
+    $("ax-st").textContent = st.name + " · " + c.date + (c.dur ? " · " + Math.round(c.dur / 60) + " min" : ""); $("ax-pos").textContent = (ax.list.indexOf(c) + 1) + " / " + ax.list.length;
+    const t = $("ax-t"); t.textContent = c.name; // up to two lines: a long title gets smaller, never cut
+    let px = 28; t.style.fontSize = px + "px"; while (px > 18 && t.scrollHeight > px * .92 * 2 + 3) { px -= 1; t.style.fontSize = px + "px"; }
     $("ax-glow").style.setProperty("--glow", st.c);
     axMark();
   }
@@ -5388,7 +5391,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     if (!c || mcFrame || arch || view !== "archive") return;
     mcLoadScript().then(() => { if (!mcFrame && view === "archive") mcMake(c.key); }).catch(() => {});
   }
-  function axShow() { axLoad(); if (ax.all) { axPlace(); axMark(); } setTimeout(axWarm, 800); }
+  function axShow() { axLoad(); if (ax.all) { const i = Math.round(axF()); axSize(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); axNow(); } setTimeout(axWarm, 800); }
   window.addEventListener("resize", () => { if (ax.els.length) { const i = Math.round(axF()); axSize(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); } });
   // The lock screen. An archive show plays in Mixcloud's player, so the phone would name its page ("Mixcloud") and nothing
   // else; a silent sound of Sintonia's own plays alongside, so the lock screen shows the show, its station, Sintonia's icon
