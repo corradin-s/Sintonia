@@ -1585,17 +1585,19 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-rec { position: absolute; left: calc(var(--axw) / -2); top: calc(var(--axw) / -2); width: var(--axw); height: var(--axw);
   transform-style: preserve-3d; will-change: transform; --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white); }
 .ax-f { position: absolute; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.ax-front, .ax-back { left: 0; top: 0; width: var(--axw); height: var(--axw); border-radius: 3px; }
+.ax-front, .ax-back, .ax-mid { left: 0; top: 0; width: var(--axw); height: var(--axw); border-radius: var(--axr, 18px); } /* rounded as the Home's cards */
 .ax-front { transform: translateZ(0); color: var(--t); padding: 12px 12px 11px; display: flex; flex-direction: column; overflow: hidden;
   background: radial-gradient(130% 75% at 50% 112%, color-mix(in oklab, var(--gg) 88%, transparent) 0%, color-mix(in oklab, var(--gg) 85%, transparent) 10%, color-mix(in oklab, var(--gg) 77%, transparent) 20%, color-mix(in oklab, var(--gg) 66%, transparent) 30%, color-mix(in oklab, var(--gg) 53%, transparent) 40%, color-mix(in oklab, var(--gg) 40%, transparent) 50%, color-mix(in oklab, var(--gg) 28%, transparent) 60%, color-mix(in oklab, var(--gg) 18%, transparent) 70%, color-mix(in oklab, var(--gg) 11%, transparent) 80%, color-mix(in oklab, var(--gg) 7%, transparent) 90%, transparent 100%), radial-gradient(90% 55% at 0% 0%, color-mix(in oklab, var(--gl) 45%, transparent) 0%, color-mix(in oklab, var(--gl) 44%, transparent) 10%, color-mix(in oklab, var(--gl) 40%, transparent) 20%, color-mix(in oklab, var(--gl) 34%, transparent) 30%, color-mix(in oklab, var(--gl) 27%, transparent) 40%, color-mix(in oklab, var(--gl) 20%, transparent) 50%, color-mix(in oklab, var(--gl) 14%, transparent) 60%, color-mix(in oklab, var(--gl) 9%, transparent) 70%, color-mix(in oklab, var(--gl) 6%, transparent) 80%, color-mix(in oklab, var(--gl) 3%, transparent) 90%, transparent 100%), linear-gradient(180deg, color-mix(in oklab, var(--ga), var(--gb) 0%) 0%, color-mix(in oklab, var(--ga), var(--gb) 4%) 12%, color-mix(in oklab, var(--ga), var(--gb) 16%) 25%, color-mix(in oklab, var(--ga), var(--gb) 32%) 38%, color-mix(in oklab, var(--ga), var(--gb) 50%) 50%, color-mix(in oklab, var(--ga), var(--gb) 68%) 62%, color-mix(in oklab, var(--ga), var(--gb) 84%) 75%, color-mix(in oklab, var(--ga), var(--gb) 96%) 88%, color-mix(in oklab, var(--ga), var(--gb) 100%) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), inset 0 22px 36px -30px rgba(255,255,255,.25); }
 .ax-front::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .ax-rec.side .ax-front::after { opacity: .3; }
 .ax-back { transform: translateZ(calc(var(--axd) * -1)) rotateY(180deg); background: color-mix(in oklab, var(--gb, var(--c)) 60%, black); }
-.ax-side { left: calc((var(--axw) - var(--axd)) / 2); top: 0; width: var(--axd); height: var(--axw); }
+.ax-side { left: calc((var(--axw) - var(--axd)) / 2); top: var(--axr, 18px); width: var(--axd); height: calc(var(--axw) - 2 * var(--axr, 18px)); }
+/* the rounded corners of the thickness: the sleeve's shape repeated between front and back */
+.ax-mid { transform: translateZ(calc(var(--axd) * var(--k) / -4)); background: linear-gradient(color-mix(in oklab, var(--ga, var(--c)) 72%, black), color-mix(in oklab, var(--gb, var(--c)) 62%, black)); }
 /* the edges, a shade darker than the sleeve: the record's thickness */
 .ax-right { transform: translateZ(calc(var(--axd) / -2)) rotateY(90deg) translateZ(calc(var(--axw) / 2)); background: linear-gradient(color-mix(in oklab, var(--ga, var(--c)) 72%, black), color-mix(in oklab, var(--gb, var(--c)) 62%, black)); }
 .ax-left { transform: translateZ(calc(var(--axd) / -2)) rotateY(-90deg) translateZ(calc(var(--axw) / 2)); background: linear-gradient(color-mix(in oklab, var(--ga, var(--c)) 72%, black), color-mix(in oklab, var(--gb, var(--c)) 62%, black)); }
-.ax-cap { left: 0; top: calc((var(--axw) - var(--axd)) / 2); width: var(--axw); height: var(--axd); }
+.ax-cap { left: var(--axr, 18px); top: calc((var(--axw) - var(--axd)) / 2); width: calc(var(--axw) - 2 * var(--axr, 18px)); height: var(--axd); }
 .ax-top { transform: translateZ(calc(var(--axd) / -2)) rotateX(90deg) translateZ(calc(var(--axw) / 2)); background: color-mix(in oklab, var(--ga, var(--c)) 82%, white); }
 .ax-bottom { transform: translateZ(calc(var(--axd) / -2)) rotateX(-90deg) translateZ(calc(var(--axw) / 2)); background: color-mix(in oklab, var(--gb, var(--c)) 40%, black); }
 .ax-lab { display: flex; justify-content: space-between; gap: 8px; font: 600 9px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
@@ -5239,7 +5241,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       d.className = "ax-rec"; d.dataset.id = c.id; d.dataset.i = i; d.style.setProperty("--c", st.c); d.style.setProperty("--t", st.t);
       d.innerHTML =
         `<div class="ax-f ax-front"><div class="ax-lab"><span>${esc(AX_SHORT[c.id] || st.name)}</span><span>${esc(c.date.replace(/ \d{4}$/, ""))}</span></div><b class="ax-ti"><span>${esc(c.name)}</span></b></div>` +
-        `<div class="ax-f ax-back"></div><div class="ax-f ax-side ax-right"></div><div class="ax-f ax-side ax-left"></div><div class="ax-f ax-cap ax-top"></div><div class="ax-f ax-cap ax-bottom"></div>`;
+        `<div class="ax-f ax-back"></div><div class="ax-f ax-mid" style="--k:1"></div><div class="ax-f ax-mid" style="--k:2"></div><div class="ax-f ax-mid" style="--k:3"></div><div class="ax-f ax-side ax-right"></div><div class="ax-f ax-side ax-left"></div><div class="ax-f ax-cap ax-top"></div><div class="ax-f ax-cap ax-bottom"></div>`;
       d.style.visibility = "hidden";
       row.appendChild(d); return d;
     });
@@ -5253,7 +5255,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
   function axSize() {
     const vw = window.innerWidth;
     ax.w = Math.round(Math.min(vw * .58, 250)); ax.step = Math.round(Math.max(56, ax.w * .3));
-    const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .065) + "px"); s.style.setProperty("--axstep", ax.step + "px");
+    const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .065) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
   }
   function axFit() { // a long title gets smaller until it fits on the sleeve; never cut
     ax.els.forEach((d) => { const b = d.querySelector(".ax-ti"), sp = b.firstChild; let px = Math.round(ax.w * .14); b.style.fontSize = px + "px";
