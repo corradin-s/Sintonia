@@ -5339,6 +5339,10 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const wide = window.matchMedia("(min-width: 900px)").matches, cap = wide ? Math.min(s0.clientWidth * .55, s0.clientWidth / 2 / .98, 520) : Math.min(vw * .66, 300); // on a computer the record on the left stays whole
     const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - (wide ? 16 : 76);
     ax.w = Math.round(Math.max(150, Math.min(cap, top > 0 ? (avail - 8) / 1.12 : cap))); ax.step = Math.round(Math.max(56, ax.w * .3));
+    if (wide) { // how many records fit whole on the right, in this window
+      const sr = s0.getBoundingClientRect(), room = window.innerWidth - (sr.left + sr.width / 2) - 14;
+      ax.nL = 1; ax.nR = Math.max(1, Math.min(6, Math.floor((room - ax.w * .74 - ax.w * .5 * Math.cos(64 * Math.PI / 180) - ax.w * .06) / (ax.w * .2)) + 1));
+    } else { ax.nL = 4; ax.nR = 4; }
     const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .05) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
   }
   function axFit() { // a long title gets smaller until it fits on the sleeve; never cut
@@ -5350,15 +5354,17 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function axPlace() {
     if (!ax.els.length) return;
     const f = axF(), W = ax.w, OFF = W * .74, SIDE = W * .2, DEPTH = W * .55;
-    // on a computer: one whole record on each side; the others wait right behind it, out of sight, and come out from there
-    const wideR = window.matchMedia("(min-width: 900px)").matches, SIDEk = wideR ? 0 : SIDE, BACK = wideR ? 40 : 2;
-    const lo = Math.max(0, Math.floor(f) - (wideR ? 2 : 4)), hi = Math.min(ax.list.length - 1, Math.ceil(f) + (wideR ? 2 : 4));
+    // on a computer: one whole record on the left, beside the details; on the right as many as fit whole in the window;
+    // the others wait right behind the last one, out of sight, and come out from there
+    const nL = ax.nL || 4, nR = ax.nR || 4;
+    const lo = Math.max(0, Math.floor(f) - nL - 1), hi = Math.min(ax.list.length - 1, Math.ceil(f) + nR + 1);
     ax.els.forEach((d, i) => {
       const show = i >= lo && i <= hi;
       if (show !== ax.vis[i]) { ax.vis[i] = show; d.style.visibility = show ? "" : "hidden"; }
       if (!show) return;
       const k = i - f, a = Math.min(1, Math.abs(k)), sg = k < 0 ? -1 : 1;
-      const x = sg * (a * OFF + Math.max(0, Math.abs(k) - 1) * SIDEk), z = -a * DEPTH - Math.max(0, Math.abs(k) - 1) * BACK, ry = -sg * a * 64;
+      const extra = Math.max(0, Math.abs(k) - 1), lim = (k < 0 ? nL : nR) - 1, shown = Math.min(extra, lim), hid = extra - shown;
+      const x = sg * (a * OFF + shown * SIDE), z = -a * DEPTH - shown * 2 - hid * 40, ry = -sg * a * 64;
       d.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
       const side = Math.abs(k) > .5; if (side !== d.classList.contains("side")) d.classList.toggle("side", side);
     });
