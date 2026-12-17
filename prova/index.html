@@ -511,6 +511,7 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 [data-id="lithium"]  { --c:#FFFFFF; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:85%; --oy:-15%; --gap:12px; --dot:#FF0000; }
 [data-id="mutant"]   { --c:#FFE136; --t:#0F0F10; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:25%; --oy:115%; --gap:13px; --dot:#FFE136; }
 [data-id="estakada"] { --c:#DCF716; --t:#1F1F1F; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.14); --ox:82%; --oy:-18%; --gap:11px; --dot:#DCF716; }
+[data-id="lahmacun"] { --c:#D09CF8; --t:#0C0C0C; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.14); --ox:20%; --oy:-15%; --gap:12px; --dot:#D09CF8; }
 [data-id="rmr"]      { --c:#8DFD01; --t:#0B1004; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:75%; --oy:-10%; --gap:12px; --dot:#8DFD01; }
 [data-id="parea"]    { --c:#E3E3E3; --t:#5B62FB; --ring:rgba(0,0,0,.12); --pill:rgba(91,98,251,.16); --ox:20%; --oy:110%; --gap:12px; --dot:#5B62FB; }
 [data-id="satellite"]{ --c:#FE0000; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:92%; --oy:88%; --gap:14px; --dot:#FE0000; }
@@ -1549,6 +1550,7 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
 [data-id="lithium"] { --ga: #FFFFFF; --gb: #FFD3CB; --gg: #FFE1DC; }
 [data-id="mutant"] { --ga: #FFE136; --gb: #FFAE1A; --gg: #FFC97D; }
 [data-id="estakada"] { --ga: #DCF716; --gb: #79D455; --gg: #A6E391; }
+[data-id="lahmacun"] { --ga: #D09CF8; --gb: #A98CF7; --gg: #C3B2FC; }
 [data-id="rmr"] { --ga: #8DFD01; --gb: #26C04C; --gg: #80D689; }
 [data-id="parea"] { --ga: #E3E3E3; --gb: #E0E0E6; --gg: #EAEAEE; }
 [data-id="newtown"] { --ga: #ED91AF; --gb: #C26BC6; --gg: #D79BD9; }
@@ -1775,6 +1777,13 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Kiosk Radio</span><span class="meta"><span>P7 · Brussels</span><span class="clock"></span></span></span>
       </button>
       <button class="sched" type="button" data-site="https://www.kioskradio.com/schedule">Info</button>
+    </li>
+    <li class="tile" data-id="lahmacun" data-added="2026-12-21" data-country="Hungary" data-code="BUD" data-lat="47.498" data-lon="19.040" data-region="Europe" data-city="Budapest" data-tz="Europe/Budapest" data-src="https://streaming.lahmacun.hu/listen/lahmacun_radio/radio.mp3">
+      <button class="tune" type="button" aria-label="Listen to Lahmacun Radio">
+        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
+        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Lahmacun Radio</span><span class="meta"><span>P1 · Budapest</span><span class="clock"></span></span></span>
+      </button>
+      <button class="sched" type="button" data-site="https://lahmacun.hu/">Info</button>
     </li>
     <li class="tile" data-id="lithium" data-added="2026-10-22" data-country="France" data-code="PAR" data-lat="48.857" data-lon="2.401" data-region="Europe" data-city="Paris" data-tz="Europe/Paris" data-src="https://a13.my-control-panel.com/listen/lithium_radio/radio.mp3">
       <button class="tune" type="button" aria-label="Listen to Lithium">
@@ -3536,6 +3545,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     { url: "https://api.radiocult.fm/api/station/rblmedia-a4a44e62/schedule/live", parse: (j) => ({ rbl: fromRadioCult(j) }) },
     { url: "https://api.radiocult.fm/api/station/rough-radio-9a2b1da0/schedule/live", parse: (j) => ({ rough: fromRadioCult(j) }) },
     { url: "https://a9.asurahosting.com/api/nowplaying/satellite_radio", parse: (j) => ({ satellite: fromAzuraTracks(j, "satellite radio") }) },
+    { url: "https://streaming.lahmacun.hu/api/nowplaying/1", parse: (j) => ({ lahmacun: fromAzuraTracks(j, "lahmacun radio") }) }, // (lahmacun.py)
     { url: "https://stg3.rmrlive.com/api/radio/nowplaying/rmr-radio", parse: (j) => ({ rmr: fromRmr(j) }) }, // (rmrinfo.py)
     ...(Date.now() < Date.parse("2026-12-07T04:00:00Z") ? [{ url: "https://ch2.radioalhara.net/api/ra2/now-playing", parse: fromRa2 }] : []), // (bbimf.py)
     { url: "https://public.radio.co/stations/sd6131729c/status", parse: (j) => ({ relativa: fromRelativa(j) }) },
@@ -3599,6 +3609,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   const HOURS = {
     pinata: { tz: "Europe/Paris", t: "Live from the bar", w: [[1, "16:00", "23:00"], [2, "16:00", "23:00"], [3, "16:00", "23:00"], [4, "16:00", "01:00"], [5, "16:00", "01:00"], [6, "16:00", "01:00"]] },
     verslibre: { tz: "Europe/Oslo", t: "", w: [0, 1, 2, 3, 4, 5, 6].map((d) => [d, "10:00", "23:00"]) },
+    lahmacun: { tz: "Europe/Budapest", t: "", w: [0, 1, 2, 3, 4, 5, 6].map((d) => [d, "14:00", "23:00"]) }, // (lahmacun.py) live every day 14–23, as the station told us
   };
   function tzAhead(ms, tz) { // how far the zone's clock is ahead of UTC at that moment, in ms
     try {
@@ -4137,6 +4148,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     hanoi: { desc: "Community radio from Hanoi, giving space to the city’s DJs, musicians and creative scene.", plays: "Electronic, experimental, Vietnamese sounds", lang: "Vietnamese, English", by: "Hà Nội Community Radio" },
     parea: { desc: "An independent, community-oriented radio and studio in Athens, rooted in the idea of parea: a circle of friends gathered around sound. A shared space for listening, exchange and documentation, built on presence rather than performance.", plays: "Techno, UK garage, jungle, house, ambient, hip-hop and experimental, plus talk", lang: "Greek, English", by: "A parea of friends, Athens", support: "https://www.buymeacoffee.com/parearadio" },
     rmr: { desc: "Radio Magnetic Resonance: Bologna’s independent web radio, broadcasting from a painting studio in Bolognina. It moves between frequencies rather than genres, follows the rhythm of the day, and works with artists, not only selectors. No fixed format, only a shared direction.", since: "2026", plays: "Electronic, ambient, dub, techno and jazz", lang: "Italian, English", by: "Donato, Carlo and Alessandro, as an association, Bologna" },
+    lahmacun: { desc: "Lahmacun is an online music-and-beyond radio based in Budapest, founded in 2018, that connects and reflects the diverse subcultures and independent music communities of the Hungarian capital. By bringing together a wide range of local scenes, artists and cultural initiatives, it provides a platform for voices, sounds and perspectives that often lack visibility or access to traditional media spaces.", plays: "Budapest's independent scenes: electronic, club and experimental music, rock, plus talk", lang: "Hungarian, English", since: "2018", by: "A community of show hosts and volunteers", support: "https://lahmacun.hu/donate/" },
     estakada: { desc: "An independent online community radio from Vilnius, launched in June 2025 by a small group of enthusiasts. More than 60 show makers, first-timers and experienced voices together, amplifying the city's underground: DJ mixes, live jams, radio drama, interviews and everything in between.", plays: "Weird, alternative and electronic music, ambient and downtempo, plus talk", lang: "Lithuanian, English", since: "June 2025", by: "VšĮ Kitas dažnis, a non-profit, and its volunteers", until: "From 11 January 2027, for an indefinite hiatus. Their archive stays online.", support: "https://e99.live/donate" },
     mutant: { desc: "Community radio from Tbilisi, on air since 2019 from a fully equipped studio caravan inside a former power station by the river, which is also a bar and a venue for events, exhibitions and workshops. More than 90 residents and 50 guests a week, with a small studio in Berlin since 2025.", since: "2019", plays: "Experimental, electronic and techno, dub, new wave and post-punk, folk: mixes, live sets and talks", lang: "Georgian, English", by: "Tata Janashia and Nina Botchorishvili" },
     lithium: { desc: "A radio and café/bar in Paris’s 20th arrondissement, broadcasting DJ sets and shows from its own room.", plays: "Electronic, club, bass and more", lang: "French, English", by: "Lithium, Paris" },
@@ -7015,7 +7027,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!fp.hidden) renderFP(); });
   lookTick(); lookOnPlayer();
 
-  var ALT = { estakada: 3, rmr: 2, parea: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
+  var ALT = { lahmacun: 2, estakada: 3, rmr: 2, parea: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
   tiles.forEach((el) => { const n = ALT[el.dataset.id]; if (n) el.dataset.alt = n; });
   /* ---------- the turning "a" ----------
      Once when the app opens, and each time a different station comes on. */
