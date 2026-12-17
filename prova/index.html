@@ -1529,6 +1529,51 @@ html[data-look="v"] .tile:not(.on) .newtag.wk { background: none; color: var(--h
 /* the wordmark at the top waits under the layer for its double to land on it */
 html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s linear 5.5s forwards; }
 @keyframes in-show { to { visibility: visible; } }
+/* ---------- (duo.py, 17 December) each station: its own colour and one close to it, in one soft gradient ---------- */
+.tile[data-id="bcr"], .mini[data-id="bcr"] { --ga: #3F4697; --gb: #8E84DD; }
+.tile[data-id="cashmere"], .mini[data-id="cashmere"] { --ga: #DCC8D7; --gb: #F0CDB4; }
+.tile[data-id="deepspace"], .mini[data-id="deepspace"] { --ga: #65EFFF; --gb: #4F7CFF; }
+.tile[data-id="hanoi"], .mini[data-id="hanoi"] { --ga: #000C05; --gb: #2C3B10; }
+.tile[data-id="ida"], .mini[data-id="ida"] { --ga: #1D211F; --gb: #4D6852; }
+.tile[data-id="kiosk"], .mini[data-id="kiosk"] { --ga: #161616; --gb: #3D3630; }
+.tile[data-id="lithium"], .mini[data-id="lithium"] { --ga: #FFFFFF; --gb: #FFD3CB; }
+.tile[data-id="mutant"], .mini[data-id="mutant"] { --ga: #FFE136; --gb: #FFAE1A; }
+.tile[data-id="estakada"], .mini[data-id="estakada"] { --ga: #DCF716; --gb: #79D455; }
+.tile[data-id="rmr"], .mini[data-id="rmr"] { --ga: #8DFD01; --gb: #26C04C; }
+.tile[data-id="parea"], .mini[data-id="parea"] { --ga: #E3E3E3; --gb: #C4C8FA; }
+.tile[data-id="newtown"], .mini[data-id="newtown"] { --ga: #ED91AF; --gb: #C26BC6; }
+.tile[data-id="noods"], .mini[data-id="noods"] { --ga: #FFFFFF; --gb: #D8E8F4; }
+.tile[data-id="nts1"], .mini[data-id="nts1"] { --ga: #000000; --gb: #23283D; }
+.tile[data-id="nts2"], .mini[data-id="nts2"] { --ga: #FFFFFF; --gb: #E4DFF0; }
+.tile[data-id="pass"], .mini[data-id="pass"] { --ga: #990000; --gb: #D8462A; }
+.tile[data-id="pinata"], .mini[data-id="pinata"] { --ga: #000000; --gb: #3D0D2D; }
+.tile[data-id="alhara"], .mini[data-id="alhara"] { --ga: #000000; --gb: #2F2B1E; }
+.tile[data-id="rbl"], .mini[data-id="rbl"] { --ga: #FFA10B; --gb: #FF6440; }
+.tile[data-id="rough"], .mini[data-id="rough"] { --ga: #C4F042; --gb: #86C936; }
+.tile[data-id="nopal"], .mini[data-id="nopal"] { --ga: #000000; --gb: #1C2C0D; }
+.tile[data-id="raheem"], .mini[data-id="raheem"] { --ga: #FFFFFF; --gb: #E3E8F6; }
+.tile[data-id="relativa"], .mini[data-id="relativa"] { --ga: #038E43; --gb: #0A5E54; }
+.tile[data-id="verslibre"], .mini[data-id="verslibre"] { --ga: #C41E3A; --gb: #7D1D4B; }
+.tile[data-id="ehfm"], .mini[data-id="ehfm"] { --ga: #00B398; --gb: #0A6E8E; }
+.tile[data-id="retreat"], .mini[data-id="retreat"] { --ga: #40167A; --gb: #6C3FD4; }
+.tile[data-id="rotation"], .mini[data-id="rotation"] { --ga: #F48434; --gb: #E5503A; }
+.tile[data-id="satellite"], .mini[data-id="satellite"] { --ga: #FE0000; --gb: #C2004C; }
+.tile[data-id="sonic"], .mini[data-id="sonic"] { --ga: #0B0810; --gb: #3B1A12; }
+.tile[data-id="stegi"], .mini[data-id="stegi"] { --ga: #6E32FB; --gb: #382AB8; }
+.tile[data-id="super45"], .mini[data-id="super45"] { --ga: #15202B; --gb: #123F68; }
+.tile[data-id="lake"], .mini[data-id="lake"] { --ga: #FFCB00; --gb: #FF9C1C; }
+.tile[data-id="wwfm"], .mini[data-id="wwfm"] { --ga: #000000; --gb: #0F302E; }
+html[data-look] .tile, html[data-look] .mini {
+  background: radial-gradient(130% 95% at 12% 6%, color-mix(in oklab, var(--ga, var(--c)) 82%, white) 0%, transparent 58%),
+    linear-gradient(160deg, var(--ga, var(--c)) 18%, var(--gb, var(--c)) 100%) !important;
+  color: var(--t) !important; }
+html[data-look] .tile:not(.on), html[data-look] .mini:not(.on) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -18px 30px -18px rgba(0,0,0,.35), 0 16px 34px -22px rgba(0,0,0,.9) !important; }
+html[data-look] .tile *, html[data-look] .mini * { color: var(--t) !important; }
+html[data-look] .tile:not(.on)::before { display: none; } /* the waves only while it plays */
+html[data-look] .tile .newtag:not(.wk), html[data-look] .mini .newtag:not(.wk) { background: var(--t) !important; color: var(--ga, var(--c)) !important; }
+.sched { border: 0; }
+html[data-look] .tile .sched { background: color-mix(in oklab, var(--t) 16%, transparent) !important; }
 </style>
 </head>
 <body data-state="idle">
