@@ -1633,7 +1633,6 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
   #view-archive > .ax-now .ax-k { flex: none; width: 100%; }
   #view-archive > .ax-stage { grid-column: 2; grid-row: 3; margin-left: 0; }
   .ax-scene { overflow: visible; clip-path: inset(0 -100vw 0 0); } /* the row runs on to the window's right edge, never over the details */
-  .ax-stage::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 64px; pointer-events: none; background: linear-gradient(90deg, var(--bg) 10%, transparent); } /* the records behind fade out on the left instead of a hard cut */
   .ax-play { padding: 13px 22px 13px 18px; font-size: 15px; }
 }
 /* ---------- (align.py) the other pages as the Home: each station in its colour and its companion, the same soft light from below ---------- */
@@ -5337,7 +5336,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     // as big as the screen allows with the show's details and Play still above the player bar, no scrolling
     const vw = window.innerWidth, s0 = $("ax-stage"), top = s0.getBoundingClientRect().top + window.scrollY;
     // on a computer (a wide window) the records get much bigger, the show's details go in one row with Play beside them
-    const wide = window.matchMedia("(min-width: 900px)").matches, cap = wide ? Math.min(s0.clientWidth * .55, 520) : Math.min(vw * .66, 300);
+    const wide = window.matchMedia("(min-width: 900px)").matches, cap = wide ? Math.min(s0.clientWidth * .55, s0.clientWidth / 2 / .98, 520) : Math.min(vw * .66, 300); // on a computer the record on the left stays whole
     const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - (wide ? 16 : 76);
     ax.w = Math.round(Math.max(150, Math.min(cap, top > 0 ? (avail - 8) / 1.12 : cap))); ax.step = Math.round(Math.max(56, ax.w * .3));
     const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .05) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
@@ -5351,8 +5350,8 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function axPlace() {
     if (!ax.els.length) return;
     const f = axF(), W = ax.w, OFF = W * .74, SIDE = W * .2, DEPTH = W * .55;
-    const R = window.matchMedia("(min-width: 900px)").matches ? 6 : 4; // only the records that can be on screen
-    const lo = Math.max(0, Math.floor(f) - R), hi = Math.min(ax.list.length - 1, Math.ceil(f) + R);
+    const wideR = window.matchMedia("(min-width: 900px)").matches; // only the records that can be on screen; on a computer one on the left, beside the details
+    const lo = Math.max(0, Math.floor(f) - (wideR ? 1 : 4)), hi = Math.min(ax.list.length - 1, Math.ceil(f) + (wideR ? 6 : 4));
     ax.els.forEach((d, i) => {
       const show = i >= lo && i <= hi;
       if (show !== ax.vis[i]) { ax.vis[i] = show; d.style.visibility = show ? "" : "hidden"; }
