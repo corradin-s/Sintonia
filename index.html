@@ -1594,7 +1594,7 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
   background: radial-gradient(closest-side, color-mix(in oklab, var(--glow, #000) 40%, rgba(0,0,0,.55)), transparent); filter: blur(6px); transition: background .4s; }
 .ax-row { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; } /* straight on: the middle record's face sits at depth 0, so its writing stays sharp */
 .ax-rec { position: absolute; left: calc(var(--axw) / -2); top: calc(var(--axw) / -2); width: var(--axw); height: var(--axw);
-  transform-style: preserve-3d; will-change: transform; --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white);  --edge-a: color-mix(in oklab, var(--ga, var(--c)) 80%, black); --edge-b: color-mix(in oklab, var(--gb, var(--c)) 80%, black); --edge: linear-gradient(var(--edge-a), var(--edge-b)); }
+  transform-style: preserve-3d; --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white);  --edge-a: color-mix(in oklab, var(--ga, var(--c)) 80%, black); --edge-b: color-mix(in oklab, var(--gb, var(--c)) 80%, black); --edge: linear-gradient(var(--edge-a), var(--edge-b)); }
 .ax-f { position: absolute; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .ax-front, .ax-back, .ax-mid { left: 0; top: 0; width: var(--axw); height: var(--axw); border-radius: var(--axr, 18px); } /* rounded as the Home's cards */
 .ax-front { transform: translateZ(0); color: var(--t); padding: calc(var(--axr, 18px) * .7 + 5px) calc(var(--axr, 18px) * .75 + 5px) calc(var(--axr, 18px) * .65 + 4px); /* clear of the rounded corners, on every screen */ display: flex; flex-direction: column; overflow: hidden;
@@ -5264,27 +5264,25 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     ax.filter = b.dataset.ax; $("ax-chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     axBuild();
   });
-  function axBuild() {
+  const axLayersFor = (w) => Math.max(3, Math.min(9, Math.round(Math.round(w * .05) / 1.7))); // slices in the thickness
+  function axBuild() { // (axlazy.py) the list only; the records themselves are made as they come near the middle
     ax.list = ax.filter === "all" ? ax.all.slice() : ax.all.filter((c) => c.id === ax.filter);
-    ax.els.forEach((e) => e.remove());
-    const row = $("ax-row");
-    axSize(); ax.layers = Math.max(4, Math.min(16, Math.round(Math.round(ax.w * .05) / 1.4))); // slices about 1.4 px apart
-    const mids = Array.from({ length: ax.layers }, (_, j) => `<div class="ax-f ax-mid" style="--k:${((j + 1) / (ax.layers + 1)).toFixed(3)}"></div>`).join("");
-    ax.els = ax.list.map((c, i) => {
-      const st = byId[c.id], d = document.createElement("div");
-      d.className = "ax-rec"; d.dataset.id = c.id; d.dataset.i = i; d.style.setProperty("--c", st.c); d.style.setProperty("--t", st.t);
-      d.innerHTML =
-        `<div class="ax-f ax-front"><div class="ax-lab"><span>${esc(AX_SHORT[c.id] || st.name)}</span><span>${esc(c.date.replace(/ \d{4}$/, ""))}</span></div><b class="ax-ti"><span>${esc(c.name)}</span></b></div>` +
-        `<div class="ax-f ax-back"></div>${mids}<div class="ax-f ax-side ax-right"></div><div class="ax-f ax-side ax-left"></div><div class="ax-f ax-cap ax-top"></div><div class="ax-f ax-cap ax-bottom"></div>`;
-      d.style.visibility = "hidden";
-      row.appendChild(d); return d;
-    });
-    ax.vis = ax.list.map(() => false); ax.cur = -1;
+    ax.els.forEach((e) => e && e.remove());
+    axSize(); ax.layers = axLayersFor(ax.w);
+    ax.mids = Array.from({ length: ax.layers }, (_, j) => `<div class="ax-f ax-mid" style="--k:${((j + 1) / (ax.layers + 1)).toFixed(3)}"></div>`).join("");
+    ax.els = ax.list.map(() => null); ax.cur = -1;
     $("ax-cells").innerHTML = "<i></i>".repeat(ax.list.length);
-    axSize(); axFit();
     axRail.scrollLeft = 0;
     axPlace(); axNow();
     $("ax-now").hidden = !ax.list.length;
+  }
+  function axMake(i) {
+    const c = ax.list[i], st = byId[c.id], d = document.createElement("div");
+    d.className = "ax-rec"; d.dataset.id = c.id; d.dataset.i = i; d.style.setProperty("--c", st.c); d.style.setProperty("--t", st.t);
+    d.innerHTML =
+      `<div class="ax-f ax-front"><div class="ax-lab"><span>${esc(AX_SHORT[c.id] || st.name)}</span><span>${esc(c.date.replace(/ \d{4}$/, ""))}</span></div><b class="ax-ti"><span>${esc(c.name)}</span></b></div>` +
+      `<div class="ax-f ax-back"></div>${ax.mids}<div class="ax-f ax-side ax-right"></div><div class="ax-f ax-side ax-left"></div><div class="ax-f ax-cap ax-top"></div><div class="ax-f ax-cap ax-bottom"></div>`;
+    $("ax-row").appendChild(d); axFitOne(d); return d;
   }
   function axSize() {
     // as big as the screen allows with the show's details and Play still above the player bar, no scrolling
@@ -5300,29 +5298,29 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     } else { ax.nL = 4; ax.nR = 4; }
     const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .05) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
   }
-  function axFit() { // a long title gets smaller until it fits on the sleeve; never cut
-    ax.els.forEach((d) => { const b = d.querySelector(".ax-ti"), sp = b.firstChild; let px = Math.round(ax.w * .14); b.style.fontSize = px + "px";
-      while (px > 13 && (sp.offsetHeight > b.clientHeight - 6 || sp.scrollWidth > b.clientWidth)) { px -= 1; b.style.fontSize = px + "px"; } });
+  function axFitOne(d) { // a long title gets smaller until it fits on the sleeve; never cut
+    const b = d.querySelector(".ax-ti"), sp = b.firstChild; let px = Math.round(ax.w * .14); b.style.fontSize = px + "px";
+    while (px > 13 && (sp.offsetHeight > b.clientHeight - 6 || sp.scrollWidth > b.clientWidth)) { px -= 1; b.style.fontSize = px + "px"; }
   }
+  function axFit() { ax.els.forEach((d) => { if (d) axFitOne(d); }); }
   const axF = () => Math.max(0, Math.min(ax.list.length - 1, axRail.scrollLeft / ax.step));
   // each record's place: the middle one faces you; the others turn towards it, close together, their edges showing
   function axPlace() {
-    if (!ax.els.length) return;
+    if (!ax.list.length) return;
     const f = axF(), W = ax.w, OFF = W * .74, SIDE = W * .2, DEPTH = W * .55;
     // on a computer: one whole record on the left, beside the details; on the right as many as fit whole in the window;
     // the others wait right behind the last one, out of sight, and come out from there
     const nL = ax.nL || 4, nR = ax.nR || 4;
     const lo = Math.max(0, Math.floor(f) - nL - 1), hi = Math.min(ax.list.length - 1, Math.ceil(f) + nR + 1);
-    ax.els.forEach((d, i) => {
-      const show = i >= lo && i <= hi;
-      if (show !== ax.vis[i]) { ax.vis[i] = show; d.style.visibility = show ? "" : "hidden"; }
-      if (!show) return;
+    ax.els.forEach((d, i) => { if (d && (i < lo || i > hi)) { d.remove(); ax.els[i] = null; } }); // gone from view: gone from the page
+    for (let i = lo; i <= hi; i++) {
+      const d = ax.els[i] || (ax.els[i] = axMake(i));
       const k = i - f, a = Math.min(1, Math.abs(k)), sg = k < 0 ? -1 : 1;
       const extra = Math.max(0, Math.abs(k) - 1), lim = (k < 0 ? nL : nR) - 1, shown = Math.min(extra, lim), hid = extra - shown;
       const x = sg * (a * OFF + shown * SIDE), z = -a * DEPTH - shown * 2 - hid * 40, ry = -sg * a * 64;
       d.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
       const side = Math.abs(k) > .5; if (side !== d.classList.contains("side")) d.classList.toggle("side", side);
-    });
+    }
     const i = Math.round(f); if (i !== ax.cur) { ax.cur = i; axNow(); }
   }
   function axNow() { // the show in the middle, in plain words, with its Play button
@@ -5369,8 +5367,8 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     if (!c || mcFrame || arch || view !== "archive") return;
     mcLoadScript().then(() => { if (!mcFrame && view === "archive") mcMake(c.key); }).catch(() => {});
   }
-  function axShow() { axLoad(); if (ax.all) { const i = Math.round(axF()); axSize(); if (Math.max(4, Math.min(16, Math.round(Math.round(ax.w * .05) / 1.4))) !== ax.layers) axBuild(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); axNow(); } setTimeout(axWarm, 800); }
-  window.addEventListener("resize", () => { if (ax.els.length) { const i = Math.round(axF()); axSize(); if (Math.max(4, Math.min(16, Math.round(Math.round(ax.w * .05) / 1.4))) !== ax.layers) axBuild(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); } });
+  function axShow() { axLoad(); if (ax.all) { const i = Math.round(axF()); axSize(); if (axLayersFor(ax.w) !== ax.layers) axBuild(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); axNow(); } setTimeout(axWarm, 800); }
+  window.addEventListener("resize", () => { if (ax.els.length) { const i = Math.round(axF()); axSize(); if (axLayersFor(ax.w) !== ax.layers) axBuild(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); } });
   // The lock screen. An archive show plays in Mixcloud's player, so the phone would name its page ("Mixcloud") and nothing
   // else; a silent sound of Sintonia's own plays alongside, so the lock screen shows the show, its station, Sintonia's icon
   // and the show's progress, and its buttons work the show. If the phone won't play both at once, the silent one stops for good.
