@@ -24,8 +24,8 @@
 <meta name="apple-mobile-web-app-title" content="Sintonia">
 <meta name="theme-color" content="#0C0D11">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=9">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=9">
 <script>
 /* (count.py) whether this phone has ever opened Sintonia, read before the app writes anything */
 window.__sinFirst = (function () { try { for (var i = 0; i < localStorage.length; i++) if (String(localStorage.key(i)).indexOf("sintonia:") === 0) return false; return true; } catch (e) { return false; } })();
@@ -1583,24 +1583,27 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
   background: radial-gradient(closest-side, color-mix(in oklab, var(--glow, #000) 40%, rgba(0,0,0,.55)), transparent); filter: blur(6px); transition: background .4s; }
 .ax-row { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; } /* straight on: the middle record's face sits at depth 0, so its writing stays sharp */
 .ax-rec { position: absolute; left: calc(var(--axw) / -2); top: calc(var(--axw) / -2); width: var(--axw); height: var(--axw);
-  transform-style: preserve-3d; will-change: transform; --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white); }
+  transform-style: preserve-3d; will-change: transform; --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white);  --edge-a: color-mix(in oklab, var(--ga, var(--c)) 80%, black); --edge-b: color-mix(in oklab, var(--gb, var(--c)) 80%, black); --edge: linear-gradient(var(--edge-a), var(--edge-b)); }
 .ax-f { position: absolute; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .ax-front, .ax-back, .ax-mid { left: 0; top: 0; width: var(--axw); height: var(--axw); border-radius: var(--axr, 18px); } /* rounded as the Home's cards */
-.ax-front { transform: translateZ(0); color: var(--t); padding: 12px 12px 11px; display: flex; flex-direction: column; overflow: hidden;
+.ax-front { transform: translateZ(0); color: var(--t); padding: calc(var(--axr, 18px) * .7 + 5px) calc(var(--axr, 18px) * .75 + 5px) calc(var(--axr, 18px) * .65 + 4px); /* clear of the rounded corners, on every screen */ display: flex; flex-direction: column; overflow: hidden;
   background: radial-gradient(130% 75% at 50% 112%, color-mix(in oklab, var(--gg) 88%, transparent) 0%, color-mix(in oklab, var(--gg) 85%, transparent) 10%, color-mix(in oklab, var(--gg) 77%, transparent) 20%, color-mix(in oklab, var(--gg) 66%, transparent) 30%, color-mix(in oklab, var(--gg) 53%, transparent) 40%, color-mix(in oklab, var(--gg) 40%, transparent) 50%, color-mix(in oklab, var(--gg) 28%, transparent) 60%, color-mix(in oklab, var(--gg) 18%, transparent) 70%, color-mix(in oklab, var(--gg) 11%, transparent) 80%, color-mix(in oklab, var(--gg) 7%, transparent) 90%, transparent 100%), radial-gradient(90% 55% at 0% 0%, color-mix(in oklab, var(--gl) 45%, transparent) 0%, color-mix(in oklab, var(--gl) 44%, transparent) 10%, color-mix(in oklab, var(--gl) 40%, transparent) 20%, color-mix(in oklab, var(--gl) 34%, transparent) 30%, color-mix(in oklab, var(--gl) 27%, transparent) 40%, color-mix(in oklab, var(--gl) 20%, transparent) 50%, color-mix(in oklab, var(--gl) 14%, transparent) 60%, color-mix(in oklab, var(--gl) 9%, transparent) 70%, color-mix(in oklab, var(--gl) 6%, transparent) 80%, color-mix(in oklab, var(--gl) 3%, transparent) 90%, transparent 100%), linear-gradient(180deg, color-mix(in oklab, var(--ga), var(--gb) 0%) 0%, color-mix(in oklab, var(--ga), var(--gb) 4%) 12%, color-mix(in oklab, var(--ga), var(--gb) 16%) 25%, color-mix(in oklab, var(--ga), var(--gb) 32%) 38%, color-mix(in oklab, var(--ga), var(--gb) 50%) 50%, color-mix(in oklab, var(--ga), var(--gb) 68%) 62%, color-mix(in oklab, var(--ga), var(--gb) 84%) 75%, color-mix(in oklab, var(--ga), var(--gb) 96%) 88%, color-mix(in oklab, var(--ga), var(--gb) 100%) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), inset 0 22px 36px -30px rgba(255,255,255,.25); }
 .ax-front::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .ax-rec.side .ax-front::after { opacity: .3; }
-.ax-back { transform: translateZ(calc(var(--axd) * -1)) rotateY(180deg); background: color-mix(in oklab, var(--gb, var(--c)) 60%, black); }
+.ax-back { transform: translateZ(calc(var(--axd) * -1)) rotateY(180deg); background: var(--edge); }
 .ax-side { left: calc((var(--axw) - var(--axd)) / 2); top: var(--axr, 18px); width: var(--axd); height: calc(var(--axw) - 2 * var(--axr, 18px)); }
 /* the rounded corners of the thickness: the sleeve's shape repeated between front and back */
-.ax-mid { transform: translateZ(calc(var(--axd) * var(--k) / -4)); background: linear-gradient(color-mix(in oklab, var(--ga, var(--c)) 72%, black), color-mix(in oklab, var(--gb, var(--c)) 62%, black)); }
+.ax-mid { transform: translateZ(calc(var(--axd) * var(--k) * -1)); background: color-mix(in oklab, var(--edge-a), var(--edge-b)); } /* one plain colour: many slices with gradients are too heavy to draw */
+@supports (color: oklch(from red l c h)) { .ax-rec { --edge-a: oklch(from var(--ga, var(--c)) calc(l * .8) c h); --edge-b: oklch(from var(--gb, var(--c)) calc(l * .8) c h); } }
+/* the edges follow the sleeve: its colour at each height, a little darker; never lighter than the face, never a dark rim on a light record */
+.ax-top { background: var(--edge-a) !important; } .ax-bottom, .ax-back { background: var(--edge-b) !important; } /* thin slices, close together: the rounded corners of the thickness look solid */
 /* the edges, a shade darker than the sleeve: the record's thickness */
-.ax-right { transform: translateZ(calc(var(--axd) / -2)) rotateY(90deg) translateZ(calc(var(--axw) / 2)); background: linear-gradient(color-mix(in oklab, var(--ga, var(--c)) 72%, black), color-mix(in oklab, var(--gb, var(--c)) 62%, black)); }
-.ax-left { transform: translateZ(calc(var(--axd) / -2)) rotateY(-90deg) translateZ(calc(var(--axw) / 2)); background: linear-gradient(color-mix(in oklab, var(--ga, var(--c)) 72%, black), color-mix(in oklab, var(--gb, var(--c)) 62%, black)); }
+.ax-right { transform: translateZ(calc(var(--axd) / -2)) rotateY(90deg) translateZ(calc(var(--axw) / 2)); background: var(--edge); }
+.ax-left { transform: translateZ(calc(var(--axd) / -2)) rotateY(-90deg) translateZ(calc(var(--axw) / 2)); background: var(--edge); }
 .ax-cap { left: var(--axr, 18px); top: calc((var(--axw) - var(--axd)) / 2); width: calc(var(--axw) - 2 * var(--axr, 18px)); height: var(--axd); }
-.ax-top { transform: translateZ(calc(var(--axd) / -2)) rotateX(90deg) translateZ(calc(var(--axw) / 2)); background: color-mix(in oklab, var(--ga, var(--c)) 82%, white); }
-.ax-bottom { transform: translateZ(calc(var(--axd) / -2)) rotateX(-90deg) translateZ(calc(var(--axw) / 2)); background: color-mix(in oklab, var(--gb, var(--c)) 40%, black); }
-.ax-lab { display: flex; justify-content: space-between; gap: 8px; font: 600 9px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.ax-top { transform: translateZ(calc(var(--axd) / -2)) rotateX(90deg) translateZ(calc(var(--axw) / 2)); background: var(--edge); }
+.ax-bottom { transform: translateZ(calc(var(--axd) / -2)) rotateX(-90deg) translateZ(calc(var(--axw) / 2)); background: var(--edge); }
+.ax-lab { display: flex; justify-content: space-between; gap: 8px; font: 600 clamp(9px, calc(var(--axw) * .036), 14px)/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
 .ax-ti { flex: 1; min-height: 0; display: flex; align-items: flex-end; padding-top: 8px; overflow: hidden;
   font-family: var(--f-display); font-weight: 900; font-stretch: 62.5%; font-size: 32px; line-height: .9; text-transform: uppercase; overflow-wrap: anywhere; }
 /* the rail: the phone's own sideways scrolling, one stop per record, over the records */
@@ -1609,17 +1612,27 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-cells { display: flex; height: 100%; width: max-content; padding: 0 calc(50% - var(--axstep) / 2); }
 .ax-cells i { flex: none; width: var(--axstep); height: 100%; scroll-snap-align: center; }
 .ax-msg { position: absolute; left: 0; right: 0; top: 45%; margin: 0; text-align: center; font: 600 10.5px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
-.ax-now { display: grid; gap: 8px; padding: 2px 0 16px; }
+.ax-now { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0 16px; } /* one row: the station, date and length, then Play (the title is on the record) */
+.ax-now .ax-k { flex: 1; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
 .ax-now[hidden] { display: none; }
 .ax-k { margin: 0; display: flex; justify-content: space-between; gap: 12px; font: 600 10.5px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .ax-k span:last-child { font-variant-numeric: tabular-nums; }
 .ax-t { margin: 0; font-family: var(--f-display); font-weight: 850; font-stretch: 62%; font-size: 28px; line-height: .92; text-transform: uppercase; overflow-wrap: anywhere; min-height: 1.84em; }
-.ax-acts { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.ax-acts { flex: none; display: flex; align-items: center; gap: 12px; }
 .ax-play { appearance: none; -webkit-appearance: none; border: 0; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px 11px 15px; border-radius: 999px; cursor: pointer;
   background: var(--ink); color: var(--bg); font: 600 14px/1 var(--f-body); }
 .ax-play svg { width: 14px; height: 14px; fill: currentColor; }
 .ax-d { font: 600 10.5px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .ax-play:focus-visible, .ax-chips button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (min-width: 900px) { /* a computer: the station, date and Play on the left, the records big beside them */
+  #view-archive:not([hidden]) { display: grid; grid-template-columns: minmax(220px, 24%) minmax(0, 1fr); column-gap: 28px; }
+  #view-archive > .hero, #view-archive > .ax-chips { grid-column: 1 / -1; }
+  #view-archive > .ax-now { grid-column: 1; grid-row: 3; align-self: center; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0; }
+  #view-archive > .ax-now .ax-k { flex: none; width: 100%; }
+  #view-archive > .ax-stage { grid-column: 2; grid-row: 3; margin-left: 0; }
+  .ax-scene { overflow: visible; clip-path: inset(0 -100vw 0 0); } /* the row runs on to the window's right edge, never over the details */
+  .ax-play { padding: 13px 22px 13px 18px; font-size: 15px; }
+}
 /* ---------- (align.py) the other pages as the Home: each station in its colour and its companion, the same soft light from below ---------- */
 html[data-look] .pick[data-id], html[data-look] .sh-head[data-id], html[data-look] .fp-cover[data-id], html[data-look] .swatch[data-id]:not(.idle) {
   --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white); background: radial-gradient(130% 75% at 50% 112%, color-mix(in oklab, var(--gg) 88%, transparent) 0%, color-mix(in oklab, var(--gg) 85%, transparent) 10%, color-mix(in oklab, var(--gg) 77%, transparent) 20%, color-mix(in oklab, var(--gg) 66%, transparent) 30%, color-mix(in oklab, var(--gg) 53%, transparent) 40%, color-mix(in oklab, var(--gg) 40%, transparent) 50%, color-mix(in oklab, var(--gg) 28%, transparent) 60%, color-mix(in oklab, var(--gg) 18%, transparent) 70%, color-mix(in oklab, var(--gg) 11%, transparent) 80%, color-mix(in oklab, var(--gg) 7%, transparent) 90%, transparent 100%), radial-gradient(90% 55% at 0% 0%, color-mix(in oklab, var(--gl) 45%, transparent) 0%, color-mix(in oklab, var(--gl) 44%, transparent) 10%, color-mix(in oklab, var(--gl) 40%, transparent) 20%, color-mix(in oklab, var(--gl) 34%, transparent) 30%, color-mix(in oklab, var(--gl) 27%, transparent) 40%, color-mix(in oklab, var(--gl) 20%, transparent) 50%, color-mix(in oklab, var(--gl) 14%, transparent) 60%, color-mix(in oklab, var(--gl) 9%, transparent) 70%, color-mix(in oklab, var(--gl) 6%, transparent) 80%, color-mix(in oklab, var(--gl) 3%, transparent) 90%, transparent 100%), linear-gradient(180deg, color-mix(in oklab, var(--ga), var(--gb) 0%) 0%, color-mix(in oklab, var(--ga), var(--gb) 4%) 12%, color-mix(in oklab, var(--ga), var(--gb) 16%) 25%, color-mix(in oklab, var(--ga), var(--gb) 32%) 38%, color-mix(in oklab, var(--ga), var(--gb) 50%) 50%, color-mix(in oklab, var(--ga), var(--gb) 68%) 62%, color-mix(in oklab, var(--ga), var(--gb) 84%) 75%, color-mix(in oklab, var(--ga), var(--gb) 96%) 88%, color-mix(in oklab, var(--ga), var(--gb) 100%) 100%) !important; color: var(--t) !important; }
@@ -2011,7 +2024,6 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     </div>
     <div class="ax-now" id="ax-now" hidden>
       <p class="ax-k"><span id="ax-st"></span><span id="ax-pos"></span></p>
-      <h3 class="ax-t" id="ax-t"></h3>
       <div class="ax-acts"><button class="ax-play" id="ax-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Play</span></button></div>
     </div>
   </section>
@@ -5236,12 +5248,14 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     ax.list = ax.filter === "all" ? ax.all.slice(0, 60) : ax.all.filter((c) => c.id === ax.filter);
     ax.els.forEach((e) => e.remove());
     const row = $("ax-row");
+    axSize(); ax.layers = Math.max(4, Math.min(16, Math.round(Math.round(ax.w * .05) / 1.4))); // slices about 1.4 px apart
+    const mids = Array.from({ length: ax.layers }, (_, j) => `<div class="ax-f ax-mid" style="--k:${((j + 1) / (ax.layers + 1)).toFixed(3)}"></div>`).join("");
     ax.els = ax.list.map((c, i) => {
       const st = byId[c.id], d = document.createElement("div");
       d.className = "ax-rec"; d.dataset.id = c.id; d.dataset.i = i; d.style.setProperty("--c", st.c); d.style.setProperty("--t", st.t);
       d.innerHTML =
         `<div class="ax-f ax-front"><div class="ax-lab"><span>${esc(AX_SHORT[c.id] || st.name)}</span><span>${esc(c.date.replace(/ \d{4}$/, ""))}</span></div><b class="ax-ti"><span>${esc(c.name)}</span></b></div>` +
-        `<div class="ax-f ax-back"></div><div class="ax-f ax-mid" style="--k:1"></div><div class="ax-f ax-mid" style="--k:2"></div><div class="ax-f ax-mid" style="--k:3"></div><div class="ax-f ax-side ax-right"></div><div class="ax-f ax-side ax-left"></div><div class="ax-f ax-cap ax-top"></div><div class="ax-f ax-cap ax-bottom"></div>`;
+        `<div class="ax-f ax-back"></div>${mids}<div class="ax-f ax-side ax-right"></div><div class="ax-f ax-side ax-left"></div><div class="ax-f ax-cap ax-top"></div><div class="ax-f ax-cap ax-bottom"></div>`;
       d.style.visibility = "hidden";
       row.appendChild(d); return d;
     });
@@ -5255,9 +5269,16 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
   function axSize() {
     // as big as the screen allows with the show's details and Play still above the player bar, no scrolling
     const vw = window.innerWidth, s0 = $("ax-stage"), top = s0.getBoundingClientRect().top + window.scrollY;
-    const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - 158;
-    ax.w = Math.round(Math.max(150, Math.min(vw * .58, 250, top > 0 ? (avail - 8) / 1.12 : 250))); ax.step = Math.round(Math.max(56, ax.w * .3));
-    const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .065) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
+    // on a computer (a wide window) the records get much bigger, the show's details go in one row with Play beside them
+    const wide = window.matchMedia("(min-width: 900px)").matches, cap = wide ? Math.min(s0.clientWidth * .55, s0.clientWidth / 2 / .98, 520) : Math.min(vw * .66, 300); // on a computer the record on the left stays whole
+    const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - (wide ? 16 : 76);
+    ax.w = Math.round(Math.max(150, Math.min(cap, top > 0 ? (avail - 8) / 1.12 : cap))); ax.step = Math.round(Math.max(56, ax.w * .3));
+    if (wide) { // how many records fit whole on the right, in this window
+      const sr = s0.getBoundingClientRect(), room = window.innerWidth - (sr.left + sr.width / 2) - 14;
+      ax.w = Math.max(150, Math.min(ax.w, Math.floor(room / 1.42))); ax.step = Math.round(Math.max(56, ax.w * .3)); // at least three whole on the right
+      ax.nL = 1; ax.nR = Math.max(1, Math.min(6, Math.floor((room - ax.w * .74 - ax.w * .5 * Math.cos(64 * Math.PI / 180) - ax.w * .06) / (ax.w * .2)) + 1));
+    } else { ax.nL = 4; ax.nR = 4; }
+    const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .05) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
   }
   function axFit() { // a long title gets smaller until it fits on the sleeve; never cut
     ax.els.forEach((d) => { const b = d.querySelector(".ax-ti"), sp = b.firstChild; let px = Math.round(ax.w * .14); b.style.fontSize = px + "px";
@@ -5268,13 +5289,17 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
   function axPlace() {
     if (!ax.els.length) return;
     const f = axF(), W = ax.w, OFF = W * .74, SIDE = W * .2, DEPTH = W * .55;
-    const lo = Math.max(0, Math.floor(f) - 6), hi = Math.min(ax.list.length - 1, Math.ceil(f) + 6);
+    // on a computer: one whole record on the left, beside the details; on the right as many as fit whole in the window;
+    // the others wait right behind the last one, out of sight, and come out from there
+    const nL = ax.nL || 4, nR = ax.nR || 4;
+    const lo = Math.max(0, Math.floor(f) - nL - 1), hi = Math.min(ax.list.length - 1, Math.ceil(f) + nR + 1);
     ax.els.forEach((d, i) => {
       const show = i >= lo && i <= hi;
       if (show !== ax.vis[i]) { ax.vis[i] = show; d.style.visibility = show ? "" : "hidden"; }
       if (!show) return;
       const k = i - f, a = Math.min(1, Math.abs(k)), sg = k < 0 ? -1 : 1;
-      const x = sg * (a * OFF + Math.max(0, Math.abs(k) - 1) * SIDE), z = -a * DEPTH - Math.max(0, Math.abs(k) - 1) * 2, ry = -sg * a * 64;
+      const extra = Math.max(0, Math.abs(k) - 1), lim = (k < 0 ? nL : nR) - 1, shown = Math.min(extra, lim), hid = extra - shown;
+      const x = sg * (a * OFF + shown * SIDE), z = -a * DEPTH - shown * 2 - hid * 40, ry = -sg * a * 64;
       d.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
       const side = Math.abs(k) > .5; if (side !== d.classList.contains("side")) d.classList.toggle("side", side);
     });
@@ -5284,8 +5309,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     const c = ax.list[ax.cur < 0 ? 0 : ax.cur]; if (!c) return;
     const st = byId[c.id];
     $("ax-st").textContent = st.name + " · " + c.date + (c.dur ? " · " + Math.round(c.dur / 60) + " min" : ""); $("ax-pos").textContent = (ax.list.indexOf(c) + 1) + " / " + ax.list.length;
-    const t = $("ax-t"); t.textContent = c.name; // up to two lines: a long title gets smaller, never cut
-    let px = 28; t.style.fontSize = px + "px"; while (px > 18 && t.scrollHeight > px * .92 * 2 + 3) { px -= 1; t.style.fontSize = px + "px"; }
+    $("ax-play").setAttribute("aria-label", "Play " + c.name + ", " + st.name); // the title is on the record, not written again under it
     $("ax-glow").style.setProperty("--glow", st.c);
     axMark();
   }
@@ -5325,8 +5349,8 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     if (!c || mcFrame || arch || view !== "archive") return;
     mcLoadScript().then(() => { if (!mcFrame && view === "archive") mcMake(c.key); }).catch(() => {});
   }
-  function axShow() { axLoad(); if (ax.all) { const i = Math.round(axF()); axSize(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); axNow(); } setTimeout(axWarm, 800); }
-  window.addEventListener("resize", () => { if (ax.els.length) { const i = Math.round(axF()); axSize(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); } });
+  function axShow() { axLoad(); if (ax.all) { const i = Math.round(axF()); axSize(); if (Math.max(4, Math.min(16, Math.round(Math.round(ax.w * .05) / 1.4))) !== ax.layers) axBuild(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); axNow(); } setTimeout(axWarm, 800); }
+  window.addEventListener("resize", () => { if (ax.els.length) { const i = Math.round(axF()); axSize(); if (Math.max(4, Math.min(16, Math.round(Math.round(ax.w * .05) / 1.4))) !== ax.layers) axBuild(); axFit(); axRail.scrollLeft = i * ax.step; axPlace(); } });
   // The lock screen. An archive show plays in Mixcloud's player, so the phone would name its page ("Mixcloud") and nothing
   // else; a silent sound of Sintonia's own plays alongside, so the lock screen shows the show, its station, Sintonia's icon
   // and the show's progress, and its buttons work the show. If the phone won't play both at once, the silent one stops for good.
@@ -6039,7 +6063,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
         album: "Sintonia",
         artwork: [ // Sintonia's own icon: no cover pictures, from anyone
           { src: "icon-512.png?v=7", sizes: "512x512", type: "image/png" },
-          { src: "icon-192.png?v=8", sizes: "192x192", type: "image/png" }
+          { src: "icon-192.png?v=9", sizes: "192x192", type: "image/png" }
         ]
       });
     } catch (e) {}
@@ -6972,11 +6996,12 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
       el.appendChild(sym);
       for (let j = 0; j < N; j++) {
         const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        sv.setAttribute("viewBox", "400 332 1248 1385");
+        sv.setAttribute("viewBox", (cat && cat.ownerSVGElement && cat.ownerSVGElement.getAttribute("viewBox")) || "400 332 1248 1385");
         sv.innerHTML = '<use href="#in-cat-p"></use>';
         paint(sv, N - 1 - j); obj.appendChild(sv);
       }
-      const h = Math.min(W * .42, H * .24, 190), w = h * 1248 / 1385;
+      const cvb = ((cat && cat.ownerSVGElement && cat.ownerSVGElement.getAttribute("viewBox")) || "400 332 1248 1385").split(/\s+/).map(Number);
+      const h = Math.min(W * .42, H * .24, 190), w = h * cvb[2] / cvb[3];
       obj.style.left = (W - w) / 2 + "px"; obj.style.top = (H - h) / 2 - H * .03 + "px";
       const t = (s, a, b) => "perspective(900px) scale3d(" + s + "," + s + "," + s + ") rotateX(" + a + "deg) rotateY(" + b + "deg)";
       go(w, h, h * .2, [
@@ -7013,16 +7038,22 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
       const dx = W / 2 - (x + w / 2), dy = H / 2 - H * .04 - (y + h / 2), S = Math.min(W * .8 / w, 1.9);
       const t = (mx, my, s, a, b, z) => "translate(" + mx + "px," + my + "px) perspective(1000px) scale3d(" + s + "," + s + "," + s + ") rotateX(" + a + "deg) rotateY(" + b + "deg) scale3d(1,1," + z + ")";
       const atC = (s, a, b) => t(dx, dy, s, a, b, 1);
+      // (intro2.py) the turn, a breath, then a long glide up that slows into the wordmark's place; the Home comes up from
+      // underneath only in the last part, and the real wordmark is already there under the 3D one when this fades: no jump
       go(w, h, fs * .34, [
         [obj, [
-          { offset: 0, transform: atC(S * .9, 12, -96), easing: "cubic-bezier(.3,.45,.3,1)" },
-          { offset: .5, transform: atC(S, 0, 7), easing: "ease-in-out" },
-          { offset: .62, transform: atC(S, 0, 0) },
-          { offset: .7, transform: atC(S, 0, 0), easing: "cubic-bezier(.65,0,.25,1)" },
+          { offset: 0, transform: atC(S * .88, 12, -96), easing: "cubic-bezier(.3,.45,.3,1)" },
+          { offset: .46, transform: atC(S, 0, 6), easing: "ease-in-out" },
+          { offset: .58, transform: atC(S, 0, 0) },
+          { offset: .63, transform: atC(S, 0, 0), easing: "cubic-bezier(.55,0,.1,1)" },
+          { offset: .95, transform: lands ? t(0, 0, 1, 0, 0, .001) : t(dx, dy, S * .9, 0, 0, .001) },
           { offset: 1, transform: lands ? t(0, 0, 1, 0, 0, .001) : t(dx, dy, S * .9, 0, 0, .001) }]],
-        [fade, [{ offset: 0, opacity: 0 }, { offset: .05, opacity: 1 }, { offset: .8, opacity: 1 }, { offset: 1, opacity: lands ? 1 : 0 }]],
-        [el.firstElementChild, [{ offset: 0, opacity: 1 }, { offset: .7, opacity: 1 }, { offset: 1, opacity: 0, easing: "ease-out" }]]
+        [fade, [{ offset: 0, opacity: 0 }, { offset: .05, opacity: 1 }, { offset: .93, opacity: 1 }, { offset: 1, opacity: 0 }]],
+        [el.firstElementChild, [{ offset: 0, opacity: 1 }, { offset: .74, opacity: 1, easing: "ease-in-out" }, { offset: .95, opacity: 0 }, { offset: 1, opacity: 0 }]]
       ], timing);
+      const home = document.querySelector("#view-stations:not([hidden])");
+      if (home) try { home.animate([{ offset: 0, opacity: 0, transform: "translateY(18px)" }, { offset: .74, opacity: 0, transform: "translateY(18px)", easing: "cubic-bezier(.2,.7,.2,1)" }, { offset: 1, opacity: 1, transform: "none" }], { duration: T }); } catch (e) {}
+      if (lands) setTimeout(() => { if (!over) de.removeAttribute("data-intro"); }, T * .93); // the real wordmark shows under the 3D one, which then fades
     }));
   }
 
