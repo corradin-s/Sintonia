@@ -1632,8 +1632,8 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
   #view-archive > .ax-now { grid-column: 1; grid-row: 3; align-self: center; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0; }
   #view-archive > .ax-now .ax-k { flex: none; width: 100%; }
   #view-archive > .ax-stage { grid-column: 2; grid-row: 3; margin-left: 0; }
-  .ax-scene { overflow: visible; clip-path: inset(-60px -100vw -60px 0); } /* the row runs on to the window's right edge, never over the details */
-  .ax-stage::before { content: ""; position: absolute; z-index: 1; left: 0; top: -60px; bottom: -60px; width: 72px; pointer-events: none; background: linear-gradient(90deg, var(--bg), transparent); } /* the records behind fade out on the left instead of a hard cut */
+  .ax-scene { overflow: visible; clip-path: inset(0 -100vw 0 0); } /* the row runs on to the window's right edge, never over the details */
+  .ax-stage::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 64px; pointer-events: none; background: linear-gradient(90deg, var(--bg) 10%, transparent); } /* the records behind fade out on the left instead of a hard cut */
   .ax-play { padding: 13px 22px 13px 18px; font-size: 15px; }
 }
 /* ---------- (align.py) the other pages as the Home: each station in its colour and its companion, the same soft light from below ---------- */
