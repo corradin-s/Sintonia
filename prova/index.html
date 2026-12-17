@@ -7189,6 +7189,22 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
       const home = document.querySelector("#view-stations:not([hidden])");
       if (home) try { home.animate([{ offset: 0, opacity: 0, transform: "translateY(18px)" }, { offset: .74, opacity: 0, transform: "translateY(18px)", easing: "cubic-bezier(.2,.7,.2,1)" }, { offset: 1, opacity: 1, transform: "none" }], { duration: T }); } catch (e) {}
       if (lands) setTimeout(() => { if (!over) de.removeAttribute("data-intro"); }, T * .93); // the real wordmark shows under the 3D one, which then fades
+      // (introland.py) where it lands is measured again on every frame of the glide, and the 3D wordmark follows: if the
+      // page has moved since the start (the status bar's room arriving late on the Home Screen app), it still lands
+      // letter on letter instead of stopping higher up and the real one then showing lower down
+      if (lands) {
+        const t0 = performance.now(), g0 = T * .63, g1 = T * .95;
+        const follow = () => {
+          if (over || !obj.isConnected) return;
+          const now = performance.now() - t0, r2 = span.getBoundingClientRect();
+          let hy = 0; try { const m = home && getComputedStyle(home).transform; if (m && m !== "none") hy = new DOMMatrix(m).m42; } catch (e) {} // the Home's own rise doesn't count
+          const ex = r2.left - r.left, ey = r2.top - hy - r.top;
+          const k = Math.max(0, Math.min(1, (now - g0) / (g1 - g0))), q = k * k * (3 - 2 * k);
+          obj.style.translate = (ex * q).toFixed(1) + "px " + (ey * q).toFixed(1) + "px";
+          if (now < T + 300) requestAnimationFrame(follow);
+        };
+        requestAnimationFrame(follow);
+      }
     }));
   }
 
