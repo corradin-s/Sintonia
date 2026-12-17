@@ -5308,11 +5308,15 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       ax.loading = false;
       const all = res.flatMap((r) => r.status === "fulfilled" ? r.value : []).sort((x, y) => y.at.localeCompare(x.at));
       if (!all.length) { $("ax-msg").textContent = "Mixcloud didn’t answer. Try again in a moment."; return; }
-      ax.all = all;
+      // "All": every station, the latest show of each first (the stations in the order of their latest), then the next of each, and so on
+      const per = {}; all.forEach((c) => { (per[c.id] = per[c.id] || []).push(c); });
+      const ord = Object.keys(per).sort((a, b) => per[b][0].at.localeCompare(per[a][0].at)), rr = [];
+      for (let i = 0; ; i++) { let any = false; ord.forEach((id) => { if (per[id][i]) { rr.push(per[id][i]); any = true; } }); if (!any) break; }
+      ax.all = rr;
       const by = {}; all.forEach((c) => { (by[c.id] = by[c.id] || []).push({ key: c.key, name: c.name, date: c.date, dur: c.dur }); });
       Object.keys(by).forEach((id) => { if (!Array.isArray(archLists[id])) archLists[id] = by[id]; });
       $("ax-msg").hidden = true;
-      $("ax-sub").textContent = "Past shows from " + Object.keys(by).length + " stations, newest first";
+      $("ax-sub").textContent = "The latest shows from " + Object.keys(by).length + " stations";
       axChips(); axBuild();
     });
   }
@@ -5327,7 +5331,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     axBuild();
   });
   function axBuild() {
-    ax.list = ax.filter === "all" ? ax.all.slice(0, 60) : ax.all.filter((c) => c.id === ax.filter);
+    ax.list = ax.filter === "all" ? ax.all.slice() : ax.all.filter((c) => c.id === ax.filter);
     ax.els.forEach((e) => e.remove());
     const row = $("ax-row");
     axSize(); ax.layers = Math.max(4, Math.min(16, Math.round(Math.round(ax.w * .05) / 1.4))); // slices about 1.4 px apart
@@ -7239,6 +7243,20 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
       } catch (e) { st.textContent = "Offline"; }
       setTimeout(() => { st.textContent = "›"; busy = false; }, 2500);
     });
+    // (autoupd.py) on its own: at launch and when the app comes back after a while, a newer version opens by itself,
+    // never while a station or a show is playing (the phone keeps the old copy otherwise, sometimes for long)
+    const quiet = () => !(state === "live" || state === "loading" || (arch && (arch.playing || arch.loading)));
+    async function autoCheck() {
+      if (isNaN(lm) || !quiet() || document.hidden) return;
+      try {
+        const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" });
+        const nl = Date.parse(r.headers.get("last-modified") || "");
+        if (!isNaN(nl) && nl > lm + 1000 && quiet() && !document.hidden) { try { await fetch(location.pathname, { cache: "reload" }); } catch (e) {} location.reload(); }
+      } catch (e) {}
+    }
+    setTimeout(autoCheck, 4000);
+    let goneAt = 0;
+    document.addEventListener("visibilitychange", () => { if (document.hidden) goneAt = Date.now(); else if (goneAt && Date.now() - goneAt > 60000) setTimeout(autoCheck, 800); });
   })();
   runIntro(); // (intro.py)
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
