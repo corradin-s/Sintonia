@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0C0D11">
+<title>Sintonìa · Archive (test)</title>
+<style>
+@font-face { font-family: A; font-weight: 500 900; font-stretch: 62% 125%; src: url(/fonts/archivo-latin-wdth-normal.woff2) format("woff2"); }
+@font-face { font-family: A; font-weight: 500 900; font-stretch: 62% 125%; src: url(/fonts/archivo-latin-ext-wdth-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: I; font-weight: 500; src: url(/fonts/instrument-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: I; font-weight: 600; src: url(/fonts/instrument-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: I; font-weight: 500; src: url(/fonts/instrument-sans-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: I; font-weight: 600; src: url(/fonts/instrument-sans-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+:root { --bg: #0C0D11; --ink: #F3EFE6; --w: 280px; --d: 18px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: I, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { min-height: 100dvh; overscroll-behavior: none; }
+header { position: fixed; z-index: 30; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 14px) 0 18px;
+  background: linear-gradient(var(--bg) 72%, transparent); pointer-events: none; }
+.hd { display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px; }
+.hd h1 { margin: 0; font: 900 34px/1 A; font-stretch: 125%; letter-spacing: -1.4px; }
+.hd small { font: 600 11px/1 I; letter-spacing: .16em; text-transform: uppercase; opacity: .6; font-variant-numeric: tabular-nums; }
+.ttl { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 20px 0; font: 600 11px/1 I; letter-spacing: .16em; text-transform: uppercase; }
+.ttl span:last-child { opacity: .55; font-variant-numeric: tabular-nums; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 12px 20px 2px; scrollbar-width: none; pointer-events: auto; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; font: 600 11px/1 I; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: transparent;
+  border: 1px solid rgba(243,239,230,.22); border-radius: 999px; padding: 8px 11px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* the scene: fixed; the page's own scroll only says how deep in the crate we are */
+.scene { position: fixed; inset: 0; perspective: 1100px; perspective-origin: 50% 20%; overflow: hidden; }
+.floor { position: absolute; left: 50%; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; transform: rotateX(90deg);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow, #444) 18%, transparent), transparent); transition: background .5s; }
+.crate { position: absolute; left: 45%; top: 64%; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(-22deg); }
+.rec { position: absolute; left: calc(var(--w) / -2); top: calc(var(--w) * -1); width: var(--w); height: var(--w);
+  transform-style: preserve-3d; transform-origin: 50% 100%; cursor: pointer; will-change: transform; }
+.f { position: absolute; -webkit-backface-visibility: hidden; backface-visibility: hidden; opacity: var(--op, 1); } /* faces fade, never the record: that would flatten it */
+.f::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0); pointer-events: none; border-radius: inherit; }
+.front, .back { left: 0; top: 0; width: var(--w); height: var(--w); border-radius: 3px; }
+.front { transform: translateZ(calc(var(--d) / 2)); color: var(--t); padding: 16px 16px 15px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  background: radial-gradient(130% 95% at 12% 6%, color-mix(in oklab, var(--a) 80%, white) 0%, transparent 58%), linear-gradient(160deg, var(--a) 18%, var(--b) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+  background: linear-gradient(200deg, color-mix(in oklab, var(--b) 88%, black), color-mix(in oklab, var(--b) 62%, black)); }
+.side { left: calc((var(--w) - var(--d)) / 2); top: 0; width: var(--d); height: var(--w); }
+.right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(color-mix(in oklab, var(--a) 70%, black), color-mix(in oklab, var(--b) 58%, black)); }
+.left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: color-mix(in oklab, var(--b) 50%, black); }
+.cap { left: 0; top: calc((var(--w) - var(--d)) / 2); width: var(--w); height: var(--d); }
+/* the top edge, lit from above: the station and the date, as on the spine of a record */
+.top { transform: rotateX(90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(90deg, color-mix(in oklab, var(--a) 78%, white), color-mix(in oklab, var(--b) 85%, white));
+  color: var(--t); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 9px; font: 600 8.5px/1 I; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.bottom { transform: rotateX(-90deg) translateZ(calc(var(--w) / 2)); background: color-mix(in oklab, var(--b) 40%, black); }
+.lab { display: flex; justify-content: space-between; gap: 10px; font: 600 10.5px/1.15 I; letter-spacing: .13em; text-transform: uppercase; opacity: .85; }
+.ti { font: 900 40px/.9 A; font-stretch: 62.5%; text-transform: uppercase; overflow-wrap: anywhere; flex: 1; display: flex; align-items: flex-end; padding: 14px 0 12px; overflow: hidden; }
+.go { display: flex; align-items: center; justify-content: space-between; font: 600 11px/1 I; letter-spacing: .12em; text-transform: uppercase; }
+.go i { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font-style: normal; }
+.go svg { width: 12px; height: 12px; fill: currentColor; }
+.rec.playing .go i { background: currentColor; }
+.rec.playing .go svg { fill: var(--a); }
+.spacer { height: calc(var(--n, 0) * var(--step) + 100dvh); }
+.msg { position: fixed; inset: 0; display: grid; place-items: center; font: 600 11px/1 I; letter-spacing: .16em; text-transform: uppercase; opacity: .55; pointer-events: none; }
+.hint { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); text-align: center; font: 600 11px/1 I; letter-spacing: .16em; text-transform: uppercase; opacity: .55; pointer-events: none; transition: opacity .3s; }
+/* the show playing: Mixcloud's own small player, in a bar at the foot */
+.bar { position: fixed; z-index: 40; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 10px); border-radius: 18px; padding: 12px 12px 10px; color: var(--t);
+  background: linear-gradient(160deg, var(--a) 18%, var(--b) 100%); box-shadow: 0 20px 50px -20px rgba(0,0,0,.9); transform: translateY(140%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.bar.show { transform: none; }
+.bar .bt { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 0 4px 10px; }
+.bar b { display: block; font: 900 20px/.95 A; font-stretch: 62.5%; text-transform: uppercase; }
+.bar small { display: block; margin-top: 5px; font: 600 10px/1 I; letter-spacing: .13em; text-transform: uppercase; opacity: .8; }
+.bar button { flex: none; background: none; border: 1.5px solid currentColor; color: inherit; border-radius: 999px; font: 600 10px/1 I; letter-spacing: .12em; text-transform: uppercase; padding: 7px 10px; cursor: pointer; }
+.bar iframe { display: block; width: 100%; height: 60px; border: 0; border-radius: 10px; background: rgba(0,0,0,.2); }
+</style></head><body>
+<header>
+  <div class="hd"><h1>Sintonìa</h1><small id="count"></small></div>
+  <div class="ttl"><span>Archive</span><span id="pos"></span></div>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="scene" id="scene"><div class="crate" id="crate"><div class="floor" id="floor"></div></div></div>
+<p class="msg" id="msg">Digging through the archives…</p>
+<div class="spacer" id="spacer"></div>
+<p class="hint" id="hint">Scroll to dig · tap to play</p>
+<div class="bar" id="bar"><div class="bt"><div><b id="bt"></b><small id="bs"></small></div><button type="button" id="bx">Close</button></div><div id="bf"></div></div>
+<script>
+(() => {
+const S = {"nts1": {"name": "NTS", "short": "NTS", "user": "NTSRadio", "a": "#000000", "b": "#23283D", "t": "#FFFFFF"}, "kiosk": {"name": "Kiosk Radio", "short": "Kiosk", "user": "KioskRadio", "a": "#161616", "b": "#3D3630", "t": "#FFFFFF"}, "noods": {"name": "Noods Radio", "short": "Noods", "user": "NoodsRadio", "a": "#FFFFFF", "b": "#D8E8F4", "t": "#000000"}, "nopal": {"name": "Radio Nopal", "short": "Nopal", "user": "radionopal", "a": "#000000", "b": "#1C2C0D", "t": "#AAD924"}, "super45": {"name": "Super45", "short": "Super45", "user": "super45", "a": "#15202B", "b": "#123F68", "t": "#1493FB"}, "pass": {"name": "Pan African Space Station", "short": "PASS", "user": "chimurenga", "a": "#990000", "b": "#D8462A", "t": "#FFFFFF"}, "satellite": {"name": "Satellite Radio", "short": "Satellite", "user": "satelliteradio", "a": "#FE0000", "b": "#C2004C", "t": "#000000"}, "cashmere": {"name": "Cashmere Radio", "short": "Cashmere", "user": "CashmereRadio", "a": "#DCC8D7", "b": "#F0CDB4", "t": "#221A12"}, "wwfm": {"name": "Worldwide FM", "short": "Worldwide FM", "user": "worldwidefm", "a": "#000000", "b": "#0F302E", "t": "#FFFFFF"}, "hanoi": {"name": "Hà Nội Community Radio", "short": "Hà Nội CR", "user": "HàNộiCommunityRadio", "a": "#000C05", "b": "#2C3B10", "t": "#FFFA5B"}, "rbl": {"name": "Radio Banda Larga", "short": "Banda Larga", "user": "radiobandalarga", "a": "#FFA10B", "b": "#FF6440", "t": "#140A0D"}, "alhara": {"name": "Radio alHara", "short": "alHara", "user": "RadioAlhara", "a": "#000000", "b": "#2F2B1E", "t": "#FFFFFF"}};
+const STEP = 74, GAP = 26, SPREAD = 46, SHOW_BEHIND = 9, SHOW_FRONT = 1;
+const $ = (id) => document.getElementById(id), crate = $("crate"), root = document.documentElement;
+root.style.setProperty("--step", STEP + "px");
+let all = [], list = [], els = [], filter = "all", playing = null;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
+const day = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+const dayShort = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+function size() { const w = Math.round(Math.min(window.innerWidth * 0.68, 300)); root.style.setProperty("--w", w + "px"); root.style.setProperty("--d", Math.round(w * 0.064) + "px"); }
+size();
+// the latest shows of each station, from Mixcloud's public API (no pictures are used)
+Promise.allSettled(Object.entries(S).map(([id, s]) =>
+  fetch("https://api.mixcloud.com/" + encodeURIComponent(s.user) + "/cloudcasts/?limit=6").then((r) => r.ok ? r.json() : Promise.reject(r.status))
+    .then((j) => (j.data || []).filter((c) => c && c.key && c.name).map((c) => ({ id, key: c.key, name: clean(c.name), at: c.created_time, dur: +c.audio_length || 0 })))
+)).then((res) => {
+  all = res.flatMap((r) => r.status === "fulfilled" ? r.value : []).sort((x, y) => (y.at || "").localeCompare(x.at || ""));
+  if (!all.length) { $("msg").textContent = "Mixcloud didn’t answer. Try again in a moment."; return; }
+  $("msg").remove();
+  chips(); build();
+});
+function chips() {
+  const ids = Object.keys(S).filter((id) => all.some((c) => c.id === id));
+  $("chips").innerHTML = '<button type="button" data-f="all" aria-pressed="true">All</button>' + ids.map((id) => `<button type="button" data-f="${id}" aria-pressed="false">${esc(S[id].short)}</button>`).join("");
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    filter = b.dataset.f; $("chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    build(); window.scrollTo(0, 0); place();
+  });
+}
+function build() {
+  list = filter === "all" ? all.slice(0, 48) : all.filter((c) => c.id === filter);
+  els.forEach((e) => e.remove());
+  $("count").textContent = Object.keys(S).length + " radios";
+  $("spacer").style.setProperty("--n", Math.max(0, list.length - 1));
+  els = list.map((c, i) => {
+    const s = S[c.id], d = document.createElement("div");
+    d.className = "rec"; d.style.cssText = `--a:${s.a};--b:${s.b};--t:${s.t}`;
+    d.innerHTML =
+      `<div class="f front"><div class="lab"><span>${esc(s.name)}</span><span>${esc(day(c.at))}</span></div><b class="ti"><span>${esc(c.name)}</span></b>` +
+      `<div class="go"><i><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></i><span>${c.dur ? Math.round(c.dur / 60) + " min" : ""}</span></div></div>` +
+      `<div class="f back"></div><div class="f side right"></div><div class="f side left"></div>` +
+      `<div class="f cap top"><span>${esc(s.short)}</span><span>${esc(dayShort(c.at))}</span></div><div class="f cap bottom"></div>`;
+    d.addEventListener("click", () => tap(i));
+    crate.appendChild(d); return d;
+  });
+  fit(); place();
+}
+// a long title gets smaller until it fits on the sleeve; never cut
+function fit() {
+  els.forEach((d) => { const b = d.querySelector(".ti"), sp = b.firstChild; let px = 40; b.style.fontSize = px + "px";
+    while (px > 17 && (sp.offsetHeight > b.clientHeight - 26 || sp.scrollWidth > b.clientWidth)) { px -= 2; b.style.fontSize = px + "px"; } });
+}
+function tap(i) {
+  const f = window.scrollY / STEP;
+  if (Math.abs(i - f) > .5) { window.scrollTo({ top: i * STEP, behavior: "smooth" }); return; } // a record behind or flipped: bring it up
+  const c = list[i], s = S[c.id];
+  if (playing && playing.key === c.key) return;
+  playing = c; els.forEach((e, j) => e.classList.toggle("playing", j === i));
+  const bar = $("bar"); bar.style.cssText = `--a:${s.a};--b:${s.b};--t:${s.t}`;
+  $("bt").textContent = c.name; $("bs").textContent = s.name + " · " + day(c.at);
+  $("bf").innerHTML = '<iframe allow="autoplay" title="Mixcloud player" src="https://player-widget.mixcloud.com/widget/iframe/?' +
+    new URLSearchParams({ feed: c.key, hide_cover: "1", mini: "1", hide_artwork: "1", autoplay: "1" }).toString() + '"></iframe>';
+  bar.classList.add("show"); $("hint").style.opacity = "0";
+}
+$("bx").addEventListener("click", () => { playing = null; $("bf").innerHTML = ""; $("bar").classList.remove("show"); $("hint").style.opacity = ""; els.forEach((e) => e.classList.remove("playing")); });
+// each record's pose: the one in front stands up, lifted; those behind lean back; those already passed fall forward, as in a crate
+function place() {
+  const f = window.scrollY / STEP;
+  els.forEach((d, i) => {
+    const k = i - f, a = Math.min(1, Math.abs(k)), sg = k < 0 ? -1 : 1;
+    if (k > SHOW_BEHIND || k < -SHOW_FRONT) { d.style.visibility = "hidden"; return; }
+    d.style.visibility = "";
+    const ang = k >= 0 ? a * 11 : -a * 80, lift = (1 - a) * 30, z = -k * GAP - sg * a * SPREAD, turn = (1 - a) * 10;
+    d.style.transform = `translateZ(${z.toFixed(1)}px) translateY(${(-lift).toFixed(1)}px) rotateY(${turn.toFixed(1)}deg) rotateX(${ang.toFixed(1)}deg)`;
+    d.style.setProperty("--dim", (k >= 0 ? Math.min(.62, k * .075) : 0).toFixed(3));
+    d.style.setProperty("--op", (k >= 0 ? 1 : Math.max(0, 1 + k * 1.15)).toFixed(3)); // a record flipped forward falls and fades
+  });
+  const i = Math.max(0, Math.min(list.length - 1, Math.round(f)));
+  if (list[i]) { $("pos").textContent = (i + 1) + " / " + list.length; $("floor").style.setProperty("--glow", S[list[i].id].a); }
+}
+let raf = 0; window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); }, { passive: true });
+// settle on the nearest record when the scroll stops
+let snapT = 0; window.addEventListener("scroll", () => { clearTimeout(snapT); snapT = setTimeout(() => { const i = Math.round(window.scrollY / STEP); if (Math.abs(window.scrollY - i * STEP) > 1) window.scrollTo({ top: i * STEP, behavior: "smooth" }); }, 140); }, { passive: true });
+window.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const i = Math.round(window.scrollY / STEP) + (e.key === "ArrowDown" ? 1 : -1); window.scrollTo({ top: Math.max(0, i) * STEP, behavior: "smooth" }); } });
+window.addEventListener("resize", () => { size(); fit(); place(); });
+document.fonts.ready.then(() => { fit(); place(); });
+})();
+</script></body></html>
