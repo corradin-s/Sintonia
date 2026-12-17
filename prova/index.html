@@ -5341,6 +5341,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     ax.w = Math.round(Math.max(150, Math.min(cap, top > 0 ? (avail - 8) / 1.12 : cap))); ax.step = Math.round(Math.max(56, ax.w * .3));
     if (wide) { // how many records fit whole on the right, in this window
       const sr = s0.getBoundingClientRect(), room = window.innerWidth - (sr.left + sr.width / 2) - 14;
+      ax.w = Math.max(150, Math.min(ax.w, Math.floor(room / 1.42))); ax.step = Math.round(Math.max(56, ax.w * .3)); // at least three whole on the right
       ax.nL = 1; ax.nR = Math.max(1, Math.min(6, Math.floor((room - ax.w * .74 - ax.w * .5 * Math.cos(64 * Math.PI / 180) - ax.w * .06) / (ax.w * .2)) + 1));
     } else { ax.nL = 4; ax.nR = 4; }
     const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .05) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
