@@ -4394,6 +4394,14 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     c.font = fBig(nm.px); c.fillStyle = rgba(ink, 0.94); c.textAlign = "left";
     let by = base;
     for (let j = nm.lines.length - 1; j >= 0; j--) { c.fillText(nm.lines[j], M - nm.px * 0.02, by); by -= nm.px * nm.lh; }
+    // (sharefix.py) what's on air, under the name: the show, then LIVE NOW or RERUN, small and spaced
+    if (d.show) {
+      let y = base + 100;
+      c.font = fBody(600, 50); c.fillStyle = rgba(ink, 0.94);
+      wrap(c, d.show, W, 2).forEach((l) => { c.fillText(l, M, y); y += 62; });
+      c.font = fBody(500, 28); c.fillStyle = rgba(ink, 0.66);
+      spaced(c, d.live ? "LIVE NOW" : String(d.chip || "On air").toUpperCase(), M, y + 6, 6);
+    }
     // the foot: the cat reaching up beside Sintonìa, small, above Instagram's reply bar
     const footY = 1590, catH = 92, cvb = CAT.vb || [400, 332, 1248, 1385], catW = catH * cvb[2] / cvb[3];
     let x = M;
