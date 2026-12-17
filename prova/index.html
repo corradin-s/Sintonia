@@ -7243,20 +7243,6 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
       } catch (e) { st.textContent = "Offline"; }
       setTimeout(() => { st.textContent = "›"; busy = false; }, 2500);
     });
-    // (autoupd.py) on its own: at launch and when the app comes back after a while, a newer version opens by itself,
-    // never while a station or a show is playing (the phone keeps the old copy otherwise, sometimes for long)
-    const quiet = () => !(state === "live" || state === "loading" || (arch && (arch.playing || arch.loading)));
-    async function autoCheck() {
-      if (isNaN(lm) || !quiet() || document.hidden) return;
-      try {
-        const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" });
-        const nl = Date.parse(r.headers.get("last-modified") || "");
-        if (!isNaN(nl) && nl > lm + 1000 && quiet() && !document.hidden) { try { await fetch(location.pathname, { cache: "reload" }); } catch (e) {} location.reload(); }
-      } catch (e) {}
-    }
-    setTimeout(autoCheck, 4000);
-    let goneAt = 0;
-    document.addEventListener("visibilitychange", () => { if (document.hidden) goneAt = Date.now(); else if (goneAt && Date.now() - goneAt > 60000) setTimeout(autoCheck, 800); });
   })();
   runIntro(); // (intro.py)
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
