@@ -1626,6 +1626,8 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-now { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0 16px; } /* one row: the station, date and length, then Play (the title is on the record) */
 .ax-now .ax-k { flex: 1; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
 .ax-now[hidden] { display: none; }
+.ax-now { flex-wrap: wrap; } .ax-hint { order: 3; flex: 1 0 100%; margin: 0; font-size: 13.5px; font-weight: 500; line-height: 1.4; color: var(--muted); } .ax-hint[hidden] { display: none; } /* (archfix.py) */
+.ax-hint a, .fp-aw a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .ax-k { margin: 0; display: flex; justify-content: space-between; gap: 12px; font: 600 10.5px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .ax-k span:last-child { font-variant-numeric: tabular-nums; }
 .ax-t { margin: 0; font-family: var(--f-display); font-weight: 850; font-stretch: 62%; font-size: 28px; line-height: .92; text-transform: uppercase; overflow-wrap: anywhere; min-height: 1.84em; }
@@ -2035,6 +2037,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     </div>
     <div class="ax-now" id="ax-now" hidden>
       <p class="ax-k"><span id="ax-st"></span><span id="ax-pos"></span></p>
+      <p class="ax-hint" id="ax-hint" hidden></p>
       <div class="ax-acts"><button class="ax-play" id="ax-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Play</span></button></div>
     </div>
   </section>
@@ -5170,7 +5173,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
   }
   function mcMake(key) { // Mixcloud's player, in the page and asked for its controls
     mcFrame = document.createElement("iframe");
-    mcFrame.allow = "autoplay; encrypted-media"; mcFrame.title = "Mixcloud player"; mcFrame.src = mcSrc(key);
+    mcFrame.allow = "autoplay; encrypted-media"; mcFrame.title = "Mixcloud player"; mcFrame.src = mcSrc(key); mcFrame.dataset.key = key;
     $("mcx").appendChild(mcFrame); // in the page first: the widget talks to the frame's window
     const w = window.Mixcloud.PlayerWidget(mcFrame);
     mcHandshake(mcFrame, w);
@@ -5198,6 +5201,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     if (w0 && typeof w0.load === "function") { // ready: told within the tap
       try {
         archEnsureBound();
+        if (mcFrame) mcFrame.dataset.key = key;
         await w0.load(key, true);
         compTouch(); // right after Mixcloud took the show: the lock screen's most recent
       } catch (e) {}
@@ -5206,6 +5210,14 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     }
     // Mixcloud's player can take a while to start: then the poster says so, and its own player stays out of sight
     setTimeout(() => { if (arch && arch.key === key && !arch.started && !arch.needTap && !arch.error) { arch.slow = true; renderPlayer(); } }, 10000);
+    // (archfix.py) its controls may never answer (on the iPhone's Home Screen app they sometimes don't): then, after a few
+    // seconds, Mixcloud's own player comes up with this show in it, for one tap on its ▶
+    setTimeout(() => {
+      if (!arch || arch.key !== key || arch.started || arch.needTap || arch.error) return;
+      if (!mcFrame) { if (!window.Mixcloud) return; mcMake(key); }
+      else if (mcFrame.dataset.key !== key && !(mcWidget && typeof mcWidget.load === "function")) { mcFrame.dataset.key = key; mcFrame.src = mcSrc(key); }
+      arch.needTap = true; arch.slow = false; box.classList.add("show"); renderPlayer();
+    }, 4000);
     try {
       await mcLoadScript();
       const fresh = !mcFrame, w = fresh ? mcMake(key) : mcWidget;
@@ -5222,6 +5234,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       if (arch && arch.key === key) { arch.error = true; arch.loading = false; renderPlayer(); }
     }
   }
+  const mcOut = (A) => A && A.key ? ` <a href="https://www.mixcloud.com${encodeURI(A.key)}" target="_blank" rel="noopener">Open it in Mixcloud</a>` : ""; // (archfix.py)
   function archStop() {
     if (!arch) return;
     arch = null;
@@ -5343,6 +5356,9 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     if (!ax || !ax.els.length) return;
     const c = ax.list[Math.max(0, ax.cur)], on = !!(arch && c && arch.key === c.key && (arch.playing || arch.loading));
     $("ax-play").querySelector("span").textContent = on ? "Pause" : "Play";
+    const A = arch && c && arch.key === c.key ? arch : null, hint = $("ax-hint"); // (archfix.py)
+    const msg = !A ? "" : A.needTap ? "One more tap: press ▶ in Mixcloud’s player, at the bottom of the screen." : A.error ? "This show didn’t start." : A.slow && !A.playing ? "Mixcloud is taking a while to start this show…" : "";
+    hint.hidden = !msg; if (msg) hint.innerHTML = msg + mcOut(A);
     $("ax-play").querySelector("svg").innerHTML = on ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
   }
   function axPlayI(i) {
@@ -5495,8 +5511,8 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       `<button class="fp-act" type="button" data-fp="info">${fpIcon("info")}<span>Info</span></button></div>`;
     // (archtab.py) the past shows have their own page now: here only the show playing, its messages and the way back to live
     if (A) h += '<div class="fp-arch"><div class="fp-ah"><span>From the archive</span><button class="fp-alive" type="button" data-fp="arch-live">Back to live</button></div>' +
-      (A.needTap ? '<p class="fp-aw tap">One more tap: press ▶ in Mixcloud’s player, at the bottom of the screen.</p>' : A.slow && !A.playing && !A.error ? '<p class="fp-aw">Mixcloud is taking a while to start this show…</p>' : "") +
-      (A.error ? '<p class="fp-aw">This show didn’t start. Try again, or pick another one in the Archive.</p>' : "") + "</div>";
+      (A.needTap ? '<p class="fp-aw tap">One more tap: press ▶ in Mixcloud’s player, at the bottom of the screen.' + mcOut(A) + '</p>' : A.slow && !A.playing && !A.error ? '<p class="fp-aw">Mixcloud is taking a while to start this show…' + mcOut(A) + '</p>' : "") +
+      (A.error ? '<p class="fp-aw">This show didn’t start.' + mcOut(A) + '</p>' : "") + "</div>";
     fp.style.setProperty("--fc", st.dot);
     const ground = placeLight(readableGround(st.c, st.t), st.t, st.tz);
     if (glass) { // (vetro.py) the page's own ground, with the station's glow at the top; its colours only on the cover
