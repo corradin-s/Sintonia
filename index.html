@@ -456,6 +456,10 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 .now-k.live .rr { border-color: currentColor; }
 .now.plays .now-t { font-weight: 500; font-size: 12px; line-height: 1.3; opacity: .82; -webkit-line-clamp: 3; }
 .tile .meta { font-size: 10.5px; opacity: .88; row-gap: 6px; }
+/* (genres.py) the genres: a line of labels in the mono of the place and time, whole words only */
+.tile .gen { display: flex; flex-wrap: wrap; row-gap: 2px; font-family: var(--f-mono); font-size: 9.5px; line-height: 1.35; letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
+html[data-look="a"] .tile .gen { order: 3; }
+.gen > span:not(:last-child)::after, .ax-gen > span:not(:last-child)::after { content: "·"; margin: 0 .45em; } /* the dot ends a line, never starts one */
 .tile .meta .wk-br { margin-top: -6px; }
 .tile .pin svg { width: 19px; height: 19px; }
 @media (max-width: 599px) { .tile .meta .clock { flex-basis: 100%; } } /* on a phone the clock always under the place, so every tile lines up */
@@ -1615,6 +1619,7 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-top { transform: translateZ(calc(var(--axd) / -2)) rotateX(90deg) translateZ(calc(var(--axw) / 2)); background: var(--edge); }
 .ax-bottom { transform: translateZ(calc(var(--axd) / -2)) rotateX(-90deg) translateZ(calc(var(--axw) / 2)); background: var(--edge); }
 .ax-lab { display: flex; justify-content: space-between; gap: 8px; font: 600 clamp(9px, calc(var(--axw) * .036), 14px)/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.ax-gen { display: flex; flex-wrap: wrap; row-gap: 1px; margin-top: calc(var(--axw) * .025); font: 500 clamp(8.5px, calc(var(--axw) * .032), 12.5px)/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; opacity: .72; } /* (genres.py) */
 .ax-ti { flex: 1; min-height: 0; display: flex; align-items: flex-end; padding-top: 8px; overflow: hidden;
   font-family: var(--f-display); font-weight: 900; font-stretch: 62.5%; font-size: 32px; line-height: .9; text-transform: uppercase; overflow-wrap: anywhere; }
 /* the rail: the phone's own sideways scrolling, one stop per record, over the records */
@@ -2217,6 +2222,14 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     };
   });
   const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
+  // (genres.py) a few words for what each station plays, from what it says it plays (the whole sentence is in Info)
+  const GENRES = { nts1: ["Jazz", "Ambient", "Club"], nts2: ["Jazz", "Ambient", "Club"], wwfm: ["Jazz", "Soul", "Latin"], kiosk: ["Electronic", "Experimental", "Jazz"], raheem: ["Electronic", "Jazz", "Soul"], cashmere: ["Experimental", "Ambient", "Sound art"], noods: ["Club", "Dub", "Jazz"], stegi: ["Sound art", "Talks"], alhara: ["Arabic", "Electronic", "Experimental"], super45: ["Indie", "Alternative", "Pop"], deepspace: ["Techno", "House", "Electro"], newtown: ["Indie", "Rap", "Electronic"], hanoi: ["Electronic", "Experimental", "Vietnamese"], parea: ["Techno", "UK garage", "Jungle"], rmr: ["Electronic", "Ambient", "Dub"], lahmacun: ["Electronic", "Club", "Experimental"], estakada: ["Alternative", "Electronic", "Ambient"], mutant: ["Experimental", "Techno", "Post-punk"], lithium: ["Electronic", "Club", "Bass"], pass: ["African", "Sound art", "Talks"], sonic: ["Electronic", "Alternative", "African"], lake: ["Experimental", "Ambient", "Sound art"], ida: ["Jazz", "Rock", "Classical"], retreat: ["Experimental", "Sound art", "Club"], rotation: ["DJ sets", "All genres"], nopal: ["Mexican", "Latin American"], satellite: ["World", "Jazz", "Afrobeat"], bcr: ["Ambient", "Molam", "Balearic"], rough: ["Electronic", "Club", "Live sets"], rbl: ["Electronic", "Bass", "Jazz"], verslibre: ["Ambient", "Jazz", "Drum & bass"], pinata: ["Electronic", "Club", "Alternative"], ehfm: ["Electronic", "Hip-hop", "Folk"], relativa: ["Electronic", "Ambient", "Jazz"] };
+  stations.forEach((st) => {
+    const g = GENRES[st.id], lb = st.el.querySelector(".label"); if (!g || !lb) return;
+    const e = document.createElement("span"); e.className = "gen";
+    g.forEach((x) => { const t = document.createElement("span"); t.textContent = x; e.appendChild(t); });
+    lb.insertBefore(e, lb.querySelector(".meta"));
+  });
 
   /* ---------- receiver: tuning strip of cities, west to east ---------- */
   // one column per city, ordered by longitude
@@ -3713,7 +3726,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       if (!info || (info.auto && nx)) { // nothing on, or only the automatic playlist: when the next live show is
         if (!nx) { // (gridlook.py) nothing on and no live show to announce: what the station plays
           let pl = ""; try { pl = (INFO[st.id] || {}).plays || ""; } catch (e) {}
-          if (!pl) { box.hidden = true; return; }
+          if (!pl || GENRES[st.id]) { box.hidden = true; return; } // (genres.py) the labels say it
           const k1 = box.querySelector(".now-k"); k1.textContent = "Plays"; k1.classList.remove("live");
           box.querySelector(".now-t").textContent = pl; box.classList.add("plays");
           const s1 = box.querySelector(".now-s"); s1.textContent = ""; s1.hidden = true;
@@ -5253,12 +5266,18 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
   var ax = { all: null, list: [], els: [], filter: "all", loading: false, step: 70, w: 230, cur: -1, vis: [] };
   const axRail = $("ax-rail");
   const axIds = () => Object.keys(ARCH).filter((id) => byId[id] && !(id === "nts2" && ARCH.nts1 === ARCH.nts2)); // NTS 1 and 2 share one account
+  const axTags = (c, id) => { // (genres.py)
+    const st = byId[id] || {}, no = [st.name, AX_SHORT[id], st.city].filter(Boolean).map((x) => x.toLowerCase()), seen = new Set();
+    return (Array.isArray(c.tags) ? c.tags : []).map((t) => String((t && t.name) || "").replace(/\s+shows?$/i, "").trim())
+      .filter((n) => { const l = n.toLowerCase(); if (!n || n.length > 22 || seen.has(l) || no.includes(l) || /^(radio|mix|mixes|dj|dj ?mix|dj ?set|live|show|podcast|music|mixtape|guest ?mix|radio ?show|set)$/.test(l)) return false; seen.add(l); return true; })
+      .slice(0, 3);
+  };
   function axLoad() {
     if (ax.all || ax.loading) return;
     ax.loading = true; $("ax-msg").textContent = "Digging through the archives…"; $("ax-msg").hidden = false;
     Promise.allSettled(axIds().map((id) => fetch("https://api.mixcloud.com/" + encodeURIComponent(ARCH[id]) + "/cloudcasts/?limit=8")
       .then((r) => r.ok ? r.json() : Promise.reject(r.status))
-      .then((j) => (j.data || []).filter((c) => c && c.key && c.name).map((c) => ({ id, key: c.key, name: clean(c.name), at: c.created_time || "", date: archDate(c.created_time), dur: +c.audio_length || 0 })))
+      .then((j) => (j.data || []).filter((c) => c && c.key && c.name).map((c) => ({ id, key: c.key, name: clean(c.name), at: c.created_time || "", date: archDate(c.created_time), dur: +c.audio_length || 0, tags: axTags(c, id) })))
     )).then((res) => {
       ax.loading = false;
       const all = res.flatMap((r) => r.status === "fulfilled" ? r.value : []).sort((x, y) => y.at.localeCompare(x.at));
@@ -5301,7 +5320,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     const c = ax.list[i], st = byId[c.id], d = document.createElement("div");
     d.className = "ax-rec"; d.dataset.id = c.id; d.dataset.i = i; d.style.setProperty("--c", st.c); d.style.setProperty("--t", st.t);
     d.innerHTML =
-      `<div class="ax-f ax-front"><div class="ax-lab"><span>${esc(AX_SHORT[c.id] || st.name)}</span><span>${esc(c.date.replace(/ \d{4}$/, ""))}</span></div><b class="ax-ti"><span>${esc(c.name)}</span></b></div>` +
+      `<div class="ax-f ax-front"><div class="ax-lab"><span>${esc(AX_SHORT[c.id] || st.name)}</span><span>${esc(c.date.replace(/ \d{4}$/, ""))}</span></div>${c.tags && c.tags.length ? `<div class="ax-gen">${c.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}<b class="ax-ti"><span>${esc(c.name)}</span></b></div>` +
       `<div class="ax-f ax-back"></div>${ax.mids}<div class="ax-f ax-side ax-right"></div><div class="ax-f ax-side ax-left"></div><div class="ax-f ax-cap ax-top"></div><div class="ax-f ax-cap ax-bottom"></div>`;
     $("ax-row").appendChild(d); axFitOne(d); return d;
   }
@@ -5320,6 +5339,8 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .05) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
   }
   function axFitOne(d) { // a long title gets smaller until it fits on the sleeve; never cut
+    const g = d.querySelector(".ax-gen"); // (genres.py)
+    if (g) { const lh = parseFloat(getComputedStyle(g).lineHeight) || 14; while (g.children.length > 1 && g.offsetHeight > lh * 2.3) g.lastElementChild.remove(); }
     const b = d.querySelector(".ax-ti"), sp = b.firstChild; let px = Math.round(ax.w * .14); b.style.fontSize = px + "px";
     while (px > 13 && (sp.offsetHeight > b.clientHeight - 6 || sp.scrollWidth > b.clientWidth)) { px -= 1; b.style.fontSize = px + "px"; }
   }
