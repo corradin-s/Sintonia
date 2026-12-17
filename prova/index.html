@@ -1622,6 +1622,15 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-play svg { width: 14px; height: 14px; fill: currentColor; }
 .ax-d { font: 600 10.5px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .ax-play:focus-visible, .ax-chips button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (min-width: 900px) { /* a computer: the show's details on the left, the records big beside them */
+  #view-archive:not([hidden]) { display: grid; grid-template-columns: minmax(260px, 28%) minmax(0, 1fr); column-gap: 28px; }
+  #view-archive > .hero, #view-archive > .ax-chips { grid-column: 1 / -1; }
+  #view-archive > .ax-now { grid-column: 1; grid-row: 3; align-self: center; gap: 12px; padding: 0; }
+  #view-archive > .ax-stage { grid-column: 2; grid-row: 3; margin-left: 0; }
+  .ax-scene { overflow: visible; clip-path: inset(-60px -100vw -60px 0); } /* the row runs on to the window's right edge, never over the details */
+  .ax-t { min-height: 0; }
+  .ax-play { justify-self: start; padding: 13px 22px 13px 18px; font-size: 15px; }
+}
 /* ---------- (align.py) the other pages as the Home: each station in its colour and its companion, the same soft light from below ---------- */
 html[data-look] .pick[data-id], html[data-look] .sh-head[data-id], html[data-look] .fp-cover[data-id], html[data-look] .swatch[data-id]:not(.idle) {
   --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white); background: radial-gradient(130% 75% at 50% 112%, color-mix(in oklab, var(--gg) 88%, transparent) 0%, color-mix(in oklab, var(--gg) 85%, transparent) 10%, color-mix(in oklab, var(--gg) 77%, transparent) 20%, color-mix(in oklab, var(--gg) 66%, transparent) 30%, color-mix(in oklab, var(--gg) 53%, transparent) 40%, color-mix(in oklab, var(--gg) 40%, transparent) 50%, color-mix(in oklab, var(--gg) 28%, transparent) 60%, color-mix(in oklab, var(--gg) 18%, transparent) 70%, color-mix(in oklab, var(--gg) 11%, transparent) 80%, color-mix(in oklab, var(--gg) 7%, transparent) 90%, transparent 100%), radial-gradient(90% 55% at 0% 0%, color-mix(in oklab, var(--gl) 45%, transparent) 0%, color-mix(in oklab, var(--gl) 44%, transparent) 10%, color-mix(in oklab, var(--gl) 40%, transparent) 20%, color-mix(in oklab, var(--gl) 34%, transparent) 30%, color-mix(in oklab, var(--gl) 27%, transparent) 40%, color-mix(in oklab, var(--gl) 20%, transparent) 50%, color-mix(in oklab, var(--gl) 14%, transparent) 60%, color-mix(in oklab, var(--gl) 9%, transparent) 70%, color-mix(in oklab, var(--gl) 6%, transparent) 80%, color-mix(in oklab, var(--gl) 3%, transparent) 90%, transparent 100%), linear-gradient(180deg, color-mix(in oklab, var(--ga), var(--gb) 0%) 0%, color-mix(in oklab, var(--ga), var(--gb) 4%) 12%, color-mix(in oklab, var(--ga), var(--gb) 16%) 25%, color-mix(in oklab, var(--ga), var(--gb) 32%) 38%, color-mix(in oklab, var(--ga), var(--gb) 50%) 50%, color-mix(in oklab, var(--ga), var(--gb) 68%) 62%, color-mix(in oklab, var(--ga), var(--gb) 84%) 75%, color-mix(in oklab, var(--ga), var(--gb) 96%) 88%, color-mix(in oklab, var(--ga), var(--gb) 100%) 100%) !important; color: var(--t) !important; }
@@ -5321,8 +5330,10 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function axSize() {
     // as big as the screen allows with the show's details and Play still above the player bar, no scrolling
     const vw = window.innerWidth, s0 = $("ax-stage"), top = s0.getBoundingClientRect().top + window.scrollY;
-    const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - 158;
-    ax.w = Math.round(Math.max(150, Math.min(vw * .58, 250, top > 0 ? (avail - 8) / 1.12 : 250))); ax.step = Math.round(Math.max(56, ax.w * .3));
+    // on a computer (a wide window) the records get much bigger, the show's details go in one row with Play beside them
+    const wide = window.matchMedia("(min-width: 900px)").matches, cap = wide ? Math.min(s0.clientWidth * .55, 520) : Math.min(vw * .58, 250);
+    const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - (wide ? 16 : 158);
+    ax.w = Math.round(Math.max(150, Math.min(cap, top > 0 ? (avail - 8) / 1.12 : cap))); ax.step = Math.round(Math.max(56, ax.w * .3));
     const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .065) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
   }
   function axFit() { // a long title gets smaller until it fits on the sleeve; never cut
@@ -5351,7 +5362,8 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const st = byId[c.id];
     $("ax-st").textContent = st.name + " · " + c.date + (c.dur ? " · " + Math.round(c.dur / 60) + " min" : ""); $("ax-pos").textContent = (ax.list.indexOf(c) + 1) + " / " + ax.list.length;
     const t = $("ax-t"); t.textContent = c.name; // up to two lines: a long title gets smaller, never cut
-    let px = 28; t.style.fontSize = px + "px"; while (px > 18 && t.scrollHeight > px * .92 * 2 + 3) { px -= 1; t.style.fontSize = px + "px"; }
+    const wide = window.matchMedia("(min-width: 900px)").matches, lines = wide ? 4 : 2;
+    let px = wide ? 40 : 28; t.style.fontSize = px + "px"; while (px > 18 && t.scrollHeight > px * .92 * lines + 3) { px -= 1; t.style.fontSize = px + "px"; }
     $("ax-glow").style.setProperty("--glow", st.c);
     axMark();
   }
