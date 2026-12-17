@@ -124,6 +124,7 @@ html, body, * { touch-action: pan-x pan-y; }
   min-width: 0; text-align: left; cursor: pointer; color: var(--muted);
 }
 .greet b { color: var(--ink); font-weight: 500; }
+html[data-view="stations"] .greet { color: color-mix(in srgb, var(--ink) 74%, transparent); } /* (topfade.py) readable over the station's glow */
 .greet:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
 
 /* first-run card asking for a name */
@@ -544,6 +545,8 @@ body { background: transparent; }
 .aura { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; --auk: 46%;
   transition: opacity .9s ease, --au1 1.6s ease, --au2 1.6s ease, --au3 1.6s ease; }
 :root[data-theme="light"] .aura { --auk: 30%; }
+.aura i:nth-child(1) { --auk: 34%; } /* (topfade.py) the glow behind the greeting and the wordmark a little softer */
+:root[data-theme="light"] .aura i:nth-child(1) { --auk: 24%; }
 html[data-view="stations"] .aura { opacity: .55; }
 html[data-view="stations"][data-state="live"] .aura, html[data-view="stations"][data-state="loading"] .aura { opacity: 1; }
 html[data-view="stations"] .wrap::before { opacity: 0; }
@@ -985,6 +988,9 @@ body[data-state="loading"] .fp-big { animation: pulse 1.1s ease-in-out infinite;
   background: var(--dock); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%);
   -webkit-transform: translateZ(0); transform: translateZ(0);
 }
+/* (topfade.py) under the status bar, no hard edge: the strip fades into the page over a few lines */
+.topbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: min(36px, env(safe-area-inset-top, 0px));
+  background: linear-gradient(var(--dock), color-mix(in srgb, var(--dock) 40%, transparent) 45%, transparent); }
 .player {
   position: relative;
   padding-top: 10px; padding-bottom: 9px;
