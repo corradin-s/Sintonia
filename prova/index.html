@@ -1611,25 +1611,26 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-cells { display: flex; height: 100%; width: max-content; padding: 0 calc(50% - var(--axstep) / 2); }
 .ax-cells i { flex: none; width: var(--axstep); height: 100%; scroll-snap-align: center; }
 .ax-msg { position: absolute; left: 0; right: 0; top: 45%; margin: 0; text-align: center; font: 600 10.5px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
-.ax-now { display: grid; gap: 8px; padding: 2px 0 16px; }
+.ax-now { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0 16px; } /* one row: the station, date and length, then Play (the title is on the record) */
+.ax-now .ax-k { flex: 1; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
 .ax-now[hidden] { display: none; }
 .ax-k { margin: 0; display: flex; justify-content: space-between; gap: 12px; font: 600 10.5px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .ax-k span:last-child { font-variant-numeric: tabular-nums; }
 .ax-t { margin: 0; font-family: var(--f-display); font-weight: 850; font-stretch: 62%; font-size: 28px; line-height: .92; text-transform: uppercase; overflow-wrap: anywhere; min-height: 1.84em; }
-.ax-acts { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.ax-acts { flex: none; display: flex; align-items: center; gap: 12px; }
 .ax-play { appearance: none; -webkit-appearance: none; border: 0; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px 11px 15px; border-radius: 999px; cursor: pointer;
   background: var(--ink); color: var(--bg); font: 600 14px/1 var(--f-body); }
 .ax-play svg { width: 14px; height: 14px; fill: currentColor; }
 .ax-d { font: 600 10.5px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .ax-play:focus-visible, .ax-chips button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (min-width: 900px) { /* a computer: the show's details on the left, the records big beside them */
-  #view-archive:not([hidden]) { display: grid; grid-template-columns: minmax(260px, 28%) minmax(0, 1fr); column-gap: 28px; }
+@media (min-width: 900px) { /* a computer: the station, date and Play on the left, the records big beside them */
+  #view-archive:not([hidden]) { display: grid; grid-template-columns: minmax(220px, 24%) minmax(0, 1fr); column-gap: 28px; }
   #view-archive > .hero, #view-archive > .ax-chips { grid-column: 1 / -1; }
-  #view-archive > .ax-now { grid-column: 1; grid-row: 3; align-self: center; gap: 12px; padding: 0; }
+  #view-archive > .ax-now { grid-column: 1; grid-row: 3; align-self: center; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0; }
+  #view-archive > .ax-now .ax-k { flex: none; width: 100%; }
   #view-archive > .ax-stage { grid-column: 2; grid-row: 3; margin-left: 0; }
   .ax-scene { overflow: visible; clip-path: inset(-60px -100vw -60px 0); } /* the row runs on to the window's right edge, never over the details */
-  .ax-t { min-height: 0; }
-  .ax-play { justify-self: start; padding: 13px 22px 13px 18px; font-size: 15px; }
+  .ax-play { padding: 13px 22px 13px 18px; font-size: 15px; }
 }
 /* ---------- (align.py) the other pages as the Home: each station in its colour and its companion, the same soft light from below ---------- */
 html[data-look] .pick[data-id], html[data-look] .sh-head[data-id], html[data-look] .fp-cover[data-id], html[data-look] .swatch[data-id]:not(.idle) {
@@ -2024,7 +2025,6 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     </div>
     <div class="ax-now" id="ax-now" hidden>
       <p class="ax-k"><span id="ax-st"></span><span id="ax-pos"></span></p>
-      <h3 class="ax-t" id="ax-t"></h3>
       <div class="ax-acts"><button class="ax-play" id="ax-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Play</span></button></div>
     </div>
   </section>
@@ -5333,8 +5333,8 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     // as big as the screen allows with the show's details and Play still above the player bar, no scrolling
     const vw = window.innerWidth, s0 = $("ax-stage"), top = s0.getBoundingClientRect().top + window.scrollY;
     // on a computer (a wide window) the records get much bigger, the show's details go in one row with Play beside them
-    const wide = window.matchMedia("(min-width: 900px)").matches, cap = wide ? Math.min(s0.clientWidth * .55, 520) : Math.min(vw * .58, 250);
-    const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - (wide ? 16 : 158);
+    const wide = window.matchMedia("(min-width: 900px)").matches, cap = wide ? Math.min(s0.clientWidth * .55, 520) : Math.min(vw * .66, 300);
+    const dock = (document.querySelector(".dock") || {}).offsetHeight || 150, avail = window.innerHeight - top - dock - (wide ? 16 : 76);
     ax.w = Math.round(Math.max(150, Math.min(cap, top > 0 ? (avail - 8) / 1.12 : cap))); ax.step = Math.round(Math.max(56, ax.w * .3));
     const s = $("ax-stage"); s.style.setProperty("--axw", ax.w + "px"); s.style.setProperty("--axd", Math.round(ax.w * .05) + "px"); s.style.setProperty("--axr", Math.round(ax.w * .085) + "px"); s.style.setProperty("--axstep", ax.step + "px");
   }
@@ -5364,9 +5364,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const c = ax.list[ax.cur < 0 ? 0 : ax.cur]; if (!c) return;
     const st = byId[c.id];
     $("ax-st").textContent = st.name + " · " + c.date + (c.dur ? " · " + Math.round(c.dur / 60) + " min" : ""); $("ax-pos").textContent = (ax.list.indexOf(c) + 1) + " / " + ax.list.length;
-    const t = $("ax-t"); t.textContent = c.name; // up to two lines: a long title gets smaller, never cut
-    const wide = window.matchMedia("(min-width: 900px)").matches, lines = wide ? 4 : 2;
-    let px = wide ? 40 : 28; t.style.fontSize = px + "px"; while (px > 18 && t.scrollHeight > px * .92 * lines + 3) { px -= 1; t.style.fontSize = px + "px"; }
+    $("ax-play").setAttribute("aria-label", "Play " + c.name + ", " + st.name); // the title is on the record, not written again under it
     $("ax-glow").style.setProperty("--glow", st.c);
     axMark();
   }
