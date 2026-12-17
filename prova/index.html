@@ -1585,7 +1585,7 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
   background: radial-gradient(closest-side, color-mix(in oklab, var(--glow, #000) 40%, rgba(0,0,0,.55)), transparent); filter: blur(6px); transition: background .4s; }
 .ax-row { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; } /* straight on: the middle record's face sits at depth 0, so its writing stays sharp */
 .ax-rec { position: absolute; left: calc(var(--axw) / -2); top: calc(var(--axw) / -2); width: var(--axw); height: var(--axw);
-  transform-style: preserve-3d; will-change: transform; --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white);  --edge: color-mix(in oklab, var(--gb, var(--c)) 84%, black); }
+  transform-style: preserve-3d; will-change: transform; --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white);  --edge-a: color-mix(in oklab, var(--ga, var(--c)) 80%, black); --edge-b: color-mix(in oklab, var(--gb, var(--c)) 80%, black); --edge: linear-gradient(var(--edge-a), var(--edge-b)); }
 .ax-f { position: absolute; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .ax-front, .ax-back, .ax-mid { left: 0; top: 0; width: var(--axw); height: var(--axw); border-radius: var(--axr, 18px); } /* rounded as the Home's cards */
 .ax-front { transform: translateZ(0); color: var(--t); padding: calc(var(--axr, 18px) * .7 + 5px) calc(var(--axr, 18px) * .75 + 5px) calc(var(--axr, 18px) * .65 + 4px); /* clear of the rounded corners, on every screen */ display: flex; flex-direction: column; overflow: hidden;
@@ -1595,8 +1595,10 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-back { transform: translateZ(calc(var(--axd) * -1)) rotateY(180deg); background: var(--edge); }
 .ax-side { left: calc((var(--axw) - var(--axd)) / 2); top: var(--axr, 18px); width: var(--axd); height: calc(var(--axw) - 2 * var(--axr, 18px)); }
 /* the rounded corners of the thickness: the sleeve's shape repeated between front and back */
-.ax-mid { transform: translateZ(calc(var(--axd) * var(--k) * -1)); background: var(--edge); }
-@supports (color: oklch(from red l c h)) { .ax-rec { --edge: oklch(from var(--gb, var(--c)) calc(l * .86) c h); } } /* the edge: the record's own colour, a little darker, never a dark rim on a light record */ /* thin slices, close together: the rounded corners of the thickness look solid */
+.ax-mid { transform: translateZ(calc(var(--axd) * var(--k) * -1)); background: color-mix(in oklab, var(--edge-a), var(--edge-b)); } /* one plain colour: many slices with gradients are too heavy to draw */
+@supports (color: oklch(from red l c h)) { .ax-rec { --edge-a: oklch(from var(--ga, var(--c)) calc(l * .8) c h); --edge-b: oklch(from var(--gb, var(--c)) calc(l * .8) c h); } }
+/* the edges follow the sleeve: its colour at each height, a little darker; never lighter than the face, never a dark rim on a light record */
+.ax-top { background: var(--edge-a) !important; } .ax-bottom, .ax-back { background: var(--edge-b) !important; } /* thin slices, close together: the rounded corners of the thickness look solid */
 /* the edges, a shade darker than the sleeve: the record's thickness */
 .ax-right { transform: translateZ(calc(var(--axd) / -2)) rotateY(90deg) translateZ(calc(var(--axw) / 2)); background: var(--edge); }
 .ax-left { transform: translateZ(calc(var(--axd) / -2)) rotateY(-90deg) translateZ(calc(var(--axw) / 2)); background: var(--edge); }
