@@ -7077,11 +7077,12 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
       el.appendChild(sym);
       for (let j = 0; j < N; j++) {
         const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        sv.setAttribute("viewBox", "400 332 1248 1385");
+        sv.setAttribute("viewBox", (cat && cat.ownerSVGElement && cat.ownerSVGElement.getAttribute("viewBox")) || "400 332 1248 1385");
         sv.innerHTML = '<use href="#in-cat-p"></use>';
         paint(sv, N - 1 - j); obj.appendChild(sv);
       }
-      const h = Math.min(W * .42, H * .24, 190), w = h * 1248 / 1385;
+      const cvb = ((cat && cat.ownerSVGElement && cat.ownerSVGElement.getAttribute("viewBox")) || "400 332 1248 1385").split(/\s+/).map(Number);
+      const h = Math.min(W * .42, H * .24, 190), w = h * cvb[2] / cvb[3];
       obj.style.left = (W - w) / 2 + "px"; obj.style.top = (H - h) / 2 - H * .03 + "px";
       const t = (s, a, b) => "perspective(900px) scale3d(" + s + "," + s + "," + s + ") rotateX(" + a + "deg) rotateY(" + b + "deg)";
       go(w, h, h * .2, [
@@ -7118,16 +7119,22 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
       const dx = W / 2 - (x + w / 2), dy = H / 2 - H * .04 - (y + h / 2), S = Math.min(W * .8 / w, 1.9);
       const t = (mx, my, s, a, b, z) => "translate(" + mx + "px," + my + "px) perspective(1000px) scale3d(" + s + "," + s + "," + s + ") rotateX(" + a + "deg) rotateY(" + b + "deg) scale3d(1,1," + z + ")";
       const atC = (s, a, b) => t(dx, dy, s, a, b, 1);
+      // (intro2.py) the turn, a breath, then a long glide up that slows into the wordmark's place; the Home comes up from
+      // underneath only in the last part, and the real wordmark is already there under the 3D one when this fades: no jump
       go(w, h, fs * .34, [
         [obj, [
-          { offset: 0, transform: atC(S * .9, 12, -96), easing: "cubic-bezier(.3,.45,.3,1)" },
-          { offset: .5, transform: atC(S, 0, 7), easing: "ease-in-out" },
-          { offset: .62, transform: atC(S, 0, 0) },
-          { offset: .7, transform: atC(S, 0, 0), easing: "cubic-bezier(.65,0,.25,1)" },
+          { offset: 0, transform: atC(S * .88, 12, -96), easing: "cubic-bezier(.3,.45,.3,1)" },
+          { offset: .46, transform: atC(S, 0, 6), easing: "ease-in-out" },
+          { offset: .58, transform: atC(S, 0, 0) },
+          { offset: .63, transform: atC(S, 0, 0), easing: "cubic-bezier(.55,0,.1,1)" },
+          { offset: .95, transform: lands ? t(0, 0, 1, 0, 0, .001) : t(dx, dy, S * .9, 0, 0, .001) },
           { offset: 1, transform: lands ? t(0, 0, 1, 0, 0, .001) : t(dx, dy, S * .9, 0, 0, .001) }]],
-        [fade, [{ offset: 0, opacity: 0 }, { offset: .05, opacity: 1 }, { offset: .8, opacity: 1 }, { offset: 1, opacity: lands ? 1 : 0 }]],
-        [el.firstElementChild, [{ offset: 0, opacity: 1 }, { offset: .7, opacity: 1 }, { offset: 1, opacity: 0, easing: "ease-out" }]]
+        [fade, [{ offset: 0, opacity: 0 }, { offset: .05, opacity: 1 }, { offset: .93, opacity: 1 }, { offset: 1, opacity: 0 }]],
+        [el.firstElementChild, [{ offset: 0, opacity: 1 }, { offset: .74, opacity: 1, easing: "ease-in-out" }, { offset: .95, opacity: 0 }, { offset: 1, opacity: 0 }]]
       ], timing);
+      const home = document.querySelector("#view-stations:not([hidden])");
+      if (home) try { home.animate([{ offset: 0, opacity: 0, transform: "translateY(18px)" }, { offset: .74, opacity: 0, transform: "translateY(18px)", easing: "cubic-bezier(.2,.7,.2,1)" }, { offset: 1, opacity: 1, transform: "none" }], { duration: T }); } catch (e) {}
+      if (lands) setTimeout(() => { if (!over) de.removeAttribute("data-intro"); }, T * .93); // the real wordmark shows under the 3D one, which then fades
     }));
   }
 
