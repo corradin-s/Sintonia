@@ -5350,14 +5350,15 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function axPlace() {
     if (!ax.els.length) return;
     const f = axF(), W = ax.w, OFF = W * .74, SIDE = W * .2, DEPTH = W * .55;
-    const wideR = window.matchMedia("(min-width: 900px)").matches; // only the records that can be on screen; on a computer one on the left, beside the details
-    const lo = Math.max(0, Math.floor(f) - (wideR ? 1 : 4)), hi = Math.min(ax.list.length - 1, Math.ceil(f) + (wideR ? 6 : 4));
+    // on a computer: one whole record on each side; the others wait right behind it, out of sight, and come out from there
+    const wideR = window.matchMedia("(min-width: 900px)").matches, SIDEk = wideR ? 0 : SIDE, BACK = wideR ? 40 : 2;
+    const lo = Math.max(0, Math.floor(f) - (wideR ? 2 : 4)), hi = Math.min(ax.list.length - 1, Math.ceil(f) + (wideR ? 2 : 4));
     ax.els.forEach((d, i) => {
       const show = i >= lo && i <= hi;
       if (show !== ax.vis[i]) { ax.vis[i] = show; d.style.visibility = show ? "" : "hidden"; }
       if (!show) return;
       const k = i - f, a = Math.min(1, Math.abs(k)), sg = k < 0 ? -1 : 1;
-      const x = sg * (a * OFF + Math.max(0, Math.abs(k) - 1) * SIDE), z = -a * DEPTH - Math.max(0, Math.abs(k) - 1) * 2, ry = -sg * a * 64;
+      const x = sg * (a * OFF + Math.max(0, Math.abs(k) - 1) * SIDEk), z = -a * DEPTH - Math.max(0, Math.abs(k) - 1) * BACK, ry = -sg * a * 64;
       d.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
       const side = Math.abs(k) > .5; if (side !== d.classList.contains("side")) d.classList.toggle("side", side);
     });
