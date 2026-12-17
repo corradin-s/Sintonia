@@ -993,8 +993,8 @@ body[data-state="loading"] .fp-big { animation: pulse 1.1s ease-in-out infinite;
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .tabs {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  max-width: 520px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 560px; margin: 0 auto;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -1529,51 +1529,102 @@ html[data-look="v"] .tile:not(.on) .newtag.wk { background: none; color: var(--h
 /* the wordmark at the top waits under the layer for its double to land on it */
 html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s linear 5.5s forwards; }
 @keyframes in-show { to { visibility: visible; } }
-/* ---------- (duo.py, 17 December) each station: its own colour and one close to it, in one soft gradient ---------- */
-.tile[data-id="bcr"], .mini[data-id="bcr"] { --ga: #3F4697; --gb: #8E84DD; }
-.tile[data-id="cashmere"], .mini[data-id="cashmere"] { --ga: #DCC8D7; --gb: #F0CDB4; }
-.tile[data-id="deepspace"], .mini[data-id="deepspace"] { --ga: #65EFFF; --gb: #4F7CFF; }
-.tile[data-id="hanoi"], .mini[data-id="hanoi"] { --ga: #000C05; --gb: #2C3B10; }
-.tile[data-id="ida"], .mini[data-id="ida"] { --ga: #1D211F; --gb: #4D6852; }
-.tile[data-id="kiosk"], .mini[data-id="kiosk"] { --ga: #161616; --gb: #3D3630; }
-.tile[data-id="lithium"], .mini[data-id="lithium"] { --ga: #FFFFFF; --gb: #FFD3CB; }
-.tile[data-id="mutant"], .mini[data-id="mutant"] { --ga: #FFE136; --gb: #FFAE1A; }
-.tile[data-id="estakada"], .mini[data-id="estakada"] { --ga: #DCF716; --gb: #79D455; }
-.tile[data-id="rmr"], .mini[data-id="rmr"] { --ga: #8DFD01; --gb: #26C04C; }
-.tile[data-id="parea"], .mini[data-id="parea"] { --ga: #E3E3E3; --gb: #C4C8FA; }
-.tile[data-id="newtown"], .mini[data-id="newtown"] { --ga: #ED91AF; --gb: #C26BC6; }
-.tile[data-id="noods"], .mini[data-id="noods"] { --ga: #FFFFFF; --gb: #D8E8F4; }
-.tile[data-id="nts1"], .mini[data-id="nts1"] { --ga: #000000; --gb: #23283D; }
-.tile[data-id="nts2"], .mini[data-id="nts2"] { --ga: #FFFFFF; --gb: #E4DFF0; }
-.tile[data-id="pass"], .mini[data-id="pass"] { --ga: #990000; --gb: #D8462A; }
-.tile[data-id="pinata"], .mini[data-id="pinata"] { --ga: #000000; --gb: #3D0D2D; }
-.tile[data-id="alhara"], .mini[data-id="alhara"] { --ga: #000000; --gb: #2F2B1E; }
-.tile[data-id="rbl"], .mini[data-id="rbl"] { --ga: #FFA10B; --gb: #FF6440; }
-.tile[data-id="rough"], .mini[data-id="rough"] { --ga: #C4F042; --gb: #86C936; }
-.tile[data-id="nopal"], .mini[data-id="nopal"] { --ga: #000000; --gb: #1C2C0D; }
-.tile[data-id="raheem"], .mini[data-id="raheem"] { --ga: #FFFFFF; --gb: #E3E8F6; }
-.tile[data-id="relativa"], .mini[data-id="relativa"] { --ga: #038E43; --gb: #0A5E54; }
-.tile[data-id="verslibre"], .mini[data-id="verslibre"] { --ga: #C41E3A; --gb: #7D1D4B; }
-.tile[data-id="ehfm"], .mini[data-id="ehfm"] { --ga: #00B398; --gb: #0A6E8E; }
-.tile[data-id="retreat"], .mini[data-id="retreat"] { --ga: #40167A; --gb: #6C3FD4; }
-.tile[data-id="rotation"], .mini[data-id="rotation"] { --ga: #F48434; --gb: #E5503A; }
-.tile[data-id="satellite"], .mini[data-id="satellite"] { --ga: #FE0000; --gb: #C2004C; }
-.tile[data-id="sonic"], .mini[data-id="sonic"] { --ga: #0B0810; --gb: #3B1A12; }
-.tile[data-id="stegi"], .mini[data-id="stegi"] { --ga: #6E32FB; --gb: #382AB8; }
-.tile[data-id="super45"], .mini[data-id="super45"] { --ga: #15202B; --gb: #123F68; }
-.tile[data-id="lake"], .mini[data-id="lake"] { --ga: #FFCB00; --gb: #FF9C1C; }
-.tile[data-id="wwfm"], .mini[data-id="wwfm"] { --ga: #000000; --gb: #0F302E; }
-html[data-look] .tile, html[data-look] .mini {
-  background: radial-gradient(130% 95% at 12% 6%, color-mix(in oklab, var(--ga, var(--c)) 82%, white) 0%, transparent 58%),
-    linear-gradient(160deg, var(--ga, var(--c)) 18%, var(--gb, var(--c)) 100%) !important;
-  color: var(--t) !important; }
-html[data-look] .tile:not(.on), html[data-look] .mini:not(.on) {
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -18px 30px -18px rgba(0,0,0,.35), 0 16px 34px -22px rgba(0,0,0,.9) !important; }
-html[data-look] .tile *, html[data-look] .mini * { color: var(--t) !important; }
+/* ---------- (smooth3.py, 17 December) each station: its own colour on top, one close to it lower down, a soft light from below (as the Analytics cards) ---------- */
+[data-id="bcr"] { --ga: #3F4697; --gb: #5D5EB3; --gg: #5D5EB3; }
+[data-id="cashmere"] { --ga: #DCC8D7; --gb: #F0CDB4; --gg: #F5DDCC; }
+[data-id="deepspace"] { --ga: #65EFFF; --gb: #4F7CFF; --gg: #84A9FF; }
+[data-id="hanoi"] { --ga: #000C05; --gb: #2C3B10; --gg: #697558; }
+[data-id="ida"] { --ga: #1D211F; --gb: #455D4A; --gg: #455D4A; }
+[data-id="kiosk"] { --ga: #161616; --gb: #3D3630; --gg: #76706C; }
+[data-id="lithium"] { --ga: #FFFFFF; --gb: #FFD3CB; --gg: #FFE1DC; }
+[data-id="mutant"] { --ga: #FFE136; --gb: #FFAE1A; --gg: #FFC97D; }
+[data-id="estakada"] { --ga: #DCF716; --gb: #79D455; --gg: #A6E391; }
+[data-id="rmr"] { --ga: #8DFD01; --gb: #26C04C; --gg: #80D689; }
+[data-id="parea"] { --ga: #E3E3E3; --gb: #E0E0E6; --gg: #EAEAEE; }
+[data-id="newtown"] { --ga: #ED91AF; --gb: #C26BC6; --gg: #D79BD9; }
+[data-id="noods"] { --ga: #FFFFFF; --gb: #D8E8F4; --gg: #E4EFF8; }
+[data-id="nts1"] { --ga: #000000; --gb: #23283D; --gg: #616676; }
+[data-id="nts2"] { --ga: #FFFFFF; --gb: #E4DFF0; --gg: #EDE9F5; }
+[data-id="pass"] { --ga: #990000; --gb: #CE3E24; --gg: #CE3E24; }
+[data-id="pinata"] { --ga: #000000; --gb: #3D0D2D; --gg: #79546A; }
+[data-id="alhara"] { --ga: #000000; --gb: #2F2B1E; --gg: #6B685E; }
+[data-id="rbl"] { --ga: #FFA10B; --gb: #FF6440; --gg: #FF9B81; }
+[data-id="rough"] { --ga: #C4F042; --gb: #86C936; --gg: #ADDB82; }
+[data-id="nopal"] { --ga: #000000; --gb: #1C2C0D; --gg: #505D45; }
+[data-id="raheem"] { --ga: #FFFFFF; --gb: #E3E8F6; --gg: #ECEFF9; }
+[data-id="relativa"] { --ga: #038E43; --gb: #0A5E54; --gg: #54867D; }
+[data-id="verslibre"] { --ga: #C41E3A; --gb: #7D1D4B; --gg: #AB6780; }
+[data-id="ehfm"] { --ga: #00B398; --gb: #0A6E8E; --gg: #679BB2; }
+[data-id="retreat"] { --ga: #40167A; --gb: #5E32B8; --gg: #5E32B8; }
+[data-id="rotation"] { --ga: #F48434; --gb: #E5503A; --gg: #F48D7B; }
+[data-id="satellite"] { --ga: #FE0000; --gb: #C2004C; --gg: #DE6E82; }
+[data-id="sonic"] { --ga: #0B0810; --gb: #3B1A12; --gg: #55362E; }
+[data-id="stegi"] { --ga: #6E32FB; --gb: #382AB8; --gg: #6069CF; }
+[data-id="super45"] { --ga: #15202B; --gb: #16283A; --gg: #16283A; }
+[data-id="lake"] { --ga: #FFCB00; --gb: #FF9C1C; --gg: #FFBD7B; }
+[data-id="wwfm"] { --ga: #000000; --gb: #0F302E; --gg: #566C6A; }
+/* the gradient is written where it is used: a variable holding it would be worked out once, at the top, without the station's colours */
+html[data-look] .tile, html[data-look] .mini { --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white); background: radial-gradient(130% 75% at 50% 112%, color-mix(in oklab, var(--gg) 88%, transparent) 0%, color-mix(in oklab, var(--gg) 85%, transparent) 10%, color-mix(in oklab, var(--gg) 77%, transparent) 20%, color-mix(in oklab, var(--gg) 66%, transparent) 30%, color-mix(in oklab, var(--gg) 53%, transparent) 40%, color-mix(in oklab, var(--gg) 40%, transparent) 50%, color-mix(in oklab, var(--gg) 28%, transparent) 60%, color-mix(in oklab, var(--gg) 18%, transparent) 70%, color-mix(in oklab, var(--gg) 11%, transparent) 80%, color-mix(in oklab, var(--gg) 7%, transparent) 90%, transparent 100%), radial-gradient(90% 55% at 0% 0%, color-mix(in oklab, var(--gl) 45%, transparent) 0%, color-mix(in oklab, var(--gl) 44%, transparent) 10%, color-mix(in oklab, var(--gl) 40%, transparent) 20%, color-mix(in oklab, var(--gl) 34%, transparent) 30%, color-mix(in oklab, var(--gl) 27%, transparent) 40%, color-mix(in oklab, var(--gl) 20%, transparent) 50%, color-mix(in oklab, var(--gl) 14%, transparent) 60%, color-mix(in oklab, var(--gl) 9%, transparent) 70%, color-mix(in oklab, var(--gl) 6%, transparent) 80%, color-mix(in oklab, var(--gl) 3%, transparent) 90%, transparent 100%), linear-gradient(180deg, color-mix(in oklab, var(--ga), var(--gb) 0%) 0%, color-mix(in oklab, var(--ga), var(--gb) 4%) 12%, color-mix(in oklab, var(--ga), var(--gb) 16%) 25%, color-mix(in oklab, var(--ga), var(--gb) 32%) 38%, color-mix(in oklab, var(--ga), var(--gb) 50%) 50%, color-mix(in oklab, var(--ga), var(--gb) 68%) 62%, color-mix(in oklab, var(--ga), var(--gb) 84%) 75%, color-mix(in oklab, var(--ga), var(--gb) 96%) 88%, color-mix(in oklab, var(--ga), var(--gb) 100%) 100%) !important; color: var(--t) !important; }
+html[data-look] .tile:not(.on), html[data-look] .mini:not(.on) { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), inset 0 22px 36px -30px rgba(255,255,255,.25), 0 16px 34px -22px rgba(0,0,0,.9) !important;
+  --hue: var(--t) !important; --pill: color-mix(in oklab, var(--t) 16%, transparent) !important; --ring: color-mix(in oklab, var(--t) 14%, transparent) !important; }
+html[data-look] .tile:not(.on) .name, html[data-look] .mini:not(.on) .nm, html[data-look] .tile:not(.on) .pin, html[data-look] .mini:not(.on) .pin, html[data-look] .tile:not(.on) .sched { color: var(--t) !important; }
 html[data-look] .tile:not(.on)::before { display: none; } /* the waves only while it plays */
-html[data-look] .tile .newtag:not(.wk), html[data-look] .mini .newtag:not(.wk) { background: var(--t) !important; color: var(--ga, var(--c)) !important; }
+html[data-look] .tile:not(.on) .newtag:not(.wk), html[data-look] .mini:not(.on) .newtag:not(.wk) { background: var(--t) !important; color: var(--ga, var(--c)) !important; }
+html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newtag.wk { color: var(--t) !important; }
 .sched { border: 0; }
-html[data-look] .tile .sched { background: color-mix(in oklab, var(--t) 16%, transparent) !important; }
+
+/* ---------- (archtab.py) Archive: records in a crate, real boxes with thickness ---------- */
+.ax-stage { position: sticky; top: 44px; height: 70vh; margin: 6px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; overflow: hidden; --axw: 260px; --axd: 17px; }
+.ax-bar { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px)); }
+.ax-chips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.ax-chips::-webkit-scrollbar { display: none; }
+.ax-chips button { flex: none; appearance: none; -webkit-appearance: none; font: 600 10.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; cursor: pointer; }
+.ax-chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ax-pos { flex: none; font: 600 10.5px/1 var(--f-mono); letter-spacing: .12em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ax-scene { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 22%; }
+.ax-floor { position: absolute; left: 50%; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; transform: rotateX(90deg);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow, #555) 20%, transparent), transparent); transition: background .5s; pointer-events: none; }
+.ax-crate { position: absolute; left: 45%; top: 66%; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(-22deg); }
+.ax-rec { position: absolute; left: calc(var(--axw) / -2); top: calc(var(--axw) * -1); width: var(--axw); height: var(--axw);
+  transform-style: preserve-3d; transform-origin: 50% 100%; cursor: pointer; will-change: transform;
+  --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white); }
+.ax-f { position: absolute; -webkit-backface-visibility: hidden; backface-visibility: hidden; opacity: var(--op, 1); } /* faces fade, never the record: that would flatten it */
+.ax-f::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0); pointer-events: none; border-radius: inherit; }
+.ax-front, .ax-back { left: 0; top: 0; width: var(--axw); height: var(--axw); border-radius: 3px; }
+.ax-front { transform: translateZ(calc(var(--axd) / 2)); color: var(--t); padding: 14px 14px 13px; display: flex; flex-direction: column; overflow: hidden;
+  background: radial-gradient(130% 75% at 50% 112%, color-mix(in oklab, var(--gg) 88%, transparent) 0%, color-mix(in oklab, var(--gg) 85%, transparent) 10%, color-mix(in oklab, var(--gg) 77%, transparent) 20%, color-mix(in oklab, var(--gg) 66%, transparent) 30%, color-mix(in oklab, var(--gg) 53%, transparent) 40%, color-mix(in oklab, var(--gg) 40%, transparent) 50%, color-mix(in oklab, var(--gg) 28%, transparent) 60%, color-mix(in oklab, var(--gg) 18%, transparent) 70%, color-mix(in oklab, var(--gg) 11%, transparent) 80%, color-mix(in oklab, var(--gg) 7%, transparent) 90%, transparent 100%), radial-gradient(90% 55% at 0% 0%, color-mix(in oklab, var(--gl) 45%, transparent) 0%, color-mix(in oklab, var(--gl) 44%, transparent) 10%, color-mix(in oklab, var(--gl) 40%, transparent) 20%, color-mix(in oklab, var(--gl) 34%, transparent) 30%, color-mix(in oklab, var(--gl) 27%, transparent) 40%, color-mix(in oklab, var(--gl) 20%, transparent) 50%, color-mix(in oklab, var(--gl) 14%, transparent) 60%, color-mix(in oklab, var(--gl) 9%, transparent) 70%, color-mix(in oklab, var(--gl) 6%, transparent) 80%, color-mix(in oklab, var(--gl) 3%, transparent) 90%, transparent 100%), linear-gradient(180deg, color-mix(in oklab, var(--ga), var(--gb) 0%) 0%, color-mix(in oklab, var(--ga), var(--gb) 4%) 12%, color-mix(in oklab, var(--ga), var(--gb) 16%) 25%, color-mix(in oklab, var(--ga), var(--gb) 32%) 38%, color-mix(in oklab, var(--ga), var(--gb) 50%) 50%, color-mix(in oklab, var(--ga), var(--gb) 68%) 62%, color-mix(in oklab, var(--ga), var(--gb) 84%) 75%, color-mix(in oklab, var(--ga), var(--gb) 96%) 88%, color-mix(in oklab, var(--ga), var(--gb) 100%) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), inset 0 22px 36px -30px rgba(255,255,255,.25); }
+.ax-back { transform: rotateY(180deg) translateZ(calc(var(--axd) / 2)); background: linear-gradient(200deg, color-mix(in oklab, var(--gb, var(--c)) 85%, black), color-mix(in oklab, var(--gb, var(--c)) 60%, black)); }
+.ax-side { left: calc((var(--axw) - var(--axd)) / 2); top: 0; width: var(--axd); height: var(--axw); }
+.ax-right { transform: rotateY(90deg) translateZ(calc(var(--axw) / 2)); background: linear-gradient(color-mix(in oklab, var(--ga, var(--c)) 70%, black), color-mix(in oklab, var(--gb, var(--c)) 58%, black)); }
+.ax-left { transform: rotateY(-90deg) translateZ(calc(var(--axw) / 2)); background: color-mix(in oklab, var(--gb, var(--c)) 50%, black); }
+.ax-cap { left: 0; top: calc((var(--axw) - var(--axd)) / 2); width: var(--axw); height: var(--axd); }
+/* the top edge, lit from above: the station and the date, as on the spine of a record */
+.ax-top { transform: rotateX(90deg) translateZ(calc(var(--axw) / 2)); color: var(--t); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 9px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--ga, var(--c)) 78%, white), color-mix(in oklab, var(--gb, var(--c)) 85%, white));
+  font: 600 8px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.ax-bottom { transform: rotateX(-90deg) translateZ(calc(var(--axw) / 2)); background: color-mix(in oklab, var(--gb, var(--c)) 40%, black); }
+.ax-lab { display: flex; justify-content: space-between; gap: 10px; font: 600 9.5px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.ax-ti { flex: 1; min-height: 0; display: flex; align-items: flex-end; padding: 10px 0; overflow: hidden;
+  font-family: var(--f-display); font-weight: 900; font-stretch: 62.5%; font-size: 36px; line-height: .9; text-transform: uppercase; overflow-wrap: anywhere; }
+.ax-go { display: flex; align-items: center; justify-content: space-between; font: 600 10px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+.ax-go i { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; }
+.ax-go svg { width: 12px; height: 12px; fill: currentColor; }
+.ax-rec.playing .ax-go i { background: currentColor; }
+.ax-rec.playing .ax-go svg { fill: var(--ga, var(--c)); }
+.ax-msg, .ax-hint { position: absolute; left: 0; right: 0; text-align: center; margin: 0; font: 600 10.5px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.ax-msg { top: 45%; }
+.ax-hint { bottom: 10px; }
+.ax-spacer { height: 0; }
+/* ---------- (align.py) the other pages as the Home: each station in its colour and its companion, the same soft light from below ---------- */
+html[data-look] .pick[data-id], html[data-look] .sh-head[data-id], html[data-look] .fp-cover[data-id], html[data-look] .swatch[data-id]:not(.idle) {
+  --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white); background: radial-gradient(130% 75% at 50% 112%, color-mix(in oklab, var(--gg) 88%, transparent) 0%, color-mix(in oklab, var(--gg) 85%, transparent) 10%, color-mix(in oklab, var(--gg) 77%, transparent) 20%, color-mix(in oklab, var(--gg) 66%, transparent) 30%, color-mix(in oklab, var(--gg) 53%, transparent) 40%, color-mix(in oklab, var(--gg) 40%, transparent) 50%, color-mix(in oklab, var(--gg) 28%, transparent) 60%, color-mix(in oklab, var(--gg) 18%, transparent) 70%, color-mix(in oklab, var(--gg) 11%, transparent) 80%, color-mix(in oklab, var(--gg) 7%, transparent) 90%, transparent 100%), radial-gradient(90% 55% at 0% 0%, color-mix(in oklab, var(--gl) 45%, transparent) 0%, color-mix(in oklab, var(--gl) 44%, transparent) 10%, color-mix(in oklab, var(--gl) 40%, transparent) 20%, color-mix(in oklab, var(--gl) 34%, transparent) 30%, color-mix(in oklab, var(--gl) 27%, transparent) 40%, color-mix(in oklab, var(--gl) 20%, transparent) 50%, color-mix(in oklab, var(--gl) 14%, transparent) 60%, color-mix(in oklab, var(--gl) 9%, transparent) 70%, color-mix(in oklab, var(--gl) 6%, transparent) 80%, color-mix(in oklab, var(--gl) 3%, transparent) 90%, transparent 100%), linear-gradient(180deg, color-mix(in oklab, var(--ga), var(--gb) 0%) 0%, color-mix(in oklab, var(--ga), var(--gb) 4%) 12%, color-mix(in oklab, var(--ga), var(--gb) 16%) 25%, color-mix(in oklab, var(--ga), var(--gb) 32%) 38%, color-mix(in oklab, var(--ga), var(--gb) 50%) 50%, color-mix(in oklab, var(--ga), var(--gb) 68%) 62%, color-mix(in oklab, var(--ga), var(--gb) 84%) 75%, color-mix(in oklab, var(--ga), var(--gb) 96%) 88%, color-mix(in oklab, var(--ga), var(--gb) 100%) 100%) !important; color: var(--t) !important; }
+html[data-look] .pick[data-id] { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), inset 0 22px 36px -30px rgba(255,255,255,.25) !important; }
+html[data-look] .pick[data-id] .pk, html[data-look] .pick[data-id] .pw { color: var(--t) !important; opacity: .8; }
+html[data-look] .pick[data-id] .pn, html[data-look] .pick[data-id] .vtag { color: var(--t) !important; }
+html[data-look] .pick[data-id] .when { background: var(--t) !important; color: var(--ga, var(--c)) !important; }
+html[data-look] .sh-head[data-id]::before { display: none; } /* no waves: as the tiles that aren't playing */
+html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
 </style>
 </head>
 <body data-state="idle">
@@ -1945,6 +1996,21 @@ html[data-look] .tile .sched { background: color-mix(in oklab, var(--t) 16%, tra
 
   </section>
 
+  <section class="view" id="view-archive" aria-label="Archive" hidden><!-- (archtab.py) -->
+    <header class="hero">
+      <h2 class="title">Archive</h2>
+      <span class="eyebrow" id="ax-sub">Past shows, newest first</span>
+    </header>
+    <div id="ax-mark"></div>
+    <div class="ax-stage" id="ax-stage">
+      <div class="ax-bar"><div class="ax-chips" id="ax-chips" role="group" aria-label="Stations"></div><span class="ax-pos" id="ax-pos"></span></div>
+      <div class="ax-scene"><div class="ax-crate" id="ax-crate"><div class="ax-floor" id="ax-floor"></div></div></div>
+      <p class="ax-msg" id="ax-msg">Digging through the archives…</p>
+      <p class="ax-hint" id="ax-hint">Scroll to dig · tap to play</p>
+    </div>
+    <div class="ax-spacer" id="ax-spacer"></div>
+  </section>
+
   <section class="view" id="view-week" aria-label="This week" hidden>
     <header class="hero">
       <h2 class="title">This week</h2>
@@ -2059,6 +2125,10 @@ html[data-look] .tile .sched { background: color-mix(in oklab, var(--t) 16%, tra
     <button class="tab" type="button" data-view="map">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5s1.3-6.1 3.8-8.5z"/></svg>
       Map
+    </button>
+    <button class="tab" type="button" data-view="archive">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5V5.2c0-.6.4-1 1-1h9.3c.6 0 1 .4 1 1v9.3c0 .6-.4 1-1 1H16"/><rect x="4.2" y="7.5" width="11.8" height="11.8" rx="1.4"/><circle cx="10.1" cy="13.4" r="2.6"/></svg>
+      Archive
     </button>
     <button class="tab" type="button" data-view="week">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path class="star" d="M12 12.3l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"/></svg>
@@ -3081,9 +3151,9 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   }, { passive: false });
 
   /* ---------- views and tab bar ---------- */
-  const views = { stations: $("view-stations"), map: $("view-map"), week: $("view-week"), settings: $("view-settings") };
-  const scrollMem = { stations: 0, map: 0, week: 0, settings: 0 };
-  const viewFromHash = () => ({ "#map": "map", "#week": "week", "#settings": "settings" })[location.hash] || "stations";
+  const views = { stations: $("view-stations"), map: $("view-map"), archive: $("view-archive"), week: $("view-week"), settings: $("view-settings") };
+  const scrollMem = { stations: 0, map: 0, archive: 0, week: 0, settings: 0 };
+  const viewFromHash = () => ({ "#map": "map", "#archive": "archive", "#week": "week", "#settings": "settings" })[location.hash] || "stations";
   let view = null;
   function showView(v) {
     if (!views[v]) v = "stations";
@@ -3099,6 +3169,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     if (v !== "map") whereCardOff("closed"); // (polish.py) the question on the map goes away with the map
     if (v === "map") { renderLocate(); renderMap(); refreshMyPosition(); fetchRecent(); setTimeout(() => { if (view === "map") maybeAskWhere("map"); }, 3200); }
     else if (v === "settings") renderSettings();
+    else if (v === "archive") axShow(); // (archtab.py)
     else fitNames();
   }
   const go = (v) => { const h = "#" + v; if (location.hash !== h) location.hash = h; else showView(v); };
@@ -5012,7 +5083,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   /* ---------- From the archive: each station's past shows on Mixcloud ---------- */
   // the stations' own Mixcloud accounts (checked one by one: same name, same website, their shows)
   const ARCH = { nts1: "NTSRadio", nts2: "NTSRadio", kiosk: "KioskRadio", noods: "NoodsRadio", nopal: "radionopal", super45: "super45",
-    pass: "chimurenga", refuge: "refugeworldwide", satellite: "satelliteradio", cashmere: "CashmereRadio", wwfm: "worldwidefm",
+    pass: "chimurenga", satellite: "satelliteradio", cashmere: "CashmereRadio", wwfm: "worldwidefm",
     hanoi: "HàNộiCommunityRadio", rbl: "radiobandalarga", alhara: "RadioAlhara" };
   const archLists = {}, archShown = {}, archOpen = {};
   let arch = null; // the archive show playing (or about to): { id, key, name, date, dur, pos, playing, loading, needTap, error }
@@ -5183,6 +5254,120 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function archToggle() { if (mcWidget && arch && typeof mcWidget.togglePlay === "function") { archEnsureBound(); const was = arch.playing; if (was) arch.wantPause = Date.now(); try { mcWidget.togglePlay(); } catch (e) {} if (!was) compTouch(); } }
   function archPause() { if (mcWidget && arch && typeof mcWidget.pause === "function") { arch.wantPause = Date.now(); try { mcWidget.pause(); } catch (e) {} } }
   function archResume() { if (mcWidget && arch && typeof mcWidget.play === "function") { archEnsureBound(); try { mcWidget.play(); } catch (e) {} compTouch(); } }
+
+  /* ---------- (archtab.py) Archive: the stations' past shows as records in a crate; scroll to dig, tap the one in front to play ---------- */
+  const AX_SHORT = { nts1: "NTS", kiosk: "Kiosk", noods: "Noods", nopal: "Nopal", super45: "Super45", pass: "PASS", satellite: "Satellite",
+    cashmere: "Cashmere", wwfm: "Worldwide FM", hanoi: "Hà Nội CR", rbl: "Banda Larga", alhara: "alHara" };
+  const AX_STEP = 74, AX_GAP = 26, AX_SPREAD = 46;
+  var ax = { all: null, list: [], els: [], filter: "all", start: 0, loading: false };
+  const axIds = () => Object.keys(ARCH).filter((id) => byId[id] && !(id === "nts2" && ARCH.nts1 === ARCH.nts2)); // NTS 1 and 2 share one account
+  function axLoad() {
+    if (ax.all || ax.loading) return;
+    ax.loading = true; $("ax-msg").textContent = "Digging through the archives…"; $("ax-msg").hidden = false;
+    Promise.allSettled(axIds().map((id) => fetch("https://api.mixcloud.com/" + encodeURIComponent(ARCH[id]) + "/cloudcasts/?limit=8")
+      .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+      .then((j) => (j.data || []).filter((c) => c && c.key && c.name).map((c) => ({ id, key: c.key, name: clean(c.name), at: c.created_time || "", date: archDate(c.created_time), dur: +c.audio_length || 0 })))
+    )).then((res) => {
+      ax.loading = false;
+      const all = res.flatMap((r) => r.status === "fulfilled" ? r.value : []).sort((x, y) => y.at.localeCompare(x.at));
+      if (!all.length) { $("ax-msg").textContent = "Mixcloud didn’t answer. Try again in a moment."; return; }
+      ax.all = all;
+      const by = {}; all.forEach((c) => { (by[c.id] = by[c.id] || []).push({ key: c.key, name: c.name, date: c.date, dur: c.dur }); });
+      Object.keys(by).forEach((id) => { if (!Array.isArray(archLists[id])) archLists[id] = by[id]; }); // the player's own lists, too
+      $("ax-msg").hidden = true;
+      $("ax-sub").textContent = "Past shows from " + Object.keys(by).length + " stations, newest first";
+      axChips(); axBuild();
+      if (view === "archive") axWarm();
+    });
+  }
+  function axChips() {
+    const ids = axIds().filter((id) => ax.all.some((c) => c.id === id));
+    $("ax-chips").innerHTML = '<button type="button" data-ax="all" aria-pressed="true">All</button>' +
+      ids.map((id) => `<button type="button" data-ax="${id}" aria-pressed="false">${esc(AX_SHORT[id] || byId[id].name)}</button>`).join("");
+  }
+  $("ax-chips").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || !ax.all) return;
+    ax.filter = b.dataset.ax; $("ax-chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    axBuild(); if (window.scrollY > ax.start) window.scrollTo(0, ax.start);
+    axPlace();
+  });
+  function axBuild() {
+    ax.list = ax.filter === "all" ? ax.all.slice(0, 60) : ax.all.filter((c) => c.id === ax.filter);
+    ax.els.forEach((e) => e.remove());
+    const crate = $("ax-crate");
+    ax.els = ax.list.map((c, i) => {
+      const st = byId[c.id], d = document.createElement("div");
+      d.className = "ax-rec"; d.dataset.id = c.id; d.style.setProperty("--c", st.c); d.style.setProperty("--t", st.t);
+      d.setAttribute("role", "button"); d.setAttribute("aria-label", "Play " + c.name + ", " + st.name + ", " + c.date);
+      d.innerHTML =
+        `<div class="ax-f ax-front"><div class="ax-lab"><span>${esc(st.name)}</span><span>${esc(c.date)}</span></div><b class="ax-ti"><span>${esc(c.name)}</span></b>` +
+        `<div class="ax-go"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></i><span>${c.dur ? Math.round(c.dur / 60) + " min" : ""}</span></div></div>` +
+        `<div class="ax-f ax-back"></div><div class="ax-f ax-side ax-right"></div><div class="ax-f ax-side ax-left"></div>` +
+        `<div class="ax-f ax-cap ax-top"><span>${esc(AX_SHORT[c.id] || st.name)}</span><span>${esc(c.date.replace(/ \d{4}$/, ""))}</span></div><div class="ax-f ax-cap ax-bottom"></div>`;
+      d.addEventListener("click", () => axTap(i));
+      crate.appendChild(d); return d;
+    });
+    axSize(); axFit(); axMark(); axPlace();
+  }
+  function axSize() { // the stage: from under the bar at the top to the player at the foot; the records sized to it
+    const stage = $("ax-stage"), mb = $("minibar").offsetHeight || 44, dock = (document.querySelector(".dock") || {}).offsetHeight || 120;
+    const hgt = Math.max(320, window.innerHeight - mb - dock);
+    stage.style.top = mb + "px"; stage.style.height = hgt + "px";
+    const w = Math.round(Math.min(stage.clientWidth * .66, (hgt - 50) * .56, 300));
+    stage.style.setProperty("--axw", w + "px"); stage.style.setProperty("--axd", Math.round(w * .064) + "px");
+    $("ax-spacer").style.height = (Math.max(0, ax.list.length - 1) * AX_STEP + dock + 10) + "px";
+    ax.start = $("ax-mark").getBoundingClientRect().top + window.scrollY - mb;
+  }
+  function axFit() { // a long title gets smaller until it fits on the sleeve; never cut
+    ax.els.forEach((d) => { const b = d.querySelector(".ax-ti"), sp = b.firstChild; let px = 36; b.style.fontSize = px + "px";
+      while (px > 15 && (sp.offsetHeight > b.clientHeight - 20 || sp.scrollWidth > b.clientWidth)) { px -= 2; b.style.fontSize = px + "px"; } });
+  }
+  const axF = () => Math.max(0, Math.min(ax.list.length - 1, (window.scrollY - ax.start) / AX_STEP));
+  // each record's pose: the one in front stands up, lifted; those behind lean back; those passed fall forward and fade, as in a crate
+  function axPlace() {
+    if (view !== "archive" || !ax.els.length) return;
+    const f = axF();
+    ax.els.forEach((d, i) => {
+      const k = i - f, a = Math.min(1, Math.abs(k)), sg = k < 0 ? -1 : 1;
+      if (k > 9 || k < -1) { d.style.visibility = "hidden"; return; }
+      d.style.visibility = "";
+      const ang = k >= 0 ? a * 11 : -a * 80, lift = (1 - a) * 26, z = -k * AX_GAP - sg * a * AX_SPREAD, turn = (1 - a) * 10;
+      d.style.transform = `translateZ(${z.toFixed(1)}px) translateY(${(-lift).toFixed(1)}px) rotateY(${turn.toFixed(1)}deg) rotateX(${ang.toFixed(1)}deg)`;
+      d.style.setProperty("--dim", (k >= 0 ? Math.min(.62, k * .075) : 0).toFixed(3));
+      d.style.setProperty("--op", (k >= 0 ? 1 : Math.max(0, 1 + k * 1.15)).toFixed(3));
+    });
+    const i = Math.round(f), c = ax.list[i];
+    if (c) { $("ax-pos").textContent = (i + 1) + " / " + ax.list.length; $("ax-floor").style.setProperty("--glow", byId[c.id].c); }
+  }
+  function axMark() { // the show playing (or starting): its record says so
+    if (!ax || !ax.els.length) return;
+    ax.els.forEach((d, i) => d.classList.toggle("playing", !!(arch && ax.list[i] && arch.key === ax.list[i].key && (arch.playing || arch.loading))));
+  }
+  function axTap(i) {
+    if (Math.abs(i - axF()) > .5) { window.scrollTo({ top: ax.start + i * AX_STEP, behavior: "smooth" }); return; } // a record behind: bring it up
+    const c = ax.list[i]; if (!c) return;
+    if (arch && arch.key === c.key) { archToggle(); return; }
+    current = c.id; try { localStorage.setItem(KEY, c.id); } catch (e) {}
+    compTouch(); archPlay(c.id, { key: c.key, name: c.name, date: c.date, dur: c.dur });
+  }
+  function axWarm() { // Mixcloud's player made ready while you browse, so a tap reaches it in time (Safari passes a tap on only within a second)
+    const c = ax.list[Math.round(axF())];
+    if (!c || mcFrame || arch) return;
+    mcLoadScript().then(() => { if (!mcFrame && view === "archive") mcMake(c.key); }).catch(() => {});
+  }
+  function axShow() { axLoad(); if (ax.all) { axSize(); axPlace(); axMark(); axWarm(); } }
+  let axRaf = 0, axSnapT = 0;
+  window.addEventListener("scroll", () => {
+    if (view !== "archive" || !ax.els.length) return;
+    if (!axRaf) axRaf = requestAnimationFrame(() => { axRaf = 0; axPlace(); });
+    clearTimeout(axSnapT);
+    axSnapT = setTimeout(() => { // settle on the nearest record
+      const y = window.scrollY; if (y < ax.start - 40) return;
+      const t = ax.start + Math.round(axF()) * AX_STEP;
+      if (Math.abs(y - t) > 1) window.scrollTo({ top: t, behavior: "smooth" });
+    }, 160);
+  }, { passive: true });
+  window.addEventListener("resize", () => { if (view === "archive" && ax.els.length) { axSize(); axFit(); axPlace(); } });
   // The lock screen. An archive show plays in Mixcloud's player, so the phone would name its page ("Mixcloud") and nothing
   // else; a silent sound of Sintonia's own plays alongside, so the lock screen shows the show, its station, Sintonia's icon
   // and the show's progress, and its buttons work the show. If the phone won't play both at once, the silent one stops for good.
@@ -5789,6 +5974,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     renderPlayer(); }
 
   function renderPlayer() {
+    axMark(); // (archtab.py)
     const st = current ? byId[current] : null;
     const info = st ? live[st.id] : null;
     tiles.forEach((el) => {
@@ -5816,6 +6002,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       root.setProperty("--chip-t", lumOf(st.dot) > 0.4 ? (lumOf(st.c) < 0.12 ? st.c : lumOf(st.t) < 0.12 ? st.t : "#0C0D11") : (st.dot === st.c ? st.t : "#fff")); // (chipcontrast.py) dark writing on a light colour
       swatch.style.setProperty("--pc", st.c);
       swatch.style.setProperty("--pt", st.t);
+      swatch.dataset.id = st.id; // (align.py) its colours, as the tiles
       swatch.classList.remove("idle"); npName.classList.remove("brand"); // (polish.py)
       prog.parentNode.style.setProperty("--pc", st.c);
       npName.textContent = st.name;
