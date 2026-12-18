@@ -278,6 +278,10 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 .m-regions button { flex: none; appearance: none; -webkit-appearance: none; cursor: pointer; margin: 0; padding: 8px 12px; border-radius: 999px; border: 0;
   background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font-family: var(--f-body); font-size: 13px; font-weight: 600; line-height: 1; }
 .m-regions button i { font-style: normal; font-weight: 500; opacity: .55; margin-left: 5px; }
+/* (chatup.py) the chat inside the globe's card, the regions under it */
+.world .chat { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.world .ch-log { max-height: 210px; }
+#view-map > .m-regions { margin: 12px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); border-bottom: 0; }
 .m-regions button.on { background: var(--ink); color: var(--bg); }
 .m-regions button:active { transform: scale(.96); }
 /* (chat.py) the chat: a short live log and one line to write */
@@ -2062,7 +2066,14 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
           <button class="wh-card-x" id="wh-card-x" type="button" aria-label="Not now">×</button>
         </div>
       </div>
-      <div class="m-regions" id="m-regions" role="group" aria-label="Regions"></div><!-- (regions.py) -->
+      <section class="chat" id="chat" aria-label="Chat"><!-- (chat.py, chatup.py: in the card, under the globe) -->
+        <div class="ch-h"><b>Chat</b><span id="ch-n">Live</span></div>
+        <div class="ch-log" id="ch-log" aria-live="polite"><p class="ch-empty" id="ch-empty">Write to whoever is listening right now. Messages aren’t saved: they reach who’s here, then they’re gone.</p></div>
+        <form class="ch-f" id="ch-f" autocomplete="off">
+          <input id="ch-in" type="text" maxlength="280" placeholder="Write to everyone listening…" enterkeyhint="send" aria-label="Message">
+          <button id="ch-go" type="submit" aria-label="Send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+        </form>
+      </section>
       <div class="react" id="react" hidden>
         <span class="react-k" id="react-k">Play a station to react</span>
         <div class="react-b" id="react-b" role="group" aria-label="Reactions"></div>
@@ -2075,15 +2086,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
         <div class="lg-row lg-react-row" id="lg-react-row" hidden><svg class="lg-react" id="lg-react-i" viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span id="lg-react"></span></div>
       </div>
     </div>
-
-    <section class="chat" id="chat" aria-label="Chat"><!-- (chat.py) -->
-      <div class="ch-h"><b>Chat</b><span id="ch-n">Live</span></div>
-      <div class="ch-log" id="ch-log" aria-live="polite"><p class="ch-empty" id="ch-empty">Write to whoever is listening right now. Messages aren’t saved: they reach who’s here, then they’re gone.</p></div>
-      <form class="ch-f" id="ch-f" autocomplete="off">
-        <input id="ch-in" type="text" maxlength="280" placeholder="Write to everyone listening…" enterkeyhint="send" aria-label="Message">
-        <button id="ch-go" type="submit" aria-label="Send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-      </form>
-    </section>
+    <div class="m-regions" id="m-regions" role="group" aria-label="Regions"></div><!-- (regions.py, chatup.py: under the card) -->
 
     <div class="locate" id="locate">
       <strong id="loc-title">See yourself on the map</strong>
