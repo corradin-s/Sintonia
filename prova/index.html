@@ -2804,7 +2804,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   const cam = { lon: 12, lat: 28, R: 1 }; // the point facing us, and the globe's radius in pixels
   let W = 0, H = 0, DPR = 1, viewReady = false, drawQueued = 0, flyAnim = 0, flying = false;
   let landPath = null, landAsked = false, landRings = null;
-  const GLOBE_LOOK = (location.search.match(/[?&]globe=(\w+)/) || [])[1] || ""; // (looks.py) "", "color" or "line"
+  const GLOBE_LOOK = (location.search.match(/[?&]globe=(\w+)/) || [])[1] || "line"; // (looks.py) the globe drawn in lines (Sofia's choice); "solid" and "color" stay to try
   const GLOBE_TINT = Math.max(0, Math.min(100, +((location.search.match(/[?&]tint=(\d+)/) || [])[1] || 30))) / 100; // (looks.py) how much of the station's colour the drawn globe takes
   const rgbHex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "").trim()); if (!m) return null; const v = parseInt(m[1], 16); return [v >> 16, (v >> 8) & 255, v & 255]; };
   const mixRGB = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
@@ -2929,9 +2929,9 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = g; ctx.fill();
     }
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.globalAlpha = light ? .35 : .3; ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
-    const seg = (pts) => { // a line on the globe, broken where it goes round the back
-      let on = false;
-      for (let i = 0; i < pts.length; i += 2) {
+    const seg = (pts, step) => { // a line on the globe, broken where it goes round the back; every step-th point
+      let on = false; const d = (step || 1) * 2;
+      for (let i = 0; i < pts.length; i += d) {
         const f = pts[i], l = pts[i + 1] - cam.lon * RAD, cf = Math.cos(f), sf = Math.sin(f), cl = Math.cos(l);
         const z = s0 * sf + c0 * cf * cl;
         if (z < 0) { on = false; continue; }
@@ -2944,7 +2944,8 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     for (let lo = -180; lo < 180; lo += 15) { const a = []; for (let la = -84; la <= 84; la += 3) a.push(la * RAD, lo * RAD); seg(a); }
     ctx.globalAlpha = light ? .1 : .09; ctx.lineWidth = .8; ctx.stroke();
     if (!landRings) return;
-    ctx.beginPath(); landRings.forEach((r) => { seg(r); const n = r.length; if (n > 2) seg([r[n - 2], r[n - 1], r[0], r[1]]); });
+    const z = R / rMin(), step = z < 1.6 ? 3 : z < 3.2 ? 2 : 1; // the whole globe doesn't need every point of the coast
+    ctx.beginPath(); landRings.forEach((r) => { seg(r, step); const n = r.length; if (n > 2) seg([r[n - 2], r[n - 1], r[0], r[1]]); });
     ctx.globalAlpha = light ? .7 : .62; ctx.lineWidth = .9; ctx.lineJoin = "round"; ctx.stroke(); ctx.globalAlpha = 1;
   }
   function drawLand() {
