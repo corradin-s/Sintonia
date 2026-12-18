@@ -3524,6 +3524,12 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
 
   // Sintonia shows only the stations' colours: no show pictures or album covers from any source
   // (they are photographers', designers' and labels' work, with no public licence)
+  const showGenres = (v) => { // (showgen.py) a show's genres as its station gives them: up to three short words, no generic ones
+    const seen = new Set();
+    return (Array.isArray(v) ? v : [v]).flatMap((x) => String(x == null ? "" : x).split(/\s*[,/|;·•]\s*|\s+-\s+/))
+      .map((x) => clean(x).replace(/^#/, "")).filter((x) => { const l = x.toLowerCase(); if (!x || x.length > 22 || seen.has(l) || /^(radio|live|music|show|mix|mixes|dj|djs|dj set|guest|guests|various|other|misc|none|n\/a|talk show|radio show|eclectic music)$/.test(l)) return false; seen.add(l); return true; })
+      .slice(0, 3);
+  };
   function fromNts(ch) {
     const now = ch && ch.now;
     if (!now) return null;
@@ -3535,7 +3541,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const genres = (d.genres || []).map((g) => g && g.value).filter(Boolean).slice(0, 2).join(" · ");
     return {
       title: raw.replace(RERUN, ""),
-      sub: genres,
+      sub: genres, genres: showGenres((d.genres || []).map((g) => g && g.value)), // (showgen.py)
       start: Date.parse(now.start_timestamp), end: Date.parse(now.end_timestamp), rerun, onAir
     };
   }
@@ -3738,6 +3744,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     const showClean = showName.replace(/\s*\((restream|replay|r)\)\s*/ig, " ").trim();
     const generic = !showClean || /restream|replay|playlist|staff picks|rotation|auto/i.test(showName);
     return {
+      genres: generic ? [] : showGenres(show && show.genre), // (showgen.py) the show's own genre, as the station filed it
       title: generic && track ? track : (showClean || track),
       sub: generic && track ? showClean : (track && track !== showClean ? track : ""),
       song: md.artist_name && md.track_title && track ? { title: clean(md.track_title), artist: clean(md.artist_name) } : null,
@@ -3998,6 +4005,15 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     ms.appendChild(document.createTextNode(info.title));
     ms.hidden = false;
   }
+  function setGen(st, g) { // (showgen.py) the line of genres on a card, rewritten only when it changes
+    const lb = st.el.querySelector(".label"); if (!lb) return;
+    let e = lb.querySelector(".gen"); const key = (g || []).join("|");
+    if (e && e.dataset.k === key) return;
+    if (!g || !g.length) { if (e) e.remove(); return; }
+    if (!e) { e = document.createElement("span"); e.className = "gen"; lb.insertBefore(e, lb.querySelector(".meta")); }
+    e.dataset.k = key; e.textContent = "";
+    g.forEach((x) => { const t = document.createElement("span"); t.textContent = x; e.appendChild(t); });
+  }
   function renderLive() {
     stations.forEach((st) => { // (plannow.py) only for stations with no word of their own on what's on air
       const cur = live[st.id];
@@ -4008,6 +4024,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     document.querySelectorAll(".mini[data-id]").forEach((m) => miniShow(m));
     stations.forEach((st) => {
       const info = live[st.id];
+      setGen(st, info && !info.auto && Array.isArray(info.genres) && info.genres.length ? info.genres : GENRES[st.id]); // (showgen.py)
       const box = st.el.querySelector(".now");
       const nx = !info || !info.onAir ? nextLive(st.id) : null; // (liveplan.py)
       box.classList.remove("plays"); // (gridlook.py)
