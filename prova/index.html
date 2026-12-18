@@ -2805,6 +2805,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   let W = 0, H = 0, DPR = 1, viewReady = false, drawQueued = 0, flyAnim = 0, flying = false;
   let landPath = null, landAsked = false, landRings = null;
   const GLOBE_LOOK = (location.search.match(/[?&]globe=(\w+)/) || [])[1] || ""; // (looks.py) "", "color" or "line"
+  const GLOBE_TINT = Math.max(0, Math.min(100, +((location.search.match(/[?&]tint=(\d+)/) || [])[1] || 30))) / 100; // (looks.py) how much of the station's colour the drawn globe takes
   const rgbHex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "").trim()); if (!m) return null; const v = parseInt(m[1], 16); return [v >> 16, (v >> 8) & 255, v & 255]; };
   const mixRGB = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
   const hexOf = (c) => "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -2920,6 +2921,13 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   function drawLandLines(ctx, css, light, R, cx, cy) { // (looks.py)
     const ink = css.getPropertyValue("--ink").trim() || "#F3EFE6";
     mapBox.style.removeProperty("--map-ink"); mapBox.style.removeProperty("--map-halo");
+    // the sphere: the page's own colour, touched by the colours of the station on (its card's two colours, top left to bottom right)
+    const st = current && byId[current], bg = rgbHex(css.getPropertyValue("--bg")) || (light ? [241, 242, 244] : [12, 13, 17]);
+    if (st && GLOBE_TINT > 0) {
+      const pal = lookPalette(), g = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.42, R * 0.04, cx, cy, R);
+      g.addColorStop(0, hexOf(mixRGB(bg, mixRGB(pal.ga, [255, 255, 255], .15), GLOBE_TINT))); g.addColorStop(0.6, hexOf(mixRGB(bg, pal.ga, GLOBE_TINT))); g.addColorStop(1, hexOf(mixRGB(bg, pal.gb, GLOBE_TINT)));
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    }
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.globalAlpha = light ? .35 : .3; ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
     const seg = (pts) => { // a line on the globe, broken where it goes round the back
       let on = false;
