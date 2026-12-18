@@ -220,11 +220,11 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 #z-home[data-to="me"] .i-me { display: block; }
 .m-under { fill: none; stroke: var(--ink); stroke-opacity: .16; stroke-width: 1; }
 .m-line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .01 5; }
-.m-st { fill: var(--sc, var(--bg-2)); stroke: var(--bg-2); stroke-width: 1.2; } /* (globesint.py) each in its station's colour */
-.m-st.on { stroke: var(--ink); stroke-width: 1.6; }
+.m-st { fill: var(--sc, var(--bg-2)); stroke: var(--bg); stroke-width: 1.5; } /* (globe2.py) round, each in its station's colour */
+.m-st.on { stroke: var(--ink); stroke-width: 1.8; }
 .m-code, .m-n {
-  font-family: var(--f-display); font-size: 11px; font-weight: 800; font-stretch: 75%; letter-spacing: .03em; fill: var(--ink); fill-opacity: .82;
-  paint-order: stroke; stroke: var(--bg-2); stroke-width: 3px; stroke-linejoin: round;
+  font-family: var(--f-body); font-size: 11.5px; font-weight: 500; letter-spacing: 0; fill: var(--map-ink, var(--ink)); fill-opacity: .9;
+  paint-order: stroke; stroke: var(--map-halo, var(--bg)); stroke-opacity: .55; stroke-width: 3px; stroke-linejoin: round;
 }
 .m-code.on, .m-n { fill-opacity: 1; }
 
@@ -257,11 +257,12 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 .me .core { fill: var(--live); }
 .me .ping { fill: none; stroke: var(--live); stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .legend { display: grid; gap: 6px; padding: 4px 12px 12px; font-size: 13px; }
+.world .legend { display: none; } /* (legend.py) */
 .lg-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lg-row i { flex: none; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; }
 .lg-you { background: var(--live); }
 .lg-others { background: var(--ink); opacity: .85; }
-.lg-row .lg-st { border-radius: 2px; background: linear-gradient(135deg, #DCC8D7 0 33%, #FFE136 33% 66%, #48D2C5 66%); width: 9px; height: 9px; margin: 0 .5px; } /* (globesint.py) the stations in their colours */
+.lg-row .lg-st { border-radius: 50%; background: linear-gradient(135deg, #DCC8D7 0 33%, #FFE136 33% 66%, #48D2C5 66%); width: 9px; height: 9px; margin: 0 .5px; } /* (globesint.py) the stations in their colours */
 .m-others circle { fill: var(--ink); opacity: .85; }
 /* (citypick.py) where someone listened in the last 24 hours: a faint ring, never a live dot */
 .m-recent circle { fill: none; stroke: #FF2EC4; stroke-width: 2; } /* (recentfuchsia.py) */
@@ -269,6 +270,40 @@ body[data-state="loading"] .onair .sig-noise { display: inline; stroke: var(--ba
 .lg-row span { min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
 .lg-row b { color: var(--ink); font-weight: 600; }
 
+/* (regions.py) the regions, under the globe, and the cities of the one chosen */
+.m-regions { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.m-regions::-webkit-scrollbar { display: none; }
+.m-regions button { flex: none; appearance: none; -webkit-appearance: none; cursor: pointer; margin: 0; padding: 8px 12px; border-radius: 999px; border: 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font-family: var(--f-body); font-size: 13px; font-weight: 600; line-height: 1; }
+.m-regions button i { font-style: normal; font-weight: 500; opacity: .55; margin-left: 5px; }
+.m-regions button.on { background: var(--ink); color: var(--bg); }
+.m-regions button:active { transform: scale(.96); }
+/* (chat.py) the chat: a short live log and one line to write */
+.chat { margin: 14px 0 0; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+.ch-h { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 14px 8px; }
+.ch-h b { font-family: var(--f-display); font-weight: 800; font-size: 18px; line-height: 1.1; }
+.ch-h span { font-family: var(--f-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ch-h span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--live); margin-right: 7px; vertical-align: 1px; }
+.ch-log { max-height: 260px; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 6px; display: grid; gap: 10px; align-content: start; }
+.ch-empty { margin: 0 0 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.ch-m { margin: 0; font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.ch-m .ch-who { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-family: var(--f-mono); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ch-m .ch-who::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--d, var(--ink)); }
+.ch-m .ch-who time { margin-left: auto; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.ch-m.mine .ch-who { color: var(--ink); }
+.ch-f { display: flex; gap: 8px; padding: 10px 10px 10px 14px; border-top: 1px solid var(--line); }
+.ch-f input { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; border: 0; outline: 0; background: none; color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.2; padding: 8px 0; }
+.ch-f input::placeholder { color: var(--muted); }
+.ch-f button { flex: none; appearance: none; -webkit-appearance: none; cursor: pointer; border: 0; margin: 0; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--ink); color: var(--bg); display: grid; place-items: center; }
+.ch-f button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ch-f button:disabled, .ch-f input:disabled { opacity: .4; cursor: default; }
+/* a message, for a moment, on the writer's dot */
+#m-react .ch-pin { animation: chp 6s ease both; }
+#m-react .ch-pin rect { fill: var(--ink); } #m-react .ch-pin path { fill: var(--ink); }
+#m-react .ch-pin text { fill: var(--bg); font-family: var(--f-body); font-size: 11px; font-weight: 600; }
+@keyframes chp { 0% { opacity: 0; transform: translateY(4px); } 6%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .locate { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line); }
 .locate strong { font-family: var(--f-display); font-weight: 800; font-size: 18px; line-height: 1.15; }
 .locate p { margin: 0; color: var(--muted); font-size: 13px; max-width: 52ch; }
@@ -1592,6 +1627,14 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-chips button { flex: none; appearance: none; -webkit-appearance: none; font: 600 10.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
   background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; cursor: pointer; }
 .ax-chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* (archgen.py) the genres, a second row; first in it, a show picked for you */
+.ax-gchips { margin-top: 0; }
+.ax-gchips[hidden] { display: none; }
+.ax-gchips button { border-style: dashed; }
+.ax-gchips button i { font-style: normal; opacity: .55; margin-left: 5px; }
+.ax-gchips .ax-pick { display: inline-flex; align-items: center; gap: 7px; border-style: solid; border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.ax-gchips .ax-pick svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ax-gchips .ax-pick:active { transform: scale(.95); }
 .ax-stage { position: relative; height: calc(var(--axw) * 1.12 + 8px); margin: 6px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; --axw: 230px; --axd: 15px; }
 .ax-scene { position: absolute; inset: 0; overflow: hidden; perspective: 1000px; perspective-origin: 50% 50%; }
 .ax-glow { position: absolute; left: 50%; bottom: 6px; width: calc(var(--axw) * 1.5); height: 46px; transform: translateX(-50%); border-radius: 50%;
@@ -1645,9 +1688,10 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 @media (min-width: 900px) { /* a computer: the station, date and Play on the left, the records big beside them */
   #view-archive:not([hidden]) { display: grid; grid-template-columns: minmax(220px, 24%) minmax(0, 1fr); column-gap: 28px; }
   #view-archive > .hero, #view-archive > .ax-chips { grid-column: 1 / -1; }
-  #view-archive > .ax-now { grid-column: 1; grid-row: 3; align-self: center; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0; }
+  #view-archive > .ax-gchips { grid-row: 3; } /* (archgen.py) the genres right under the stations */
+  #view-archive > .ax-now { grid-column: 1; grid-row: 4; align-self: center; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0; }
   #view-archive > .ax-now .ax-k { flex: none; width: 100%; }
-  #view-archive > .ax-stage { grid-column: 2; grid-row: 3; margin-left: 0; }
+  #view-archive > .ax-stage { grid-column: 2; grid-row: 4; margin-left: 0; }
   .ax-scene { overflow: visible; clip-path: inset(0 -100vw 0 0); } /* the row runs on to the window's right edge, never over the details */
   .ax-play { padding: 13px 22px 13px 18px; font-size: 15px; }
 }
@@ -2005,6 +2049,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
           <button class="wh-card-x" id="wh-card-x" type="button" aria-label="Not now">×</button>
         </div>
       </div>
+      <div class="m-regions" id="m-regions" role="group" aria-label="Regions"></div><!-- (regions.py) -->
       <div class="react" id="react" hidden>
         <span class="react-k" id="react-k">Play a station to react</span>
         <div class="react-b" id="react-b" role="group" aria-label="Reactions"></div>
@@ -2017,6 +2062,15 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
         <div class="lg-row lg-react-row" id="lg-react-row" hidden><svg class="lg-react" id="lg-react-i" viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span id="lg-react"></span></div>
       </div>
     </div>
+
+    <section class="chat" id="chat" aria-label="Chat"><!-- (chat.py) -->
+      <div class="ch-h"><b>Chat</b><span id="ch-n">Live</span></div>
+      <div class="ch-log" id="ch-log" aria-live="polite"><p class="ch-empty" id="ch-empty">Write to whoever is listening right now. Messages aren’t saved: they reach who’s here, then they’re gone.</p></div>
+      <form class="ch-f" id="ch-f" autocomplete="off">
+        <input id="ch-in" type="text" maxlength="280" placeholder="Write to everyone listening…" enterkeyhint="send" aria-label="Message">
+        <button id="ch-go" type="submit" aria-label="Send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      </form>
+    </section>
 
     <div class="locate" id="locate">
       <strong id="loc-title">See yourself on the map</strong>
@@ -2035,6 +2089,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       <span class="eyebrow" id="ax-sub">Past shows, newest first</span>
     </header>
     <div class="ax-chips" id="ax-chips" role="group" aria-label="Stations"></div>
+    <div class="ax-chips ax-gchips" id="ax-gchips" role="group" aria-label="Genres" hidden></div><!-- (archgen.py) -->
     <div class="ax-stage" id="ax-stage">
       <div class="ax-scene"><div class="ax-glow" id="ax-glow"></div><div class="ax-row" id="ax-row"></div></div>
       <div class="ax-rail" id="ax-rail"><div class="ax-cells" id="ax-cells"></div></div>
@@ -2419,10 +2474,11 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
         });
         renderOthers();
       }).on("broadcast", { event: "react" }, (m) => showReaction(m && m.payload, false))
+        .on("broadcast", { event: "chat" }, (m) => addChat(m && m.payload, false)) // (chat.py)
         .subscribe((status) => {
           reactReady = status === "SUBSCRIBED";
           if (reactReady) { sentSig = ""; trackMe(); }
-          renderReactBar();
+          renderReactBar(); renderChatForm(); // (chat.py)
         });
     }).catch(() => {});
   }
@@ -2449,6 +2505,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     toast(wasTz ? "Your dot is hidden" : "Your location is no longer shared");
   }
   function renderOthers() {
+    if (typeof renderChatForm === "function") renderChatForm(); // (chat.py) how many are here
     $("lg-others-row").hidden = !SHARING;
     $("lg-others").textContent = others.length === 0 ? "No one else is tuned in right now"
       : others.length === 1 ? "1 other listener right now" : others.length + " other listeners right now";
@@ -2586,6 +2643,71 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     placeReaction(r);
     setTimeout(() => { const i = reacts.indexOf(r); if (i >= 0) reacts.splice(i, 1); g.remove(); }, from ? 3600 : 2800);
   }
+  // (chat.py) the chat: on the same live channel as the dots, nothing stored. What arrives is checked like the reactions:
+  // text only (never read as HTML), 280 characters at most, a few messages a minute from each phone; a flood is dropped
+  const chatPins = [], chatLog = [], chatFrom = new Map();
+  let chatAt = 0;
+  const chatClean = (t) => String(t == null ? "" : t).replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, 280);
+  function chatWho(p) {
+    const st = p.st && byId[p.st] ? byId[p.st] : null, place = p.city ? "near " + String(p.city).slice(0, 40) : "somewhere";
+    return { label: place + (st ? " · " + st.name : ""), dot: st ? stTint(st) : "" };
+  }
+  function addChat(p, mine) {
+    const t = chatClean(p && p.t); if (!t) return;
+    if (!mine) { // a few messages a minute from each phone, at most
+      const k = String(p.k || "?").slice(0, 40), now = Date.now(), log = (chatFrom.get(k) || []).filter((x) => now - x < 60000);
+      if (log.length >= 6) return;
+      log.push(now); chatFrom.set(k, log);
+    }
+    const who = chatWho(p), el = document.createElement("p");
+    el.className = "ch-m" + (mine ? " mine" : "");
+    if (who.dot) el.style.setProperty("--d", who.dot);
+    const w = document.createElement("span"); w.className = "ch-who"; w.textContent = mine ? "You · " + who.label : who.label;
+    const tm = document.createElement("time"); tm.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); w.appendChild(tm);
+    const body = document.createElement("span"); body.textContent = t;
+    el.appendChild(w); el.appendChild(body);
+    const log = $("ch-log"), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+    $("ch-empty").hidden = true; log.appendChild(el); chatLog.push(el);
+    if (chatLog.length > 80) chatLog.shift().remove();
+    if (atEnd || mine) log.scrollTop = log.scrollHeight;
+    // on the globe: a small bubble on the writer's dot, for a few seconds
+    const lat = +p.lat, lon = +p.lon;
+    if ((mine && me) || (isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && p.lat != null)) {
+      const short = t.length > 30 ? t.slice(0, 29).trim() + "…" : t, wpx = Math.max(28, short.length * 6.1 + 18);
+      const g = document.createElementNS(SVGNS, "g"), inner = document.createElementNS(SVGNS, "g");
+      inner.setAttribute("class", "ch-pin");
+      inner.innerHTML = '<rect x="' + f1(-wpx / 2) + '" y="-36" width="' + f1(wpx) + '" height="24" rx="12"/><path d="M-5 -12.5 L0 -6 L5 -12.5Z"/><text x="0" y="-20.2" text-anchor="middle"></text>';
+      inner.querySelector("text").textContent = short;
+      g.appendChild(inner); $("m-react").appendChild(g);
+      const pin = { el: g, lat: mine ? me.lat : lat, lon: mine ? me.lon : lon, mine };
+      pin.n = chatPins.filter((q) => Math.abs(q.lat - pin.lat) < 1.5 && Math.abs(q.lon - pin.lon) < 1.5).length; // stacked over the ones still showing there
+      chatPins.push(pin); if (chatPins.length > 6) chatPins.shift().el.remove();
+      placeChatPin(pin);
+      setTimeout(() => { const i = chatPins.indexOf(pin); if (i >= 0) chatPins.splice(i, 1); g.remove(); }, 6100);
+    }
+  }
+  function placeChatPin(pin) {
+    const [x, y, z] = project(pin.lat, pin.lon), at = pin.mine && meSeat ? meSeat : [x, y];
+    pin.el.setAttribute("transform", "translate(" + f1(at[0]) + " " + f1(at[1] - (pin.n || 0) * 28) + ")");
+    pin.el.style.visibility = z > 0.05 ? "" : "hidden";
+  }
+  function renderChatForm() {
+    const ok = !!channel && reactReady;
+    $("ch-in").disabled = !ok; $("ch-go").disabled = !ok;
+    $("ch-in").placeholder = ok ? "Write to everyone listening…" : "The chat connects when Sintonia is online…";
+    $("ch-n").textContent = ok ? (others.length ? others.length + 1 + " here now" : "Live") : "Offline";
+  }
+  $("ch-f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = chatClean($("ch-in").value), now = Date.now();
+    if (!t || !channel || !reactReady || now - chatAt < 3000) return; // one message every few seconds
+    chatAt = now;
+    const p = { t, k: listenerKey(), st: current && (state === "live" || state === "loading") ? current : "" };
+    if (me) { p.lat = coarse(me.lat); p.lon = coarse(me.lon); if (me.city) p.city = String(me.city).slice(0, 40); }
+    channel.send({ type: "broadcast", event: "chat", payload: p }).catch(() => {});
+    addChat(p, true);
+    $("ch-in").value = "";
+  });
   function placeReaction(r) { // follows the globe while it turns
     const seatMe = r.mine && r.from && meSeat; // (tzdot2.py) your own reaction starts from your dot, where it was drawn
     r.icons.forEach((s, i) => {
@@ -2606,7 +2728,17 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
   const cityByCode = Object.fromEntries(cities.map((c) => [c.code, c]));
   const cam = { lon: 12, lat: 28, R: 1 }; // the point facing us, and the globe's radius in pixels
   let W = 0, H = 0, DPR = 1, viewReady = false, drawQueued = 0, flyAnim = 0, flying = false;
-  let landPath = null, landAsked = false;
+  let landPath = null, landAsked = false, landRings = null;
+  const GLOBE_LOOK = (location.search.match(/[?&]globe=(\w+)/) || [])[1] || "line"; // (looks.py) the globe drawn in lines (Sofia's choice); "solid" and "color" stay to try
+  const GLOBE_TINT = Math.max(0, Math.min(100, +((location.search.match(/[?&]tint=(\d+)/) || [])[1] || 30))) / 100; // (looks.py) how much of the station's colour the drawn globe takes
+  const rgbHex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "").trim()); if (!m) return null; const v = parseInt(m[1], 16); return [v >> 16, (v >> 8) & 255, v & 255]; };
+  const mixRGB = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+  const hexOf = (c) => "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
+  function lookPalette() { // the globe's colours in the "color" look: those of the station on, or a pale stone when none
+    const st = current && byId[current], light = document.documentElement.getAttribute("data-theme") === "light";
+    if (st) { const cs = getComputedStyle(st.el), ga = rgbHex(cs.getPropertyValue("--ga")) || rgbHex(st.c), gb = rgbHex(cs.getPropertyValue("--gb")) || ga, t = rgbHex(st.t) || [21, 23, 28]; return { ga, gb, t }; }
+    return light ? { ga: [255, 255, 255], gb: [214, 217, 224], t: [21, 23, 28] } : { ga: [240, 236, 228], gb: [190, 185, 175], t: [21, 23, 28] };
+  }
   const landWait = []; // who else is waiting for the land (the story picture)
 
   function loadLand() { // Natural Earth 1:50m land, simplified and packed as zigzag varints (land.bin)
@@ -2619,10 +2751,11 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       const sv = () => { const v = uv(); return v % 2 ? -(v + 1) / 2 : v / 2; };
       const path = new Path2D();
       let x = 0, y = 0;
+      landRings = []; // (looks.py)
       for (let r = uv(); r > 0; r--) {
-        const n = uv();
-        for (let j = 0; j < n; j++) { x += sv(); y += sv(); if (j) path.lineTo(x, y); else path.moveTo(x, y); }
-        path.closePath();
+        const n = uv(), ring = new Float32Array(n * 2);
+        for (let j = 0; j < n; j++) { x += sv(); y += sv(); if (j) path.lineTo(x, y); else path.moveTo(x, y); ring[j * 2] = 2 * Math.atan(Math.exp(-y / LAND_Q)) - Math.PI / 2; ring[j * 2 + 1] = x / LAND_Q; }
+        path.closePath(); landRings.push(ring);
       }
       landPath = path;
       queueDraw();
@@ -2704,6 +2837,42 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const stTint = (st) => { const light = document.documentElement.getAttribute("data-theme") === "light", L = lumOf(st.c); return (light ? L < 0.75 : L > 0.06) ? st.c : (st.dot || st.c); };
   const cityTint = (code) => { const st = stations.find((x) => x.code === code); return st ? stTint(st) : ""; };
+  // (globe2.py) the globe, clean: a sphere lit from the top left, the land in full and soft at the coasts, no grid of dots.
+  // The land is worked out pixel by pixel from the flat land mask, at about the screen's detail (at most ~600 px across);
+  // where each pixel falls on the Earth is kept while only the turning changes, so the globe spins cheaply on its own.
+  const solidCv = document.createElement("canvas"), solidCtx = solidCv.getContext("2d");
+  let solidImg = null, solidKey = "", sRel = null, sMy = null, sShade = null, sEdge = null, sMaskFor = null, sMask = null, sMW = 0, sMH = 0;
+  let landRGB = null, landRGBFor = "";
+  function drawLandLines(ctx, css, light, R, cx, cy) { // (looks.py)
+    const ink = css.getPropertyValue("--ink").trim() || "#F3EFE6";
+    mapBox.style.removeProperty("--map-ink"); mapBox.style.removeProperty("--map-halo");
+    // the sphere: the page's own colour, touched by the colours of the station on (its card's two colours, top left to bottom right)
+    const st = current && byId[current], bg = rgbHex(css.getPropertyValue("--bg")) || (light ? [241, 242, 244] : [12, 13, 17]);
+    if (st && GLOBE_TINT > 0) {
+      const pal = lookPalette(), g = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.42, R * 0.04, cx, cy, R);
+      g.addColorStop(0, hexOf(mixRGB(bg, mixRGB(pal.ga, [255, 255, 255], .15), GLOBE_TINT))); g.addColorStop(0.6, hexOf(mixRGB(bg, pal.ga, GLOBE_TINT))); g.addColorStop(1, hexOf(mixRGB(bg, pal.gb, GLOBE_TINT)));
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.globalAlpha = light ? .35 : .3; ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
+    const seg = (pts, step) => { // a line on the globe, broken where it goes round the back; every step-th point
+      let on = false; const d = (step || 1) * 2;
+      for (let i = 0; i < pts.length; i += d) {
+        const f = pts[i], l = pts[i + 1] - cam.lon * RAD, cf = Math.cos(f), sf = Math.sin(f), cl = Math.cos(l);
+        const z = s0 * sf + c0 * cf * cl;
+        if (z < 0) { on = false; continue; }
+        const x = cx + cf * Math.sin(l) * R, y = cy - (c0 * sf - s0 * cf * cl) * R;
+        if (on) ctx.lineTo(x, y); else { ctx.moveTo(x, y); on = true; }
+      }
+    };
+    ctx.beginPath(); // parallels and meridians, every 15°
+    for (let la = -75; la <= 75; la += 15) { const a = []; for (let lo = -180; lo <= 180; lo += 3) a.push(la * RAD, lo * RAD); seg(a); }
+    for (let lo = -180; lo < 180; lo += 15) { const a = []; for (let la = -84; la <= 84; la += 3) a.push(la * RAD, lo * RAD); seg(a); }
+    ctx.globalAlpha = light ? .1 : .09; ctx.lineWidth = .8; ctx.stroke();
+    if (!landRings) return;
+    const z = R / rMin(), step = z < 1.6 ? 3 : z < 3.2 ? 2 : 1; // the whole globe doesn't need every point of the coast
+    ctx.beginPath(); landRings.forEach((r) => { seg(r, step); const n = r.length; if (n > 2) seg([r[n - 2], r[n - 1], r[0], r[1]]); });
+    ctx.globalAlpha = light ? .7 : .62; ctx.lineWidth = .9; ctx.lineJoin = "round"; ctx.stroke(); ctx.globalAlpha = 1;
+  }
   function drawLand() {
     const ctx = landCv.getContext("2d");
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2711,80 +2880,93 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const css = getComputedStyle(document.documentElement), light = document.documentElement.getAttribute("data-theme") === "light";
     const R = cam.R, cx = W / 2, cy = H / 2;
-    // (globesint.py) the sea: flat, the colour of the page, with a faint edge; no lit sphere, no halo, no grid: only the dots and the night
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU);
-    ctx.fillStyle = css.getPropertyValue("--bg").trim() || "#0C0D11"; ctx.fill();
-    ctx.globalAlpha = light ? 0.2 : 0.16; ctx.lineWidth = 1; ctx.strokeStyle = css.getPropertyValue("--ink").trim() || "#F3EFE6"; ctx.stroke(); ctx.globalAlpha = 1;
+    if (GLOBE_LOOK === "line") { drawLandLines(ctx, css, light, R, cx, cy); return; } // (looks.py)
+    let pal = null;
+    if (GLOBE_LOOK === "color") { pal = lookPalette(); mapBox.style.setProperty("--map-ink", hexOf(pal.t)); mapBox.style.setProperty("--map-halo", hexOf(mixRGB(pal.ga, pal.gb, .5))); } else { mapBox.style.removeProperty("--map-ink"); mapBox.style.removeProperty("--map-halo"); }
+    // the sea: the sphere itself, lit from the top left, in the page's own tones
+    const sea = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.42, R * 0.04, cx, cy, R);
+    if (pal) { sea.addColorStop(0, hexOf(mixRGB(pal.ga, [255, 255, 255], .18))); sea.addColorStop(0.55, hexOf(pal.ga)); sea.addColorStop(1, hexOf(pal.gb)); } else {
+    sea.addColorStop(0, light ? "#FFFFFF" : "#242833"); sea.addColorStop(0.62, light ? "#F1F3F6" : "#171A22"); sea.addColorStop(1, light ? "#DCE0E7" : "#0E1015"); }
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = sea; ctx.fill();
+    ctx.globalAlpha = light ? 0.22 : 0.16; ctx.lineWidth = 1; ctx.strokeStyle = css.getPropertyValue("--ink").trim() || "#F3EFE6"; ctx.stroke(); ctx.globalAlpha = 1;
     if (!landPath) return;
-
-    // the dots sit on the globe itself, on a grid of latitude and longitude, so they turn with it
-    const zoom = R / rMin(), S = Math.min(5.2, 3.3 + 0.55 * Math.log2(zoom));
-    const d = Math.pow(2, -Math.round(Math.log2(R / S) * 2) / 2); // angle between dots, in steps so the grid doesn't swim while zooming
+    const bx0 = Math.max(0, Math.floor(cx - R)), by0 = Math.max(0, Math.floor(cy - R)), bx1 = Math.min(W, Math.ceil(cx + R)), by1 = Math.min(H, Math.ceil(cy + R));
+    if (bx1 <= bx0 || by1 <= by0) return;
+    const k = Math.min(DPR, 1.5, 600 / Math.max(bx1 - bx0, by1 - by0)); // pixels per CSS pixel
+    const w = Math.max(1, Math.round((bx1 - bx0) * k)), h = Math.max(1, Math.round((by1 - by0) * k));
+    const fc = cam.lat * RAD, lc = cam.lon * RAD;
+    // the mask: the land drawn flat (Mercator) around what's in view, at about the detail of the screen; kept while it still covers the view
     const D = Math.hypot(W, H) / 2, alpha = D >= R ? Math.PI / 2 : Math.asin(D / R);
-    const fc = cam.lat * RAD, lc = cam.lon * RAD, ca = Math.cos(alpha);
-    const fLo = Math.max(-1.45, fc - alpha), fHi = Math.min(1.45, fc + alpha);
-    const rows = [];
-    let full = false, span = 0;
-    for (let i = Math.ceil(fLo / d); i <= Math.floor(fHi / d); i++) {
-      const f = i * d, cf = Math.cos(f);
-      if (cf < 0.02) continue;
-      const n = Math.max(1, Math.round(TAU * cf / d)), dl = TAU / n;
-      const q = (ca - Math.sin(f) * Math.sin(fc)) / (cf * Math.cos(fc));
-      if (q > 1) continue;
-      const half = q <= -1 ? Math.PI : Math.acos(q);
-      if (half >= Math.PI - 1e-6) full = true;
-      span = Math.max(span, half);
-      rows.push({ f, dl, half, my: mercY(f / RAD) });
+    const latHi = Math.min(1.46, fc + alpha), latLo = Math.max(-1.39, fc - alpha);
+    const span = Math.min(Math.PI, alpha / Math.max(0.06, Math.cos(Math.max(Math.abs(latHi), Math.abs(latLo)))));
+    const full = span >= Math.PI - 1e-6;
+    const want = R * k * 1.1, yHi = mercY(latHi / RAD), yLo = mercY(latLo / RAD);
+    const ok = sMaskFor && Math.abs(Math.log(sMaskFor.want / want)) < 0.3 && sMaskFor.full === full && yHi >= sMaskFor.yA && yLo <= sMaskFor.yB &&
+      (full || (lc - span >= sMaskFor.xA && lc + span <= sMaskFor.xB));
+    if (!ok) {
+      const mx = full ? 0 : span * 0.7, my = (yLo - yHi) * 0.5;
+      const xA = full ? -Math.PI : lc - span - mx, xB = full ? Math.PI : lc + span + mx;
+      const yA = Math.max(mercY(84), yHi - my), yB = Math.min(mercY(-80), yLo + my);
+      const sc = Math.min(want, 4096 / (xB - xA), 4096 / Math.max(0.01, yB - yA));
+      sMW = Math.max(1, Math.ceil((xB - xA) * sc)); sMH = Math.max(1, Math.ceil((yB - yA) * sc));
+      if (cell.width !== sMW || cell.height !== sMH) { cell.width = sMW; cell.height = sMH; }
+      cellCtx.setTransform(1, 0, 0, 1, 0, 0); cellCtx.clearRect(0, 0, sMW, sMH); cellCtx.fillStyle = "#000";
+      const q = sc / LAND_Q;
+      for (let m = -1; m <= 1; m++) { cellCtx.setTransform(q, 0, 0, q, (m * TAU - xA) * sc, -yA * sc); cellCtx.fill(landPath, "evenodd"); }
+      const src = cellCtx.getImageData(0, 0, sMW, sMH).data; sMask = new Uint8Array(sMW * sMH);
+      for (let i = 0, n = sMW * sMH; i < n; i++) sMask[i] = src[i * 4 + 3];
+      sMaskFor = { want, full, xA, xB, yA, yB, sc };
     }
-    if (!rows.length) return;
-    // which of them are land: the land drawn once, flat, into a small mask
-    const nA = full ? -Math.PI : lc - span, nB = full ? Math.PI : lc + span;
-    const nYA = mercY(fHi / RAD), nYB = mercY(fLo / RAD);
-    // the mask is drawn a good way past the edges, and kept while what's in view stays inside it at the same detail
-    const fits = mask && maskFor.d === d && maskFor.full === full && (full || (nA >= maskFor.xA && nB <= maskFor.xB)) && nYA >= maskFor.yA && nYB <= maskFor.yB;
-    if (!fits) {
-      const mx = full ? 0 : (nB - nA) * 0.6, my = (nYB - nYA) * 0.6;
-      maskFor = { d, full, xA: nA - mx, xB: nB + mx, yA: Math.max(mercY(84), nYA - my), yB: Math.min(mercY(-80), nYB + my) };
-    }
-    const { xA, xB, yA, yB } = maskFor;
-    const sc = Math.min(2 / d, 2400 / (xB - xA), 2400 / Math.max(0.01, yB - yA));
-    const mw = Math.max(1, Math.ceil((xB - xA) * sc)), mh = Math.max(1, Math.ceil((yB - yA) * sc));
-    const key = [xA, xB, yA, yB, sc].map((v) => v.toFixed(4)).join();
-    if (key !== maskKey) {
-      if (cell.width !== mw || cell.height !== mh) { cell.width = mw; cell.height = mh; }
-      cellCtx.setTransform(1, 0, 0, 1, 0, 0); cellCtx.clearRect(0, 0, mw, mh); cellCtx.fillStyle = "#000";
-      const k = sc / LAND_Q;
-      for (let m = -1; m <= 1; m++) { cellCtx.setTransform(k, 0, 0, k, (m * TAU - xA) * sc, -yA * sc); cellCtx.fill(landPath, "evenodd"); }
-      mask = cellCtx.getImageData(0, 0, mw, mh).data; maskKey = key;
-    }
-    // (globesint.py) around each station's city the dots take its colour: full right at the city, fading into the grey of the land
-    const base = css.getPropertyValue("--land").trim() || "#343947", near = 3.4 * RAD / Math.max(1, Math.sqrt(zoom)), r0 = S * 0.33;
-    const rgb = (c) => { ctx.fillStyle = "#000"; ctx.fillStyle = c; const v = ctx.fillStyle; if (v[0] === "#") { const n = parseInt(v.slice(1, 7), 16); return [n >> 16, (n >> 8) & 255, n & 255]; } const m = v.match(/[\d.]+/g) || [0, 0, 0]; return m.slice(0, 3).map(Number); };
-    const b0 = rgb(base), STEPS = 6, shade = new Map();
-    const tone = (c, q) => { const k = c + q; let v = shade.get(k); if (!v) { const a = rgb(c); v = "rgb(" + a.map((x, i) => Math.round(b0[i] + (x - b0[i]) * q / STEPS)) + ")"; shade.set(k, v); } return v; };
-    const pts = cities.map((c) => ({ f: c.lat * RAD, l: c.lon * RAD, c: cityTint(c.code) || base }));
-    const groups = new Map();
-    rows.forEach(({ f, dl, half, my }) => {
-      const py = Math.floor((my - yA) * sc);
-      if (py < 0 || py >= mh) return;
-      const cf = Math.cos(f), j0 = Math.ceil((lc - half) / dl), j1 = Math.floor((lc + half) / dl);
-      const rowPts = pts.filter((p) => Math.abs(p.f - f) < near);
-      for (let j = j0; j <= j1; j++) {
-        let l = j * dl;
-        let lx = full ? ((l + Math.PI) % TAU + TAU) % TAU - Math.PI : l + TAU * Math.round(((xA + xB) / 2 - l) / TAU);
-        const px = Math.floor((lx - xA) * sc);
-        if (px < 0 || px >= mw || mask[(py * mw + px) * 4 + 3] < 90) continue;
-        const [x, y, z] = project(f / RAD, l / RAD);
-        if (z <= 0 || x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
-        let col = base, best = near, hit = null;
-        for (const p of rowPts) { const dd = Math.hypot(p.f - f, (((p.l - l) % TAU + TAU + Math.PI) % TAU - Math.PI) * cf); if (dd < best) { best = dd; hit = p; } }
-        if (hit) { const t = 1 - best / near, q = Math.round(Math.pow(t, 1.3) * STEPS); if (q > 0) col = tone(hit.c, q); }
-        const r = r0 * (0.45 + 0.55 * z); // smaller towards the edge of the globe
-        let g = groups.get(col); if (!g) groups.set(col, (g = new Path2D()));
-        g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU);
+    // where each pixel falls on the Earth, its light, and the round edge of the globe
+    const key = [w, h, bx0, by0, R.toFixed(2), cam.lat.toFixed(4), k.toFixed(3), W, H].join();
+    if (key !== solidKey) {
+      solidKey = key; const n = w * h;
+      if (!sRel || sRel.length !== n) { sRel = new Float32Array(n); sMy = new Float32Array(n); sShade = new Float32Array(n); sEdge = new Float32Array(n); }
+      const sf0 = Math.sin(fc), cf0 = Math.cos(fc);
+      for (let j = 0; j < h; j++) {
+        const Y = (cy - (by0 + (j + 0.5) / k)) / R;
+        for (let i = 0; i < w; i++) {
+          const X = ((bx0 + (i + 0.5) / k) - cx) / R, rr = X * X + Y * Y, o = j * w + i;
+          if (rr >= 1) { sEdge[o] = 0; continue; }
+          const Z = Math.sqrt(1 - rr), sf = Math.max(-0.99995, Math.min(0.99995, cf0 * Y + sf0 * Z));
+          sRel[o] = Math.atan2(X, cf0 * Z - sf0 * Y);
+          sMy[o] = -0.5 * Math.log((1 + sf) / (1 - sf));
+          sShade[o] = 0.74 + 0.2 * Z + 0.09 * (Y - X); // lit from the top left, darker at the rim
+          sEdge[o] = Math.min(1, (1 - Math.sqrt(rr)) * R * k + 0.5);
+        }
       }
-    });
-    groups.forEach((g, c) => { ctx.fillStyle = c; ctx.fill(g); });
+    }
+    // the land's own colour, from the page
+    const lc0 = pal ? hexOf(mixRGB(mixRGB(pal.ga, pal.gb, .5), pal.t, .2)) : css.getPropertyValue("--land").trim() || "#343947";
+    if (pal) { landRGB = rgbHex(lc0); landRGBFor = ""; } else if (landRGBFor !== lc0 + light) {
+      landRGBFor = lc0 + light; ctx.fillStyle = "#000"; ctx.fillStyle = lc0; const v = ctx.fillStyle;
+      const base = v[0] === "#" ? [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)] : (v.match(/[\d.]+/g) || [52, 57, 71]).slice(0, 3).map(Number);
+      landRGB = light ? base.map((x) => x * 0.94) : base.map((x) => Math.min(255, x * 1.3 + 8));
+    }
+    if (solidCv.width !== w || solidCv.height !== h) { solidCv.width = w; solidCv.height = h; solidImg = null; }
+    if (!solidImg) solidImg = solidCtx.createImageData(w, h);
+    const px = solidImg.data, M = sMaskFor, mw = sMW, mh = sMH, msk = sMask, xA = M.xA, yA = M.yA, sc = M.sc, mid = (M.xA + M.xB) / 2;
+    const [lr, lg, lb] = landRGB;
+    for (let o = 0, n = w * h; o < n; o++) {
+      const e = sEdge[o]; const q = o * 4;
+      if (e <= 0) { px[q + 3] = 0; continue; }
+      let lon = sRel[o] + lc;
+      lon += TAU * Math.round((mid - lon) / TAU);
+      const fx = (lon - xA) * sc - 0.5, fy = (sMy[o] - yA) * sc - 0.5;
+      let x0 = Math.floor(fx), y0 = Math.floor(fy);
+      if (y0 < 0 || y0 >= mh - 1) { px[q + 3] = 0; continue; }
+      const ax = fx - x0, ay = fy - y0;
+      let x1 = x0 + 1;
+      if (M.full) { x0 = (x0 % mw + mw) % mw; x1 = (x1 % mw + mw) % mw; } else if (x0 < 0 || x1 >= mw) { px[q + 3] = 0; continue; }
+      const r0 = y0 * mw, r1 = r0 + mw;
+      const a = (msk[r0 + x0] * (1 - ax) + msk[r0 + x1] * ax) * (1 - ay) + (msk[r1 + x0] * (1 - ax) + msk[r1 + x1] * ax) * ay;
+      if (a < 2) { px[q + 3] = 0; continue; }
+      const sh = sShade[o];
+      px[q] = lr * sh; px[q + 1] = lg * sh; px[q + 2] = lb * sh; px[q + 3] = a * e;
+    }
+    solidCtx.putImageData(solidImg, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(solidCv, bx0, by0, bx1 - bx0, by1 - by0);
   }
 
   // day and night: the side of the Earth away from the sun in shade, the twilight in between (the sun up to 18° below
@@ -2874,6 +3056,8 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
   function setG(id, html) { if (shown[id] !== html) { shown[id] = html; $(id === "st" ? "m-stations" : "m-" + id).innerHTML = html; } }
   const f1 = (v) => v.toFixed(1);
   const onScreen = (x, y, pad) => x > -pad && x < W + pad && y > -pad && y < H + pad;
+  const labWs = new Map(), labCtx = document.createElement("canvas").getContext("2d"); // (globe2.py) how wide each city's name is, measured once
+  const labW = (t) => { let w = labWs.get(t); if (w == null) { labCtx.font = '500 11.5px "Instrument Sans", "Helvetica Neue", Arial, sans-serif'; w = Math.ceil(labCtx.measureText(t).width) + 1; if (document.fonts && document.fonts.check && document.fonts.check('500 11.5px "Instrument Sans"')) labWs.set(t, w); } return w; };
   function drawOver() {
     const mySt = me && current && (state === "live" || state === "loading") ? current : "";
 
@@ -2926,17 +3110,20 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       const top = t ? Object.keys(t).sort((p, q) => t[q] - t[p])[0] : null;
       return { c, x, y, z, top };
     }).filter((p) => p.z > 0.08 && onScreen(p.x, p.y, 12));
-    placed.forEach((p) => {
-      marks += '<rect class="m-st' + (p.top ? " on" : "") + '" x="' + f1(p.x - 3.5) + '" y="' + f1(p.y - 3.5) + '" width="7" height="7" rx="1.5"' +
-        ' style="--sc:' + cityTint(p.c.code) + (p.top ? ";fill:" + byId[p.top].dot : "") + '"' + "/>"; // (globesint.py) --sc: the station's colour
-      boxes.push({ x0: p.x - 5, x1: p.x + 5, y0: p.y - 5, y1: p.y + 5 });
+    placed.forEach((p) => { // (globe2.py) a disc for each station of the city, side by side, in its own colour; the one listened to in front, ringed
+      const sts = p.c.stations.slice().sort((a, b) => (b.id === p.top) - (a.id === p.top)).slice(0, 3), n = sts.length;
+      for (let i = n - 1; i >= 0; i--) {
+        const st = sts[i], x = p.x + (i - (n - 1) / 2) * 5;
+        marks += '<circle class="m-st' + (st.id === p.top ? " on" : "") + '" cx="' + f1(x) + '" cy="' + f1(p.y) + '" r="4.6" style="--sc:' + stTint(st) + '"/>';
+      }
+      boxes.push({ x0: p.x - 5 - (n - 1) * 2.5, x1: p.x + 5 + (n - 1) * 2.5, y0: p.y - 5, y1: p.y + 5 });
     });
     placed.sort((p, q) => (q.top ? 1 : 0) - (p.top ? 1 : 0)).forEach((p) => {
-      const w = p.c.code.length * 6.3;
-      for (const side of [1, -1]) {
-        const x = side > 0 ? p.x + 7 : p.x - 7 - w;
-        const b = { x0: x - 1, x1: x + w + 1, y0: p.y - 6, y1: p.y + 5 };
-        if (fits(b)) { boxes.push(b); labels += '<text class="m-code' + (p.top ? " on" : "") + '" x="' + f1(x) + '" y="' + f1(p.y + 3.2) + '">' + p.c.code + "</text>"; break; }
+      const name = p.c.city || p.c.code, w = labW(name), dx = 8 + (Math.min(3, p.c.stations.length) - 1) * 2.5; // (globe2.py) the city's name, whole
+      for (const [sx, sy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
+        const x = sx > 0 ? p.x + dx : sx < 0 ? p.x - dx - w : p.x - w / 2, y = p.y + sy * 15;
+        const b = { x0: x - 1, x1: x + w + 1, y0: y - 7, y1: y + 6 };
+        if (fits(b)) { boxes.push(b); labels += '<text class="m-code' + (p.top ? " on" : "") + '" x="' + f1(x) + '" y="' + f1(y + 4) + '">' + esc(name) + "</text>"; break; }
       }
     });
     setG("st", marks + labels);
@@ -2961,6 +3148,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     setG("recent", rings);
 
     reacts.forEach(placeReaction);
+    chatPins.forEach(placeChatPin); // (chat.py)
 
     // me
     const meEl = $("me");
@@ -3113,9 +3301,32 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     spinLast = now;
     spinLoop = requestAnimationFrame(globeSpin);
   }
+  // (regions.py) the regions: a tap turns the globe there; under the card, the cities of the region, their time now, their stations
+  const REGIONS = [
+    { k: "all", name: "All" },
+    { k: "Europe", name: "Europe", lat: 49, lon: 13, z: 2.7 },
+    { k: "Americas", name: "Americas", lat: 16, lon: -80, z: 1.12 },
+    { k: "Africa", name: "Africa", lat: 2, lon: 16, z: 1.35 },
+    { k: "Mid East", name: "Middle East", lat: 31.5, lon: 38, z: 3.2 },
+    { k: "Asia–Pac", name: "Asia–Pacific", lat: 14, lon: 104, z: 1.7 },
+  ];
+  let mRegion = "all";
+  function renderRegions() {
+    const n = (k) => stations.filter((st) => k === "all" || st.region === k).length;
+    $("m-regions").innerHTML = REGIONS.filter((r) => n(r.k)).map((r) => '<button type="button" data-r="' + esc(r.k) + '"' + (r.k === mRegion ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + esc(r.name) + "<i>" + n(r.k) + "</i></button>").join("");
+  }
+  $("m-regions").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-r]"); if (!b) return;
+    mRegion = b.dataset.r; renderRegions();
+    const r = REGIONS.find((x) => x.k === mRegion);
+    if (!measure()) return;
+    idleAt = performance.now() + 4000; // let it rest there a moment before turning on its own
+    flyTo(!r || r.k === "all" ? worldView() : { lat: r.lat, lon: r.lon, R: rMin() * r.z }, 1100);
+  });
   function startGlobeSpin() { if (!spinLoop) { spinLast = 0; idleAt = performance.now(); spinLoop = requestAnimationFrame(globeSpin); } }
 
   function renderMap() {
+    if (!$("m-regions").childElementCount) renderRegions(); // (regions.py)
     const st = current ? byId[current] : null;
     if (me) {
       const listening = st && (state === "live" || state === "loading") ? " · listening to " + st.name : "";
@@ -5272,6 +5483,14 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       .filter((n) => { const l = n.toLowerCase(); if (!n || n.length > 22 || seen.has(l) || no.includes(l) || /^(radio|mix|mixes|dj|dj ?mix|dj ?set|live|show|podcast|music|mixtape|guest ?mix|radio ?show|set)$/.test(l)) return false; seen.add(l); return true; })
       .slice(0, 3);
   };
+  const AX_GENRES = [ // (archgen.py) broad families, from the words in a show's tags (or its station's genres)
+    ["Electronic", /electro|idm|synth|leftfield|minimal/], ["House", /house|garage|disco|boogie/], ["Techno", /techno|acid|industrial/],
+    ["Ambient", /ambient|drone|downtempo|new age|chill|balearic/], ["Experimental", /experimental|noise|avant|sound art|field rec|musique|improv/],
+    ["Jazz", /jazz/], ["Soul & funk", /soul|funk|r&b|rnb|gospel/], ["Hip-hop", /hip.?hop|rap\b|beats|grime|trap\b/],
+    ["Bass", /bass|dub|jungle|drum.?(and|&|n).?bass|dnb|breaks|footwork|club/], ["World", /world|afro|african|latin|global|tropical|cumbia|arab|balkan|folk|mexican|vietnam|molam/],
+    ["Rock & punk", /rock|punk|indie|psych|shoegaze|metal|alternative/], ["Talk", /talk|interview|conversation|spoken|poetry|news/],
+  ];
+  const axGenresOf = (c) => { const words = (c.tags && c.tags.length ? c.tags : (GENRES[c.id] || [])).join(" · ").toLowerCase(); return AX_GENRES.filter(([, re]) => re.test(words)).map(([n]) => n); };
   function axLoad() {
     if (ax.all || ax.loading) return;
     ax.loading = true; $("ax-msg").textContent = "Digging through the archives…"; $("ax-msg").hidden = false;
@@ -5286,14 +5505,39 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       const per = {}; all.forEach((c) => { (per[c.id] = per[c.id] || []).push(c); });
       const ord = Object.keys(per).sort((a, b) => per[b][0].at.localeCompare(per[a][0].at)), rr = [];
       for (let i = 0; ; i++) { let any = false; ord.forEach((id) => { if (per[id][i]) { rr.push(per[id][i]); any = true; } }); if (!any) break; }
+      rr.forEach((c) => { c.g = axGenresOf(c); }); // (archgen.py)
       ax.all = rr;
       const by = {}; all.forEach((c) => { (by[c.id] = by[c.id] || []).push({ key: c.key, name: c.name, date: c.date, dur: c.dur }); });
       Object.keys(by).forEach((id) => { if (!Array.isArray(archLists[id])) archLists[id] = by[id]; });
       $("ax-msg").hidden = true;
       $("ax-sub").textContent = "The latest shows from " + Object.keys(by).length + " stations";
-      axChips(); axBuild();
+      axChips(); axGChips(); axBuild();
     });
   }
+  // (archgen.py) the genres there are in the shows loaded, with how many; and the show picked for you
+  ax.genre = "";
+  function axGChips() {
+    const pool = ax.all.filter((c) => !ax.filter || ax.filter === "all" || c.id === ax.filter), n = {};
+    pool.forEach((c) => (c.g || []).forEach((g) => { n[g] = (n[g] || 0) + 1; }));
+    if (ax.genre && !n[ax.genre]) ax.genre = "";
+    const gs = AX_GENRES.map(([g]) => g).filter((g) => n[g]);
+    $("ax-gchips").innerHTML = '<button type="button" class="ax-pick" data-pick="1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h2.2c1.6 0 2.6.8 3.5 2.2l1.6 2.6c.9 1.4 1.9 2.2 3.5 2.2H14M12 9.5l2 2-2 2M2 11.5h2.2c1 0 1.8-.3 2.4-.9M9.4 5.4c.6-.6 1.4-.9 2.4-.9H14M12 2.5l2 2-2 2"/></svg>You choose for me</button>' +
+      '<button type="button" data-g="" aria-pressed="' + String(!ax.genre) + '">Any genre</button>' +
+      gs.map((g) => '<button type="button" data-g="' + esc(g) + '" aria-pressed="' + String(ax.genre === g) + '">' + esc(g) + "<i>" + n[g] + "</i></button>").join("");
+    $("ax-gchips").hidden = false;
+  }
+  $("ax-gchips").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || !ax.all) return;
+    if (b.dataset.pick) { // a show at random among those in view (another one than the one playing), straight away: the tap starts it
+      if (!ax.list.length) return;
+      const pool = ax.list.map((c, i) => i).filter((i) => !(arch && ax.list[i].key === arch.key));
+      const i = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 0;
+      axPlayI(i); axRail.scrollTo({ left: i * ax.step, behavior: "smooth" });
+      b.animate && b.animate([{ transform: "scale(.94)" }, { transform: "none" }], { duration: 260, easing: "ease-out" });
+      return;
+    }
+    ax.genre = b.dataset.g || ""; axGChips(); axBuild();
+  });
   function axChips() {
     const ids = axIds().filter((id) => ax.all.some((c) => c.id === id));
     $("ax-chips").innerHTML = '<button type="button" data-ax="all" aria-pressed="true">All</button>' +
@@ -5302,11 +5546,11 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
   $("ax-chips").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b || !ax.all) return;
     ax.filter = b.dataset.ax; $("ax-chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    axBuild();
+    axGChips(); axBuild(); // (archgen.py)
   });
   const axLayersFor = (w) => Math.max(3, Math.min(9, Math.round(Math.round(w * .05) / 1.7))); // slices in the thickness
   function axBuild() { // (axlazy.py) the list only; the records themselves are made as they come near the middle
-    ax.list = ax.filter === "all" ? ax.all.slice() : ax.all.filter((c) => c.id === ax.filter);
+    ax.list = (ax.filter === "all" ? ax.all.slice() : ax.all.filter((c) => c.id === ax.filter)).filter((c) => !ax.genre || (c.g || []).includes(ax.genre)); // (archgen.py)
     ax.els.forEach((e) => e && e.remove());
     axSize(); ax.layers = axLayersFor(ax.w);
     ax.mids = Array.from({ length: ax.layers }, (_, j) => `<div class="ax-f ax-mid" style="--k:${((j + 1) / (ax.layers + 1)).toFixed(3)}"></div>`).join("");
