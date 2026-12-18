@@ -1642,6 +1642,14 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 .ax-chips button { flex: none; appearance: none; -webkit-appearance: none; font: 600 10.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
   background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; cursor: pointer; }
 .ax-chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* (archgen.py) the genres, a second row; first in it, a show picked for you */
+.ax-gchips { margin-top: 0; }
+.ax-gchips[hidden] { display: none; }
+.ax-gchips button { border-style: dashed; }
+.ax-gchips button i { font-style: normal; opacity: .55; margin-left: 5px; }
+.ax-gchips .ax-pick { display: inline-flex; align-items: center; gap: 7px; border-style: solid; border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.ax-gchips .ax-pick svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ax-gchips .ax-pick:active { transform: scale(.95); }
 .ax-stage { position: relative; height: calc(var(--axw) * 1.12 + 8px); margin: 6px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; --axw: 230px; --axd: 15px; }
 .ax-scene { position: absolute; inset: 0; overflow: hidden; perspective: 1000px; perspective-origin: 50% 50%; }
 .ax-glow { position: absolute; left: 50%; bottom: 6px; width: calc(var(--axw) * 1.5); height: 46px; transform: translateX(-50%); border-radius: 50%;
@@ -1695,9 +1703,10 @@ html[data-look] .tile:not(.on) .newtag.wk, html[data-look] .mini:not(.on) .newta
 @media (min-width: 900px) { /* a computer: the station, date and Play on the left, the records big beside them */
   #view-archive:not([hidden]) { display: grid; grid-template-columns: minmax(220px, 24%) minmax(0, 1fr); column-gap: 28px; }
   #view-archive > .hero, #view-archive > .ax-chips { grid-column: 1 / -1; }
-  #view-archive > .ax-now { grid-column: 1; grid-row: 3; align-self: center; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0; }
+  #view-archive > .ax-gchips { grid-row: 3; } /* (archgen.py) the genres right under the stations */
+  #view-archive > .ax-now { grid-column: 1; grid-row: 4; align-self: center; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0; }
   #view-archive > .ax-now .ax-k { flex: none; width: 100%; }
-  #view-archive > .ax-stage { grid-column: 2; grid-row: 3; margin-left: 0; }
+  #view-archive > .ax-stage { grid-column: 2; grid-row: 4; margin-left: 0; }
   .ax-scene { overflow: visible; clip-path: inset(0 -100vw 0 0); } /* the row runs on to the window's right edge, never over the details */
   .ax-play { padding: 13px 22px 13px 18px; font-size: 15px; }
 }
@@ -2105,6 +2114,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       <span class="eyebrow" id="ax-sub">Past shows, newest first</span>
     </header>
     <div class="ax-chips" id="ax-chips" role="group" aria-label="Stations"></div>
+    <div class="ax-chips ax-gchips" id="ax-gchips" role="group" aria-label="Genres" hidden></div><!-- (archgen.py) -->
     <div class="ax-stage" id="ax-stage">
       <div class="ax-scene"><div class="ax-glow" id="ax-glow"></div><div class="ax-row" id="ax-row"></div></div>
       <div class="ax-rail" id="ax-rail"><div class="ax-cells" id="ax-cells"></div></div>
@@ -5529,6 +5539,14 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       .filter((n) => { const l = n.toLowerCase(); if (!n || n.length > 22 || seen.has(l) || no.includes(l) || /^(radio|mix|mixes|dj|dj ?mix|dj ?set|live|show|podcast|music|mixtape|guest ?mix|radio ?show|set)$/.test(l)) return false; seen.add(l); return true; })
       .slice(0, 3);
   };
+  const AX_GENRES = [ // (archgen.py) broad families, from the words in a show's tags (or its station's genres)
+    ["Electronic", /electro|idm|synth|leftfield|minimal/], ["House", /house|garage|disco|boogie/], ["Techno", /techno|acid|industrial/],
+    ["Ambient", /ambient|drone|downtempo|new age|chill|balearic/], ["Experimental", /experimental|noise|avant|sound art|field rec|musique|improv/],
+    ["Jazz", /jazz/], ["Soul & funk", /soul|funk|r&b|rnb|gospel/], ["Hip-hop", /hip.?hop|rap\b|beats|grime|trap\b/],
+    ["Bass", /bass|dub|jungle|drum.?(and|&|n).?bass|dnb|breaks|footwork|club/], ["World", /world|afro|african|latin|global|tropical|cumbia|arab|balkan|folk|mexican|vietnam|molam/],
+    ["Rock & punk", /rock|punk|indie|psych|shoegaze|metal|alternative/], ["Talk", /talk|interview|conversation|spoken|poetry|news/],
+  ];
+  const axGenresOf = (c) => { const words = (c.tags && c.tags.length ? c.tags : (GENRES[c.id] || [])).join(" · ").toLowerCase(); return AX_GENRES.filter(([, re]) => re.test(words)).map(([n]) => n); };
   function axLoad() {
     if (ax.all || ax.loading) return;
     ax.loading = true; $("ax-msg").textContent = "Digging through the archives…"; $("ax-msg").hidden = false;
@@ -5543,14 +5561,39 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
       const per = {}; all.forEach((c) => { (per[c.id] = per[c.id] || []).push(c); });
       const ord = Object.keys(per).sort((a, b) => per[b][0].at.localeCompare(per[a][0].at)), rr = [];
       for (let i = 0; ; i++) { let any = false; ord.forEach((id) => { if (per[id][i]) { rr.push(per[id][i]); any = true; } }); if (!any) break; }
+      rr.forEach((c) => { c.g = axGenresOf(c); }); // (archgen.py)
       ax.all = rr;
       const by = {}; all.forEach((c) => { (by[c.id] = by[c.id] || []).push({ key: c.key, name: c.name, date: c.date, dur: c.dur }); });
       Object.keys(by).forEach((id) => { if (!Array.isArray(archLists[id])) archLists[id] = by[id]; });
       $("ax-msg").hidden = true;
       $("ax-sub").textContent = "The latest shows from " + Object.keys(by).length + " stations";
-      axChips(); axBuild();
+      axChips(); axGChips(); axBuild();
     });
   }
+  // (archgen.py) the genres there are in the shows loaded, with how many; and the show picked for you
+  ax.genre = "";
+  function axGChips() {
+    const pool = ax.all.filter((c) => !ax.filter || ax.filter === "all" || c.id === ax.filter), n = {};
+    pool.forEach((c) => (c.g || []).forEach((g) => { n[g] = (n[g] || 0) + 1; }));
+    if (ax.genre && !n[ax.genre]) ax.genre = "";
+    const gs = AX_GENRES.map(([g]) => g).filter((g) => n[g]);
+    $("ax-gchips").innerHTML = '<button type="button" class="ax-pick" data-pick="1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h2.2c1.6 0 2.6.8 3.5 2.2l1.6 2.6c.9 1.4 1.9 2.2 3.5 2.2H14M12 9.5l2 2-2 2M2 11.5h2.2c1 0 1.8-.3 2.4-.9M9.4 5.4c.6-.6 1.4-.9 2.4-.9H14M12 2.5l2 2-2 2"/></svg>You choose for me</button>' +
+      '<button type="button" data-g="" aria-pressed="' + String(!ax.genre) + '">Any genre</button>' +
+      gs.map((g) => '<button type="button" data-g="' + esc(g) + '" aria-pressed="' + String(ax.genre === g) + '">' + esc(g) + "<i>" + n[g] + "</i></button>").join("");
+    $("ax-gchips").hidden = false;
+  }
+  $("ax-gchips").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || !ax.all) return;
+    if (b.dataset.pick) { // a show at random among those in view (another one than the one playing), straight away: the tap starts it
+      if (!ax.list.length) return;
+      const pool = ax.list.map((c, i) => i).filter((i) => !(arch && ax.list[i].key === arch.key));
+      const i = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 0;
+      axPlayI(i); axRail.scrollTo({ left: i * ax.step, behavior: "smooth" });
+      b.animate && b.animate([{ transform: "scale(.94)" }, { transform: "none" }], { duration: 260, easing: "ease-out" });
+      return;
+    }
+    ax.genre = b.dataset.g || ""; axGChips(); axBuild();
+  });
   function axChips() {
     const ids = axIds().filter((id) => ax.all.some((c) => c.id === id));
     $("ax-chips").innerHTML = '<button type="button" data-ax="all" aria-pressed="true">All</button>' +
@@ -5559,11 +5602,11 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   $("ax-chips").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b || !ax.all) return;
     ax.filter = b.dataset.ax; $("ax-chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    axBuild();
+    axGChips(); axBuild(); // (archgen.py)
   });
   const axLayersFor = (w) => Math.max(3, Math.min(9, Math.round(Math.round(w * .05) / 1.7))); // slices in the thickness
   function axBuild() { // (axlazy.py) the list only; the records themselves are made as they come near the middle
-    ax.list = ax.filter === "all" ? ax.all.slice() : ax.all.filter((c) => c.id === ax.filter);
+    ax.list = (ax.filter === "all" ? ax.all.slice() : ax.all.filter((c) => c.id === ax.filter)).filter((c) => !ax.genre || (c.g || []).includes(ax.genre)); // (archgen.py)
     ax.els.forEach((e) => e && e.remove());
     axSize(); ax.layers = axLayersFor(ax.w);
     ax.mids = Array.from({ length: ax.layers }, (_, j) => `<div class="ax-f ax-mid" style="--k:${((j + 1) / (ax.layers + 1)).toFixed(3)}"></div>`).join("");
