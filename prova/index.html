@@ -6675,7 +6675,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     tune(id);
   }
   /* (volnorm.py) an even volume: the browser's mixer with a slow gain and a limiter */
-  const NOCORS = ["nts1", "nts2"]; // their streams can't be read by the mixer
+  const NOCORS = ["nts1", "nts2", "sonic"]; // their streams can't be read by the mixer (Sonic: since its live of 19 Dec 2026)
   const VOL0 = { verslibre: 10, satellite: 9, lithium: 7, newtown: 8, batuta: 7, mutant: 4, ehfm: 4, retreat: 3, alhara: 3, raheem: 4, pass: 4, refuge: 4 }; // starting gains, dB (measured 30 Nov 2026)
   const VOL_TARGET = -13, VOL_MIN = -6, VOL_MAX = 12; // about where most stations already are
   let fx = null, fxDb = 0, fxHist = [], fxT0 = 0, plain = null;
