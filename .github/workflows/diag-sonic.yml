@@ -1,0 +1,27 @@
+# temporary: a look at Sonic Radio's stream from outside (headers, codec, sound level), next to Rough Radio's; this branch is deleted afterwards
+name: diag sonic
+on:
+  push:
+    branches: [diag-sonic]
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: headers
+        run: |
+          for u in https://sonicradio.radiocult.fm/stream https://rough-radio-9a2b1da0.radiocult.fm/stream; do
+            echo "=== $u"; curl -s -L -m 8 -D - -o /dev/null -H "Origin: https://sintonia.now" "$u" | head -40 || true
+          done
+      - name: codec and loudness (20 s each)
+        run: |
+          for u in https://sonicradio.radiocult.fm/stream https://rough-radio-9a2b1da0.radiocult.fm/stream; do
+            echo "=== $u"; timeout 45 ffmpeg -hide_banner -t 20 -i "$u" -af volumedetect -f null - 2>&1 | grep -E "Stream #|Input|mean_volume|max_volume|icy|StreamTitle|title|rror" | head -20 || true
+          done
+      - name: schedule now and the station's own page
+        run: |
+          curl -s -m 10 https://api.radiocult.fm/api/station/sonicradio/schedule/live | head -c 2000; echo
+          curl -s -L -m 15 https://sonicradio.live/ -o page.html; wc -c page.html
+          grep -o -E 'https?://[^"'"'"' )<>]*(stream|radiocult|icecast|m3u8|\.mp3|\.aac|mixlr|radio\.co|zeno|youtube|twitch|live)[^"'"'"' )<>]*' page.html | sort -u | head -40
+          grep -o -E 'https?://[^"'"'"' )<>]*\.js[^"'"'"' )<>]*' page.html | sort -u | head -20
