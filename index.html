@@ -3556,11 +3556,12 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
     if (!r || r.status !== "schedule" || !c || !c.title) return null;
     const md = r.metadata || {}, artist = clean(md.artist), title = clean(md.title);
     const pre = c.media && c.media.type === "playlist";
+    const off = /^off[\s-]*air$/i.test(title); // (offair.py) the station's own stream says nothing is coming through, whatever the schedule says
     return {
       title: clean(c.title), sub: "",
       start: Date.parse(c.startDateUtc || c.start), end: Date.parse(c.endDateUtc || c.end),
-      song: artist && title ? { title, artist } : null,
-      rerun: pre, onAir: !!(c.media && c.media.type === "live"), tag: pre ? "Playlist" : ""
+      song: !off && artist && title ? { title, artist } : null,
+      rerun: pre && !off, onAir: !off && !!(c.media && c.media.type === "live"), tag: pre && !off ? "Playlist" : "", off
     };
   }
   function fromAzura(j) { // AzuraCast: a live DJ by name, or the recorded set now playing ("lithium radio-2026 06 27 1700-name")
@@ -3973,7 +3974,7 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
         return;
       }
       const k = box.querySelector(".now-k");
-      k.textContent = info.onAir ? "Live now" : "On now";
+      k.textContent = info.off ? "Off air" : info.onAir ? "Live now" : "On now"; // (offair.py)
       k.classList.toggle("live", !!info.onAir);
       if (info.rerun) { const rr = document.createElement("span"); rr.className = "rr"; rr.textContent = info.tag || "Rerun"; k.appendChild(rr); }
       const span = showSpan(info); // (localtimes.py) the listener's own time, like "live today" and Not to miss
@@ -4422,8 +4423,8 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       place: st.city + ", " + st.country,
       show: info.title || "",
       song: info.song && info.song.title && !same(info.title, (info.song.artist || "") + info.song.title) ? (info.song.artist ? info.song.artist + " – " : "") + info.song.title : "",
-      chip: !info.title ? "" : info.rerun ? (info.tag || "Rerun") : "On air",
-      live: !!(info.title && !info.rerun),
+      chip: !info.title ? "" : info.off ? "Off air" : info.rerun ? (info.tag || "Rerun") : "On air", // (offair.py)
+      live: !!(info.title && !info.rerun && !info.off),
       mode: storyMode() === "light" ? "light" : "dark",
       start: isFinite(info.start) ? info.start : NaN, end: isFinite(info.end) ? info.end : NaN,
       plays: (INFO[id] && INFO[id].plays) || "",
