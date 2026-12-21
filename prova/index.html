@@ -560,8 +560,6 @@ html[data-look="a"] .tile .gen { order: 3; }
 [data-id="satellite"]{ --c:#FE0000; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:92%; --oy:88%; --gap:14px; --dot:#FE0000; }
 [data-id="pass"]     { --c:#990000; --t:#FFFFFF; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:85%; --oy:-10%; --gap:12px; --dot:#E04646; }
 [data-id="sonic"]    { --c:#0B0810; --t:#FC853D; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:10%; --oy:110%; --gap:10px; --dot:#FC853D; }
-[data-id="lake"]     { --c:#FFCB00; --t:#000000; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:50%; --oy:-20%; --gap:14px; --dot:#FFCB00; }
-[data-id="ida"]      { --c:#1D211F; --t:#D2D3D2; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:-10%; --oy:40%; --gap:11px; --dot:#7FA37E; }
 [data-id="retreat"]  { --c:#40167A; --t:#C7C7C7; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:100%; --oy:60%; --gap:13px; --dot:#8A5CF0; }
 [data-id="rotation"] { --c:#F48434; --t:#141414; --ring:rgba(0,0,0,.12); --pill:rgba(0,0,0,.15); --ox:20%; --oy:90%; --gap:9px; --dot:#F48434; }
 [data-id="nopal"]    { --c:#000000; --t:#AAD924; --ring:rgba(255,255,255,.16); --pill:rgba(255,255,255,.2); --ox:18%; --oy:-18%; --gap:12px; --dot:#AAD924; }
@@ -575,7 +573,7 @@ html[data-look="a"] .tile .gen { order: 3; }
 .name.keepcase { text-transform: none; }
 /* (bwedge.py) black and white stations keep a thin edge where they would melt into the page */
 :root[data-theme="light"] :is([data-id="parea"],[data-id="nts2"],[data-id="lithium"],[data-id="noods"],[data-id="raheem"]):is(.tile, .mini):not(.on):not(.hot) { box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
-:root:not([data-theme="light"]) :is([data-id="nts1"],[data-id="alhara"],[data-id="tirkultura"],[data-id="pinata"],[data-id="wwfm"],[data-id="kiosk"],[data-id="hanoi"],[data-id="ida"],[data-id="sonic"],[data-id="nopal"],[data-id="super45"],[data-id="rinse"]):is(.tile, .mini):not(.on):not(.hot) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.13); }
+:root:not([data-theme="light"]) :is([data-id="nts1"],[data-id="alhara"],[data-id="pinata"],[data-id="wwfm"],[data-id="kiosk"],[data-id="hanoi"],[data-id="sonic"],[data-id="nopal"],[data-id="super45"]):is(.tile, .mini):not(.on):not(.hot) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.13); }
 
 /* ---------- Glass and glow: stations are tinted glass; the one you play lights up and colours the app ---------- */
 html { background: var(--bg); }
@@ -1588,7 +1586,6 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
 [data-id="cashmere"] { --ga: #DCC8D7; --gb: #F0CDB4; --gg: #F5DDCC; }
 [data-id="deepspace"] { --ga: #65EFFF; --gb: #4F7CFF; --gg: #84A9FF; }
 [data-id="hanoi"] { --ga: #000C05; --gb: #2C3B10; --gg: #697558; }
-[data-id="ida"] { --ga: #1D211F; --gb: #455D4A; --gg: #455D4A; }
 [data-id="kiosk"] { --ga: #161616; --gb: #3D3630; --gg: #76706C; }
 [data-id="lithium"] { --ga: #FFFFFF; --gb: #FFD3CB; --gg: #FFE1DC; }
 [data-id="mutant"] { --ga: #FFE136; --gb: #FFAE1A; --gg: #FFC97D; }
@@ -1616,7 +1613,6 @@ html[data-intro="scritta"] h1.logo { visibility: hidden; animation: in-show 0s l
 [data-id="sonic"] { --ga: #0B0810; --gb: #3B1A12; --gg: #55362E; }
 [data-id="stegi"] { --ga: #6E32FB; --gb: #382AB8; --gg: #6069CF; }
 [data-id="super45"] { --ga: #15202B; --gb: #16283A; --gg: #16283A; }
-[data-id="lake"] { --ga: #FFCB00; --gb: #FF9C1C; --gg: #FFBD7B; }
 [data-id="wwfm"] { --ga: #000000; --gb: #0F302E; --gg: #566C6A; }
 /* the gradient is written where it is used: a variable holding it would be worked out once, at the top, without the station's colours */
 html[data-look] .tile, html[data-look] .mini { --gl: color-mix(in oklab, var(--ga, var(--c)) 80%, white); background: radial-gradient(130% 75% at 50% 112%, color-mix(in oklab, var(--gg) 88%, transparent) 0%, color-mix(in oklab, var(--gg) 85%, transparent) 10%, color-mix(in oklab, var(--gg) 77%, transparent) 20%, color-mix(in oklab, var(--gg) 66%, transparent) 30%, color-mix(in oklab, var(--gg) 53%, transparent) 40%, color-mix(in oklab, var(--gg) 40%, transparent) 50%, color-mix(in oklab, var(--gg) 28%, transparent) 60%, color-mix(in oklab, var(--gg) 18%, transparent) 70%, color-mix(in oklab, var(--gg) 11%, transparent) 80%, color-mix(in oklab, var(--gg) 7%, transparent) 90%, transparent 100%), radial-gradient(90% 55% at 0% 0%, color-mix(in oklab, var(--gl) 45%, transparent) 0%, color-mix(in oklab, var(--gl) 44%, transparent) 10%, color-mix(in oklab, var(--gl) 40%, transparent) 20%, color-mix(in oklab, var(--gl) 34%, transparent) 30%, color-mix(in oklab, var(--gl) 27%, transparent) 40%, color-mix(in oklab, var(--gl) 20%, transparent) 50%, color-mix(in oklab, var(--gl) 14%, transparent) 60%, color-mix(in oklab, var(--gl) 9%, transparent) 70%, color-mix(in oklab, var(--gl) 6%, transparent) 80%, color-mix(in oklab, var(--gl) 3%, transparent) 90%, transparent 100%), linear-gradient(180deg, color-mix(in oklab, var(--ga), var(--gb) 0%) 0%, color-mix(in oklab, var(--ga), var(--gb) 4%) 12%, color-mix(in oklab, var(--ga), var(--gb) 16%) 25%, color-mix(in oklab, var(--ga), var(--gb) 32%) 38%, color-mix(in oklab, var(--ga), var(--gb) 50%) 50%, color-mix(in oklab, var(--ga), var(--gb) 68%) 62%, color-mix(in oklab, var(--ga), var(--gb) 84%) 75%, color-mix(in oklab, var(--ga), var(--gb) 96%) 88%, color-mix(in oklab, var(--ga), var(--gb) 100%) 100%) !important; color: var(--t) !important; }
@@ -1819,13 +1815,6 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
       </button>
       <button class="sched" type="button" data-site="https://www.hanoicommunityradio.com/">Info</button>
     </li>
-    <li class="tile" data-id="ida" data-added="2026-10-26" data-country="Estonia" data-code="TLL" data-lat="59.437" data-lon="24.754" data-region="Europe" data-city="Tallinn" data-tz="Europe/Tallinn" data-src="https://broadcast.idaidaida.net:8000/stream">
-      <button class="tune" type="button" aria-label="Listen to IDA Radio">
-        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
-        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">IDA Radio</span><span class="meta"><span>P6 · Tallinn</span><span class="clock"></span></span></span>
-      </button>
-      <button class="sched" type="button" data-site="https://idaidaida.net/">Info</button>
-    </li>
     <li class="tile" data-id="kiosk" data-country="Belgium" data-code="BRU" data-lat="50.84" data-lon="4.36" data-region="Europe" data-city="Brussels" data-tz="Europe/Brussels" data-src="https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b">
       <button class="tune" type="button" aria-label="Listen to Kiosk Radio">
         <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
@@ -2014,13 +2003,6 @@ html[data-look] .swatch[data-id]:not(.idle) { border-color: transparent; }
         <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">Super45</span><span class="meta"><span>P27 · Santiago</span><span class="clock"></span></span></span>
       </button>
       <button class="sched" type="button" data-site="https://www.super45.fm/">Info</button>
-    </li>
-    <li class="tile" data-id="lake" data-added="2026-10-26" data-country="Denmark" data-code="CPH" data-lat="55.676" data-lon="12.568" data-region="Europe" data-city="Copenhagen" data-tz="Europe/Copenhagen" data-src="https://thelakeradio.radioca.st/stream">
-      <button class="tune" type="button" aria-label="Listen to The Lake Radio">
-        <span class="knob"><svg class="i-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg><svg class="i-stop" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.5"/></svg><span class="eq"><i></i><i></i><i></i></span></span>
-        <span class="label"><span class="now" hidden><span class="now-k">On now</span><span class="now-t"></span><span class="now-s"></span></span><span class="name">The Lake Radio</span><span class="meta"><span>P28 · Copenhagen</span><span class="clock"></span></span></span>
-      </button>
-      <button class="sched" type="button" data-site="https://thelakeradio.com/">Info</button>
     </li>
     <li class="tile" data-id="wwfm" data-country="United Kingdom" data-code="LON" data-lat="51.51" data-lon="-0.13" data-region="Europe" data-city="London" data-tz="Europe/London" data-src="https://worldwide-fm.radiocult.fm/stream">
       <button class="tune" type="button" aria-label="Listen to Worldwide FM">
@@ -2356,7 +2338,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   });
   const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
   // (genres.py) a few words for what each station plays, from what it says it plays (the whole sentence is in Info)
-  const GENRES = { nts1: ["Jazz", "Ambient", "Club"], nts2: ["Jazz", "Ambient", "Club"], wwfm: ["Jazz", "Soul", "Latin"], kiosk: ["Electronic", "Experimental", "Jazz"], raheem: ["Electronic", "Jazz", "Soul"], cashmere: ["Experimental", "Ambient", "Sound art"], noods: ["Club", "Dub", "Jazz"], stegi: ["Sound art", "Talks"], alhara: ["Arabic", "Electronic", "Experimental"], super45: ["Indie", "Alternative", "Pop"], deepspace: ["Techno", "House", "Electro"], newtown: ["Indie", "Rap", "Electronic"], hanoi: ["Electronic", "Experimental", "Vietnamese"], parea: ["Techno", "UK garage", "Jungle"], rmr: ["Electronic", "Ambient", "Dub"], lahmacun: ["Electronic", "Club", "Experimental"], estakada: ["Alternative", "Electronic", "Ambient"], mutant: ["Experimental", "Techno", "Post-punk"], lithium: ["Electronic", "Club", "Bass"], pass: ["African", "Sound art", "Talks"], sonic: ["Electronic", "Alternative", "African"], lake: ["Experimental", "Ambient", "Sound art"], ida: ["Jazz", "Rock", "Classical"], retreat: ["Experimental", "Sound art", "Club"], rotation: ["DJ sets", "All genres"], nopal: ["Mexican", "Latin American"], satellite: ["World", "Jazz", "Afrobeat"], bcr: ["Ambient", "Molam", "Balearic"], rough: ["Electronic", "Club", "Live sets"], rbl: ["Electronic", "Bass", "Jazz"], verslibre: ["Ambient", "Jazz", "Drum & bass"], pinata: ["Electronic", "Club", "Alternative"], ehfm: ["Electronic", "Hip-hop", "Folk"], relativa: ["Electronic", "Ambient", "Jazz"] };
+  const GENRES = { nts1: ["Jazz", "Ambient", "Club"], nts2: ["Jazz", "Ambient", "Club"], wwfm: ["Jazz", "Soul", "Latin"], kiosk: ["Electronic", "Experimental", "Jazz"], raheem: ["Electronic", "Jazz", "Soul"], cashmere: ["Experimental", "Ambient", "Sound art"], noods: ["Club", "Dub", "Jazz"], stegi: ["Sound art", "Talks"], alhara: ["Arabic", "Electronic", "Experimental"], super45: ["Indie", "Alternative", "Pop"], deepspace: ["Techno", "House", "Electro"], newtown: ["Indie", "Rap", "Electronic"], hanoi: ["Electronic", "Experimental", "Vietnamese"], parea: ["Techno", "UK garage", "Jungle"], rmr: ["Electronic", "Ambient", "Dub"], lahmacun: ["Electronic", "Club", "Experimental"], estakada: ["Alternative", "Electronic", "Ambient"], mutant: ["Experimental", "Techno", "Post-punk"], lithium: ["Electronic", "Club", "Bass"], pass: ["African", "Sound art", "Talks"], sonic: ["Electronic", "Alternative", "African"], retreat: ["Experimental", "Sound art", "Club"], rotation: ["DJ sets", "All genres"], nopal: ["Mexican", "Latin American"], satellite: ["World", "Jazz", "Afrobeat"], bcr: ["Ambient", "Molam", "Balearic"], rough: ["Electronic", "Club", "Live sets"], rbl: ["Electronic", "Bass", "Jazz"], verslibre: ["Ambient", "Jazz", "Drum & bass"], pinata: ["Electronic", "Club", "Alternative"], ehfm: ["Electronic", "Hip-hop", "Folk"], relativa: ["Electronic", "Ambient", "Jazz"] };
   stations.forEach((st) => {
     const g = GENRES[st.id], lb = st.el.querySelector(".label"); if (!g || !lb) return;
     const e = document.createElement("span"); e.className = "gen";
@@ -3776,7 +3758,6 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     { url: "https://api.live365.com/station/a71161", parse: (j) => ({ deepspace: fromLive365(j) }) },
     { url: "https://a13.my-control-panel.com/api/nowplaying/lithium_radio", parse: (j) => ({ lithium: fromAzura(j) }) },
     { url: "https://api.radiocult.fm/api/station/bcr/schedule/live", parse: (j) => ({ bcr: fromRadioCult(j) }) },
-    { url: "https://thelakeradio.radioca.st/stats?json=1", parse: (j) => ({ lake: fromShoutcast(j) }) },
     { url: "https://api.radiocult.fm/api/station/rotation-radio-befbc736/schedule/live", parse: (j) => ({ rotation: fromRadioCult(j) }) },
     { url: "https://api.radiocult.fm/api/station/parea-radio-b7474105/schedule/live", parse: (j) => ({ parea: fromRadioCult(j) }) }, // (parea.py)
     { url: "https://api.radiocult.fm/api/station/sonicradio/schedule/live", parse: (j) => ({ sonic: fromRadioCult(j) }) },
@@ -4402,8 +4383,6 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
     lithium: { desc: "A radio and café/bar in Paris’s 20th arrondissement, broadcasting DJ sets and shows from its own room.", plays: "Electronic, club, bass and more", lang: "French, English", by: "Lithium, Paris" },
     pass: { desc: "The radio of Chimurenga, the pan-African magazine from Cape Town: live every night from 9 to midnight Cape Town time, with musicians, DJs, poets and artists in residence, and the Chimurenga archive the rest of the day.", plays: "Music from across Africa and its diaspora, live performances, readings, sound art and interviews", lang: "English and more", by: "Chimurenga, curated by Ntone Edjabe and Neo Muyanga" },
     sonic: { desc: "Online radio from Lagos for emerging voices: electronic, alternative and African-influenced music, and talent often overlooked by mainstream radio. It broadcasts at set hours.", plays: "Electronic, alternative and African-influenced music", lang: "English", by: "Sonic Radio, Lagos" },
-    lake: { desc: "Listener-supported radio from Copenhagen, on air around the clock with experimental music and sound art.", plays: "Experimental music, ambient and sound art", lang: "English, Danish", by: "The Lake Radio, Copenhagen" },
-    ida: { desc: "Community radio from Tallinn since 2018, with a second studio in Helsinki: more than 200 shows from jazz to experimental electronica, and talks on art, literature and rights. Estonia\u2019s Radio of the Year 2025.", plays: "Jazz, rock, country, classical and experimental electronica; talks", lang: "Estonian, English, Finnish", by: "IDA community, Tallinn and Helsinki" },
     retreat: { desc: "Independent community radio and cultural platform from Malmö since 2018: experimental music, sound art and DJ culture from the Öresund region, with events, residencies and workshops.", plays: "Experimental music, sound art, club and DJ culture", lang: "English, Swedish", by: "Retreat Radio, Malmö" },
     rotation: { desc: "Community-driven, non-profit online radio from Stockholm, made for human curation in an algorithm-driven world: emerging and established DJs and artists, and the archive when no one is live.", plays: "DJ sets and shows across genres", lang: "English, Swedish", by: "Rotation Radio, Stockholm" },
     nopal: { desc: "Collective, self-managed internet radio from the San Rafael neighbourhood of Mexico City, with an arts space, residencies and workshops. It broadcasts with mensajito, a free, low-cost transmitter made by its co-founder Diego Aguirre Fernández.", plays: "Music from Mexico and Latin America, often from forgotten records, with art and culture programmes", lang: "Spanish", by: "Radio Nopal collective, Mexico City", support: "https://www.radionopal.com/#/info/apoyanos" },
@@ -6677,7 +6656,7 @@ function dlog(m) { diagTick = 0; diagLines.push(diagNow() + "  " + m); diagSave(
   }
   /* (volnorm.py) an even volume: the browser's mixer with a slow gain and a limiter */
   const NOCORS = ["nts1", "nts2"]; // their streams can't be read by the mixer
-  const VOL0 = { verslibre: 10, satellite: 9, lithium: 7, newtown: 8, batuta: 7, mutant: 4, ehfm: 4, retreat: 3, alhara: 3, raheem: 4, pass: 4, refuge: 4 }; // starting gains, dB (measured 30 Nov 2026)
+  const VOL0 = { verslibre: 10, satellite: 9, lithium: 7, newtown: 8, mutant: 4, ehfm: 4, retreat: 3, alhara: 3, raheem: 4, pass: 4 }; // starting gains, dB (measured 30 Nov 2026)
   const VOL_TARGET = -13, VOL_MIN = -6, VOL_MAX = 12; // about where most stations already are
   let fx = null, fxDb = 0, fxHist = [], fxT0 = 0, plain = null;
   function fxReady(id) { // the mixer, made within a tap the first time a station that it can read plays
@@ -7337,7 +7316,7 @@ h1.brand { text-transform: none; font-stretch: 125%; letter-spacing: -.03em; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!fp.hidden) renderFP(); });
   lookTick(); lookOnPlayer();
 
-  var ALT = { lahmacun: 2, estakada: 3, rmr: 2, parea: 2, mutant: 2, rough: 2, pinata: 2, batuta: 1, wwfm: 1, super45: 1, rinse: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, ida: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, refuge: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, lake: 3, tirkultura: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
+  var ALT = { lahmacun: 2, estakada: 3, rmr: 2, parea: 2, mutant: 2, rough: 2, pinata: 2, wwfm: 1, super45: 1, deepspace: 1, newtown: 1, bcr: 2, hanoi: 2, kiosk: 2, lithium: 2, noods: 2, nts1: 2, nts2: 2, alhara: 2, rbl: 2, nopal: 2, raheem: 2, relativa: 2, rotation: 2, satellite: 2, sonic: 2, verslibre: 2, ehfm: 2, cashmere: 3, pass: 3, stegi: 3, retreat: 3 }, ALT_W = ["Easy way in", "Adventurous", "Way out there"];
   tiles.forEach((el) => { const n = ALT[el.dataset.id]; if (n) el.dataset.alt = n; });
   /* ---------- the turning "a" ----------
      Once when the app opens, and each time a different station comes on. */
